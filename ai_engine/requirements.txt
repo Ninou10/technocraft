@@ -1,0 +1,12 @@
+# Exact versions used to train models/saved/ensemble.joblib (Python 3.13).
+# A pickled scikit-learn model only loads with the scikit-learn version that saved it:
+# with other versions, run `python train.py --force` first to retrain.
+pandas==2.3.1
+numpy==2.3.2
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.10.3
+# notebooks
+jupyter
+nbconvert

@@ -1,0 +1,32 @@
+{
+  "simulated_merchants": [
+    "MER-5199",
+    "MER-1000",
+    "MER-4211",
+    "MER-1741",
+    "MER-2976",
+    "MER-1494",
+    "MER-7422"
+  ],
+  "merchant_days": 98,
+  "ensemble_alerts_new_merchants": 0,
+  "statistical_alerts_new_merchants": 0,
+  "ensemble_alert_rate_established_merchants_same_days": 0.0077,
+  "alerts_by_day_of_history": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0
+  },
+  "examples": []
+}

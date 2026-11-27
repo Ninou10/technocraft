@@ -1,0 +1,397 @@
+{
+  "regression_v2_ok": true,
+  "configs": {
+    "v2": {
+      "t_high": 3.5,
+      "dispersion": 1.026,
+      "threshold": 0.94949,
+      "weights": {
+        "statistical": 0.0,
+        "logistic": 1.0,
+        "autoencoder": 1.0
+      },
+      "features": 24,
+      "lr_C": 3.0,
+      "trend_signal": false
+    },
+    "v3": {
+      "t_high": 3.0,
+      "dispersion": 1.026,
+      "threshold": 0.954894,
+      "weights": {
+        "statistical": 0.0,
+        "logistic": 1.0,
+        "autoencoder": 0.0
+      },
+      "features": 26,
+      "lr_C": 3.0,
+      "trend_signal": true
+    }
+  },
+  "adoption_rule_cv": {
+    "a_cv_episode_f1": {
+      "v2": 0.977,
+      "v3": 0.966,
+      "ok": false
+    },
+    "b_cv_fpr": {
+      "v2": 0.0052,
+      "v3": 0.0,
+      "ok": true
+    },
+    "c_cv_trend_recall": {
+      "v2": 0.3,
+      "v3": 0.25,
+      "ok": false
+    },
+    "adopt_v3": false
+  },
+  "results": [
+    {
+      "version": "v2",
+      "set": "cv",
+      "precision": 0.968,
+      "recall": 0.702,
+      "f1": 0.814,
+      "pr_auc": 0.889,
+      "roc_auc": 0.939,
+      "false_positive_rate": 0.0052,
+      "episode_precision": 0.971,
+      "episode_recall": 0.983,
+      "episode_f1": 0.977,
+      "TP": 153,
+      "FP": 5,
+      "FN": 65,
+      "TN": 954,
+      "precision_at_real_prevalence": 0.692
+    },
+    {
+      "version": "v2 statistical alone",
+      "set": "cv",
+      "precision": 0.993,
+      "recall": 0.67,
+      "f1": 0.8,
+      "pr_auc": 0.87,
+      "roc_auc": 0.92,
+      "false_positive_rate": 0.001,
+      "episode_precision": 1.0,
+      "episode_recall": 0.883,
+      "episode_f1": 0.938,
+      "TP": 146,
+      "FP": 1,
+      "FN": 72,
+      "TN": 958,
+      "precision_at_real_prevalence": 0.918
+    },
+    {
+      "version": "v3",
+      "set": "cv",
+      "precision": 1.0,
+      "recall": 0.638,
+      "f1": 0.779,
+      "pr_auc": 0.887,
+      "roc_auc": 0.934,
+      "false_positive_rate": 0.0,
+      "episode_precision": 1.0,
+      "episode_recall": 0.933,
+      "episode_f1": 0.966,
+      "TP": 139,
+      "FP": 0,
+      "FN": 79,
+      "TN": 959,
+      "precision_at_real_prevalence": 1.0
+    },
+    {
+      "version": "v3 statistical alone",
+      "set": "cv",
+      "precision": 0.964,
+      "recall": 0.739,
+      "f1": 0.836,
+      "pr_auc": 0.868,
+      "roc_auc": 0.921,
+      "false_positive_rate": 0.0063,
+      "episode_precision": 0.924,
+      "episode_recall": 0.95,
+      "episode_f1": 0.937,
+      "TP": 161,
+      "FP": 6,
+      "FN": 57,
+      "TN": 953,
+      "precision_at_real_prevalence": 0.662
+    },
+    {
+      "version": "v2",
+      "set": "test_real",
+      "precision": 0.931,
+      "recall": 0.871,
+      "f1": 0.9,
+      "pr_auc": 0.926,
+      "roc_auc": 0.988,
+      "false_positive_rate": 0.0056,
+      "episode_precision": 0.818,
+      "episode_recall": 1.0,
+      "episode_f1": 0.9,
+      "TP": 27,
+      "FP": 2,
+      "FN": 4,
+      "TN": 352,
+      "precision_at_real_prevalence": 0.722
+    },
+    {
+      "version": "v2 statistical alone",
+      "set": "test_real",
+      "precision": 1.0,
+      "recall": 0.903,
+      "f1": 0.949,
+      "pr_auc": 0.939,
+      "roc_auc": 0.978,
+      "false_positive_rate": 0.0,
+      "episode_precision": 1.0,
+      "episode_recall": 1.0,
+      "episode_f1": 1.0,
+      "TP": 28,
+      "FP": 0,
+      "FN": 3,
+      "TN": 354,
+      "precision_at_real_prevalence": 1.0
+    },
+    {
+      "version": "v3",
+      "set": "test_real",
+      "precision": 0.923,
+      "recall": 0.774,
+      "f1": 0.842,
+      "pr_auc": 0.95,
+      "roc_auc": 0.996,
+      "false_positive_rate": 0.0056,
+      "episode_precision": 0.833,
+      "episode_recall": 1.0,
+      "episode_f1": 0.909,
+      "TP": 24,
+      "FP": 2,
+      "FN": 7,
+      "TN": 352,
+      "precision_at_real_prevalence": 0.697
+    },
+    {
+      "version": "v3 statistical alone",
+      "set": "test_real",
+      "precision": 0.879,
+      "recall": 0.935,
+      "f1": 0.906,
+      "pr_auc": 0.959,
+      "roc_auc": 0.992,
+      "false_positive_rate": 0.0113,
+      "episode_precision": 0.636,
+      "episode_recall": 1.0,
+      "episode_f1": 0.778,
+      "TP": 29,
+      "FP": 4,
+      "FN": 2,
+      "TN": 350,
+      "precision_at_real_prevalence": 0.58
+    },
+    {
+      "version": "v2",
+      "set": "test_injected",
+      "precision": 0.964,
+      "recall": 0.724,
+      "f1": 0.827,
+      "pr_auc": 0.905,
+      "roc_auc": 0.915,
+      "false_positive_rate": 0.0119,
+      "episode_precision": 0.921,
+      "episode_recall": 0.918,
+      "episode_f1": 0.919,
+      "TP": 160,
+      "FP": 6,
+      "FN": 61,
+      "TN": 499,
+      "precision_at_real_prevalence": 0.504
+    },
+    {
+      "version": "v2 statistical alone",
+      "set": "test_injected",
+      "precision": 0.994,
+      "recall": 0.701,
+      "f1": 0.822,
+      "pr_auc": 0.906,
+      "roc_auc": 0.918,
+      "false_positive_rate": 0.002,
+      "episode_precision": 1.0,
+      "episode_recall": 0.885,
+      "episode_f1": 0.939,
+      "TP": 155,
+      "FP": 1,
+      "FN": 66,
+      "TN": 504,
+      "precision_at_real_prevalence": 0.854
+    },
+    {
+      "version": "v3",
+      "set": "test_injected",
+      "precision": 0.956,
+      "recall": 0.688,
+      "f1": 0.8,
+      "pr_auc": 0.916,
+      "roc_auc": 0.935,
+      "false_positive_rate": 0.0139,
+      "episode_precision": 0.909,
+      "episode_recall": 0.902,
+      "episode_f1": 0.905,
+      "TP": 152,
+      "FP": 7,
+      "FN": 69,
+      "TN": 498,
+      "precision_at_real_prevalence": 0.452
+    },
+    {
+      "version": "v3 statistical alone",
+      "set": "test_injected",
+      "precision": 0.898,
+      "recall": 0.76,
+      "f1": 0.824,
+      "pr_auc": 0.896,
+      "roc_auc": 0.916,
+      "false_positive_rate": 0.0376,
+      "episode_precision": 0.806,
+      "episode_recall": 0.918,
+      "episode_f1": 0.858,
+      "TP": 168,
+      "FP": 19,
+      "FN": 53,
+      "TN": 486,
+      "precision_at_real_prevalence": 0.252
+    }
+  ],
+  "bootstrap_v3_minus_v2": {
+    "cv": {
+      "f1": {
+        "mean": -0.036,
+        "ci95": [
+          -0.067,
+          -0.009
+        ],
+        "p_new_better": 0.003
+      },
+      "episode_f1": {
+        "mean": -0.013,
+        "ci95": [
+          -0.05,
+          0.021
+        ],
+        "p_new_better": 0.22
+      },
+      "false_positive_rate": {
+        "mean": -0.005,
+        "ci95": [
+          -0.01,
+          -0.001
+        ],
+        "p_new_better": 0.997
+      }
+    },
+    "test_real": {
+      "f1": {
+        "mean": -0.057,
+        "ci95": [
+          -0.145,
+          0.0
+        ],
+        "p_new_better": 0.0
+      },
+      "episode_f1": {
+        "mean": 0.01,
+        "ci95": [
+          0.0,
+          0.05
+        ],
+        "p_new_better": 0.553
+      },
+      "false_positive_rate": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_new_better": 0.0
+      }
+    },
+    "test_injected": {
+      "f1": {
+        "mean": -0.027,
+        "ci95": [
+          -0.048,
+          -0.007
+        ],
+        "p_new_better": 0.002
+      },
+      "episode_f1": {
+        "mean": -0.014,
+        "ci95": [
+          -0.04,
+          0.003
+        ],
+        "p_new_better": 0.118
+      },
+      "false_positive_rate": {
+        "mean": 0.002,
+        "ci95": [
+          0.0,
+          0.006
+        ],
+        "p_new_better": 0.0
+      }
+    }
+  },
+  "recall_by_type": {
+    "v2/cv": {
+      "ATYPICAL_SURGE": 0.875,
+      "CHANNEL_OUTAGE": 0.75,
+      "COMPOUND": 0.9,
+      "DROP_VOLUME": 0.686,
+      "INTERRUPTION": 1.0,
+      "PARTIAL_OUTAGE": 0.556,
+      "SPIKE_AMOUNT": 0.8,
+      "SPIKE_DECLINED": 0.739,
+      "TREND_DECLINE": 0.3,
+      "BENIGN (false alarms)": "0/39"
+    },
+    "v3/cv": {
+      "ATYPICAL_SURGE": 0.792,
+      "CHANNEL_OUTAGE": 0.667,
+      "COMPOUND": 0.9,
+      "DROP_VOLUME": 0.686,
+      "INTERRUPTION": 1.0,
+      "PARTIAL_OUTAGE": 0.444,
+      "SPIKE_AMOUNT": 0.72,
+      "SPIKE_DECLINED": 0.522,
+      "TREND_DECLINE": 0.25,
+      "BENIGN (false alarms)": "0/39"
+    },
+    "v2/test_injected": {
+      "ATYPICAL_SURGE": 1.0,
+      "CHANNEL_OUTAGE": 0.885,
+      "COMPOUND": 1.0,
+      "DROP_VOLUME": 0.685,
+      "INTERRUPTION": 1.0,
+      "PARTIAL_OUTAGE": 0.643,
+      "SPIKE_AMOUNT": 0.633,
+      "SPIKE_DECLINED": 0.917,
+      "TREND_DECLINE": 0.111,
+      "BENIGN (false alarms)": "0/29"
+    },
+    "v3/test_injected": {
+      "ATYPICAL_SURGE": 0.903,
+      "CHANNEL_OUTAGE": 0.885,
+      "COMPOUND": 0.917,
+      "DROP_VOLUME": 0.667,
+      "INTERRUPTION": 1.0,
+      "PARTIAL_OUTAGE": 0.714,
+      "SPIKE_AMOUNT": 0.533,
+      "SPIKE_DECLINED": 0.833,
+      "TREND_DECLINE": 0.111,
+      "BENIGN (false alarms)": "0/29"
+    }
+  }
+}

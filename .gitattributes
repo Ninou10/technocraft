@@ -1,5 +1,0 @@
-# Normalise line endings (Windows / Linux / macOS contributors)
-* text=auto eol=lf
-*.csv text eol=lf
-*.joblib binary
-*.pdf binary

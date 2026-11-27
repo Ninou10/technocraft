@@ -1,0 +1,115 @@
+{
+  "without_trend/cv/real": {
+    "TP": 0,
+    "FP": 3,
+    "FN": 0,
+    "f1": 0.0,
+    "fpr": 0.0078,
+    "episode_f1": 0.0,
+    "trend_recall": null,
+    "false_alarms_by_type": {
+      "ATYPICAL_SURGE": 2,
+      "SPIKE_DECLINED": 1
+    }
+  },
+  "without_trend/cv/injected": {
+    "TP": 160,
+    "FP": 2,
+    "FN": 58,
+    "f1": 0.842,
+    "fpr": 0.0035,
+    "episode_f1": 0.958,
+    "trend_recall": 0.225,
+    "false_alarms_by_type": {
+      "SPIKE_DECLINED": 1,
+      "PARTIAL_OUTAGE": 1
+    }
+  },
+  "without_trend/test/real": {
+    "TP": 28,
+    "FP": 3,
+    "FN": 3,
+    "f1": 0.903,
+    "fpr": 0.0085,
+    "episode_f1": 0.842,
+    "trend_recall": null,
+    "false_alarms_by_type": {
+      "PARTIAL_OUTAGE": 1,
+      "SPIKE_AMOUNT": 1,
+      "CANCELLATION_SPIKE": 1
+    }
+  },
+  "without_trend/test/injected": {
+    "TP": 165,
+    "FP": 12,
+    "FN": 56,
+    "f1": 0.829,
+    "fpr": 0.0238,
+    "episode_f1": 0.869,
+    "trend_recall": 0.148,
+    "false_alarms_by_type": {
+      "PARTIAL_OUTAGE": 4,
+      "DROP_VOLUME": 4,
+      "SPIKE_AMOUNT": 3,
+      "ATYPICAL_SURGE": 1
+    }
+  },
+  "with_trend/cv/real": {
+    "TP": 0,
+    "FP": 3,
+    "FN": 0,
+    "f1": 0.0,
+    "fpr": 0.0078,
+    "episode_f1": 0.0,
+    "trend_recall": null,
+    "false_alarms_by_type": {
+      "ATYPICAL_SURGE": 2,
+      "SPIKE_DECLINED": 1
+    }
+  },
+  "with_trend/cv/injected": {
+    "TP": 161,
+    "FP": 3,
+    "FN": 57,
+    "f1": 0.843,
+    "fpr": 0.0052,
+    "episode_f1": 0.959,
+    "trend_recall": 0.225,
+    "false_alarms_by_type": {
+      "SPIKE_DECLINED": 1,
+      "TREND_DECLINE": 1,
+      "PARTIAL_OUTAGE": 1
+    }
+  },
+  "with_trend/test/real": {
+    "TP": 29,
+    "FP": 4,
+    "FN": 2,
+    "f1": 0.906,
+    "fpr": 0.0113,
+    "episode_f1": 0.778,
+    "trend_recall": null,
+    "false_alarms_by_type": {
+      "PARTIAL_OUTAGE": 1,
+      "SPIKE_AMOUNT": 1,
+      "TREND_DECLINE": 1,
+      "CANCELLATION_SPIKE": 1
+    }
+  },
+  "with_trend/test/injected": {
+    "TP": 168,
+    "FP": 19,
+    "FN": 53,
+    "f1": 0.824,
+    "fpr": 0.0376,
+    "episode_f1": 0.858,
+    "trend_recall": 0.148,
+    "false_alarms_by_type": {
+      "TREND_DECLINE": 7,
+      "DROP_VOLUME": 4,
+      "PARTIAL_OUTAGE": 4,
+      "SPIKE_AMOUNT": 3,
+      "ATYPICAL_SURGE": 1
+    }
+  }
+}
