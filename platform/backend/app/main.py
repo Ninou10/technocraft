@@ -2,16 +2,20 @@
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 
 from .config import Settings, get_settings
-from .db import Base, SessionLocal, init_engine
+from .db import Base, SessionLocal, add_missing_columns, init_engine
+from .i18n import error as translate_error, get_lang
 from .models import PipelineRun, User
 from .pipeline import engine_modules, start_background
-from .routers import admin, anomalies, auth, datasets, merchants, meta, overview, predictions, transactions
+from .routers import admin, anomalies, auth, datasets, live, merchants, meta, overview, predictions, reporting, transactions
+from .live import worker as live_worker
 from .security import hash_password
 
 log = logging.getLogger("platform")
@@ -39,6 +43,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     engine = init_engine(settings.database_url)
     Base.metadata.create_all(engine)
+    if add_missing_columns(engine):
+        log.info("database schema upgraded; data will be re-scored")
+        settings_needs_rescore = True
+    else:
+        settings_needs_rescore = False
     seed_admin(settings)
     engine_modules()
 
@@ -61,12 +70,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers["Content-Security-Policy"] = CSP
         return response
 
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        translated = StarletteHTTPException(exc.status_code, translate_error(exc.detail, get_lang(request)), headers=exc.headers)
+        return await http_exception_handler(request, translated)
+
     @app.exception_handler(Exception)
     async def unhandled(request: Request, exc: Exception):
         log.exception("unhandled error on %s", request.url.path)
-        return JSONResponse({"detail": "Internal server error"}, status_code=500)
+        return JSONResponse({"detail": translate_error("Internal server error", get_lang(request))}, status_code=500)
 
-    for r in (auth, meta, overview, merchants, anomalies, transactions, predictions, admin, datasets):
+    for r in (auth, meta, overview, merchants, anomalies, transactions, predictions, admin, datasets, reporting, live):
         app.include_router(r.router)
 
     dist = settings.frontend_dist
@@ -74,14 +88,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
-        def spa(path: str):
+        def spa(path: str, request: Request):
             if path.startswith("api"):
-                return JSONResponse({"detail": "Not found"}, status_code=404)
+                return JSONResponse({"detail": translate_error("Not found", get_lang(request))}, status_code=404)
             target = (dist / path).resolve()
             if path and target.is_file() and dist.resolve() in target.parents:
                 return FileResponse(target)
             return FileResponse(dist / "index.html")
 
-    if settings.auto_ingest and needs_first_load() and (settings.raw_dir / "X_train_transactions.csv").exists():
+    if settings.auto_ingest and (needs_first_load() or settings_needs_rescore) and (settings.raw_dir / "X_train_transactions.csv").exists():
         start_background("first-start")
+    if settings.live_worker:
+        live_worker.start()
     return app

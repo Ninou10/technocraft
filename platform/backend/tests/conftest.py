@@ -11,7 +11,7 @@ os.environ.update({
     "DATABASE_URL": f"sqlite:///{(_tmp / 'test.db').as_posix()}",
     "SECRET_KEY": secrets.token_urlsafe(48),
     "ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "Admin-Password-123",
-    "AUTO_INGEST": "false", "CORS_ORIGINS": '["http://localhost:5173"]',
+    "AUTO_INGEST": "false", "LIVE_WORKER": "false", "CORS_ORIGINS": '["http://localhost:5173"]',
 })
 
 from fastapi.testclient import TestClient  # noqa: E402

@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Merchant, PipelineRun, Transaction, User
+from .. import i18n
+from ..i18n import get_lang
 from ..pipeline import TYPE_LABEL, is_running
 from ..security import get_current_user
 from .common import CRITICALITY_ORDER, data_bounds
@@ -26,7 +28,7 @@ def health(db: Session = Depends(get_db)):
 
 
 @router.get("/meta")
-def meta(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+def meta(db: Session = Depends(get_db), _: User = Depends(get_current_user), lang: str = Depends(get_lang)):
     """Return categories, channels, statuses, date bounds, anomaly type labels and criticality levels."""
     lo, hi, mon = data_bounds(db)
     run = last_run(db)
@@ -36,6 +38,6 @@ def meta(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
             "statuses": ["Accepted", "Declined", "Cancelled", "Refunded"],
             "merchants": db.scalars(select(Merchant.id).order_by(Merchant.id)).all(),
             "date_min": lo, "date_max": hi, "monitoring_start": mon,
-            "anomaly_types": {k: v for k, v in TYPE_LABEL.items()}, "criticality_levels": CRITICALITY_ORDER,
+            "anomaly_types": {k: i18n.type_name(k, lang) for k in TYPE_LABEL}, "criticality_levels": CRITICALITY_ORDER,
             "data_ready": hi is not None, "pipeline_running": is_running(),
             "last_run": {"status": run.status, "finished_at": run.finished_at, "dataset": run.dataset} if run else None}

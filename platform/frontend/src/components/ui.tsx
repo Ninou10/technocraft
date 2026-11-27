@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { fmtPct } from "../format";
+import { fmtInt, fmtPct } from "../format";
+import { t } from "../i18n";
 
 export function Card({ title, actions, children, className = "" }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -15,9 +16,9 @@ export function Card({ title, actions, children, className = "" }: { title?: Rea
   );
 }
 
-export function Badge({ level }: { level: string | null | undefined }) {
-  if (!level) return <span className="badge badge-normal">Normal</span>;
-  return <span className={`badge badge-${level.toLowerCase()}`}>{level.charAt(0) + level.slice(1).toLowerCase()}</span>;
+export function Badge({ level, label }: { level: string | null | undefined; label?: string }) {
+  if (!level) return <span className="badge badge-normal">{label || t("Normal")}</span>;
+  return <span className={`badge badge-${level.toLowerCase()}`}>{label || t(level.charAt(0) + level.slice(1).toLowerCase())}</span>;
 }
 
 export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = false, onClick }: {
@@ -27,7 +28,8 @@ export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = fal
   if (delta !== undefined && delta !== null && isFinite(delta)) {
     const up = delta > 0;
     const bad = invert ? up : !up;
-    const text = deltaKind === "pts" ? `${up ? "+" : ""}${(delta * 100).toFixed(2)} pts` : `${up ? "+" : ""}${fmtPct(delta)}`;
+    const pts = (delta * 100).toFixed(2);
+    const text = deltaKind === "pts" ? `${up ? "+" : ""}${t("{n} pts", { n: pts })}` : `${up ? "+" : ""}${fmtPct(delta)}`;
     deltaEl = <span className={`kpi-delta ${Math.abs(delta) < 1e-9 ? "" : bad ? "neg" : "pos"}`}>{text}</span>;
   }
   return (
@@ -42,8 +44,8 @@ export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = fal
   );
 }
 
-export function Loading({ text = "Loading…" }: { text?: string }) {
-  return <div className="state">{text}</div>;
+export function Loading({ text }: { text?: string }) {
+  return <div className="state">{text ?? t("Loading…")}</div>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -52,7 +54,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
       {message}
       {onRetry && (
         <button className="btn btn-link" onClick={onRetry}>
-          Retry
+          {t("Retry")}
         </button>
       )}
     </div>
@@ -68,13 +70,13 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
   return (
     <div className="pagination">
       <span>
-        {total === 0 ? "0" : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)}`} of {total.toLocaleString("en-US")}
+        {t("{range} of {total}", { range: total === 0 ? "0" : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)}`, total: fmtInt(total) })}
       </span>
       <button className="btn" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        Previous
+        {t("Previous")}
       </button>
       <button className="btn" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next
+        {t("Next")}
       </button>
     </div>
   );

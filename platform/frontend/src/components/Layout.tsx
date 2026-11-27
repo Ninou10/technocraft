@@ -1,11 +1,13 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth, useFilters } from "../context";
 import { fmtPeriod } from "../format";
+import { LangSwitch, t } from "../i18n";
+import LiveIndicator from "./LiveIndicator";
 
 const NAV = [
-  { to: "/", label: "Results", end: true },
-  { to: "/overview", label: "Overview" },
+  { to: "/", label: "Overview", end: true },
   { to: "/anomalies", label: "Anomalies" },
+  { to: "/reports", label: "Reports" },
   { to: "/merchants", label: "Merchants" },
   { to: "/transactions", label: "Transactions" },
 ];
@@ -15,28 +17,31 @@ export default function Layout() {
   const { meta } = useFilters();
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <aside className="sidebar no-print">
         <div className="brand">
-          <div className="brand-mark">S</div>
+          <img className="brand-logo" src="/satim-mark.png" alt="" />
           <div>
             <div className="brand-name">SATIM</div>
-            <div className="brand-sub">Payment Anomaly Intelligence</div>
+            <div className="brand-sub">{t("Payment Anomaly Intelligence")}</div>
           </div>
         </div>
         <nav>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-              {n.label}
+              {t(n.label)}
             </NavLink>
           ))}
           {user?.role === "admin" && (
             <>
-              <div className="nav-section">Data & settings</div>
+              <div className="nav-section">{t("Data & settings")}</div>
               <NavLink to="/data" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-                Load data
+                {t("Load data")}
+              </NavLink>
+              <NavLink to="/settings" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+                {t("Parameters")}
               </NavLink>
               <NavLink to="/admin" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-                Administration
+                {t("Administration")}
               </NavLink>
             </>
           )}
@@ -44,16 +49,16 @@ export default function Layout() {
         <div className="sidebar-foot">
           <div className="user">
             <div className="user-name">{user?.username}</div>
-            <div className="user-role">{user?.role === "admin" ? "Administrator" : "Analyst"}</div>
+            <div className="user-role">{user?.role === "admin" ? t("Administrator") : t("Analyst")}</div>
           </div>
           <button className="btn btn-ghost" onClick={signOut}>
-            Sign out
+            {t("Sign out")}
           </button>
         </div>
       </aside>
       <div className="main">
         <FilterBar />
-        <main className="content" key={`${meta?.dataset}|${meta?.date_max}|${meta?.last_run?.finished_at}`}>
+        <main className="content" key={`${meta?.dataset}|${meta?.last_run?.finished_at}`}>
           <Outlet />
         </main>
       </div>
@@ -68,39 +73,41 @@ function FilterBar() {
   const end = filters.end || meta?.date_max || "";
   const isDefault = !filters.start && !filters.end;
   return (
-    <div className="filterbar">
+    <div className="filterbar no-print">
       <div className="filter">
-        <label htmlFor="f-start">From</label>
+        <label htmlFor="f-start">{t("From")}</label>
         <input id="f-start" type="date" value={start} min={meta?.date_min || undefined} max={end || undefined}
           onChange={(e) => setFilters({ start: e.target.value })} />
       </div>
       <div className="filter">
-        <label htmlFor="f-end">To</label>
+        <label htmlFor="f-end">{t("To")}</label>
         <input id="f-end" type="date" value={end} min={start || undefined} max={meta?.date_max || undefined}
           onChange={(e) => setFilters({ end: e.target.value })} />
       </div>
       <div className="filter">
-        <label htmlFor="f-cat">Category</label>
+        <label htmlFor="f-cat">{t("Category")}</label>
         <select id="f-cat" value={filters.category} onChange={(e) => setFilters({ category: e.target.value })}>
-          <option value="">All categories</option>
-          {meta?.categories.map((c) => <option key={c}>{c}</option>)}
+          <option value="">{t("All categories")}</option>
+          {meta?.categories.map((c) => <option key={c} value={c}>{t(c)}</option>)}
         </select>
       </div>
       <div className="filter">
-        <label htmlFor="f-ch">Channel</label>
+        <label htmlFor="f-ch">{t("Channel")}</label>
         <select id="f-ch" value={filters.channel} onChange={(e) => setFilters({ channel: e.target.value })}>
-          <option value="">All channels</option>
-          {meta?.channels.map((c) => <option key={c}>{c}</option>)}
+          <option value="">{t("All channels")}</option>
+          {meta?.channels.map((c) => <option key={c} value={c}>{t(c)}</option>)}
         </select>
       </div>
       <div className="filterbar-info">
-        {meta?.dataset && <span className="muted">Data: <strong>{meta.dataset}</strong></span>}
+        {meta?.dataset && <span className="muted">{t("Data:")} <strong>{t(meta.dataset)}</strong></span>}
         {isDefault ? (
-          <span className="muted">Monitoring period {start && end && fmtPeriod(start, end)}</span>
+          <span className="muted">{t("Monitoring period")} {start && end && fmtPeriod(start, end)}</span>
         ) : (
-          <button className="btn btn-link" onClick={resetPeriod}>Back to monitoring period</button>
+          <button className="btn btn-link" onClick={resetPeriod}>{t("Back to monitoring period")}</button>
         )}
-        {meta?.pipeline_running && <span className="pill">Data refresh in progress</span>}
+        {meta?.pipeline_running && <span className="pill">{t("Data refresh in progress")}</span>}
+        <LiveIndicator />
+        <LangSwitch />
       </div>
     </div>
   );

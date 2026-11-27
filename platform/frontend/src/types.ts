@@ -48,9 +48,9 @@ export type Episode = {
 
 export type Overview = {
   period: Period;
-  previous_period: Period;
+  previous_period: Period | null;
   kpis: Kpis;
-  previous_kpis: Kpis;
+  previous_kpis: Kpis | null;
   anomalies: { episodes: number; by_criticality: Record<string, number>; merchants_affected: number; merchant_days: number; anomalous_days: number };
   trend: { date: string; transactions: number; rejection_rate: number; anomalies: number }[];
   by_channel: BreakdownRow[];
@@ -94,7 +94,7 @@ export type MerchantRow = {
 };
 
 export type MerchantDetail = {
-  merchant: { id: string; category: string; first_date: string; last_date: string };
+  merchant: { id: string; category: string; first_date: string | null; last_date: string | null };
   period: Period;
   kpis: Kpis;
   daily: (ContextDay & { value: number; anomaly_type: string; criticality: string; episode_id: string })[];
@@ -105,6 +105,7 @@ export type MerchantDetail = {
 export type TransactionRow = {
   id: number;
   ts: string;
+  source?: "file" | "live";
   merchant_id: string;
   category: string;
   channel: string;
@@ -137,4 +138,39 @@ export type Dataset = {
   date_min: string;
   date_max: string;
   is_active: boolean;
+};
+
+export type Evidence = {
+  feature: string; value: string; date: string; affected: number; population: number; affected_rate: number;
+  others_affected: number; others: number; others_rate: number | null; expected_rate: number; lift: number;
+  chance: number; chance_text: string;
+};
+export type IncidentMerchant = {
+  merchant_id: string; category: string; dates: string[]; anomaly_types: string[]; criticality: string;
+  payments_at_risk: number; unusual_value: number; explanation: string; criticality_label?: string;
+};
+export type NearMiss = { merchant_id: string; date: string; category: string; evidence: number; chance_text: string };
+export type ChannelTimeline = {
+  channel: string; usual: { payments_per_day: number; rejection_rate: number | null };
+  days: { date: string; payments: number; rejection_rate: number | null }[];
+};
+export type IncidentText = { what: string; pattern: string; channel: string; impact: string; near_misses: string; action: string };
+export type Incident = {
+  id: string; rank: number; kind: "channel" | "category" | "network" | "isolated"; grouped: boolean; title: string;
+  start: string; end: string; dates: string[]; family: string; channel: string | null; channel_key: string | null;
+  mode: string | null; n_merchants: number; n_merchant_days: number; payments_at_risk: number; unusual_value: number;
+  criticality: string; criticality_label?: string; owner: string; first_step: string; evidence: Evidence | null;
+  merchant_ids?: string[]; merchants?: IncidentMerchant[]; near_misses?: NearMiss[];
+  timeline?: ChannelTimeline | null; text?: IncidentText;
+};
+export type IncidentList = { period: { start: string; end: string }; base_rate: number; items: Incident[] };
+export type ReportSummary = {
+  id: number; kind: "period" | "incident"; title: string; dataset: string; created_by: string; created_at: string;
+  lang?: "en" | "fr"; scope: { start: string; end: string; category: string | null; incident_id: string | null };
+};
+export type ReportContent = {
+  id: number; kind: "period" | "incident"; lang?: "en" | "fr"; title: string; created_by: string; created_at: string; generated_at: string;
+  dataset: string; period: { start: string; end: string }; category?: string | null; base_rate: number;
+  summary?: string[]; key_figures?: Record<string, number>; incidents?: Incident[]; isolated?: Incident[];
+  incident?: Incident; method: string[]; limits: string[];
 };

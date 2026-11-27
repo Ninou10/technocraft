@@ -2,16 +2,25 @@ import { FormEvent, useEffect, useState } from "react";
 import { api, User } from "../api";
 import { Card, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { useAuth, useFilters } from "../context";
-import { fmtInt } from "../format";
+import { fmtDateTime, fmtInt } from "../format";
 import { useApi } from "../hooks";
+import { t } from "../i18n";
 import { Run } from "../types";
 
-const fmtTime = (s: string | null) => (s ? new Date(s.endsWith("Z") || s.includes("+") ? s : `${s}Z`).toLocaleString("en-GB") : "–");
+const RUN_STATUS: Record<string, string> = { success: "success", failed: "failed", running: "running" };
+const ACTIONS: Record<string, string> = {
+  login: "login", login_failed: "login failed", login_blocked: "login blocked", logout: "logout",
+  refresh_reuse_detected: "refresh reuse detected", user_created: "user created", user_updated: "user updated",
+  pipeline_run: "pipeline run", dataset_uploaded: "dataset uploaded", dataset_activated: "dataset activated",
+  report_generated: "report generated", report_deleted: "report deleted",
+  live_source_updated: "live source updated", live_day_closed: "live day closed", live_data_removed: "live data removed",
+  live_switched_on: "live switched on", live_switched_off: "live switched off",
+};
 
 export default function Admin() {
   return (
     <div>
-      <PageHeader title="Administration" subtitle="Data pipeline, official submission, accounts and audit trail." />
+      <PageHeader title={t("Administration")} subtitle={t("Data pipeline, official submission, accounts and audit trail.")} />
       <div className="grid-2">
         <Pipeline />
         <Users />
@@ -29,8 +38,8 @@ function Pipeline() {
 
   useEffect(() => {
     if (!running) return;
-    const t = setInterval(() => { runs.reload(); reloadMeta(); }, 2000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => { runs.reload(); reloadMeta(); }, 2000);
+    return () => clearInterval(timer);
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function trigger() {
@@ -57,20 +66,20 @@ function Pipeline() {
   }
 
   return (
-    <Card title="Data pipeline" actions={<>
-      <button className="btn" onClick={download}>Download submission CSV</button>
-      <button className="btn btn-primary" onClick={trigger} disabled={running}>{running ? "Running…" : "Run pipeline"}</button>
+    <Card title={t("Data pipeline")} actions={<>
+      <button className="btn" onClick={download}>{t("Download submission CSV")}</button>
+      <button className="btn btn-primary" onClick={trigger} disabled={running}>{running ? t("Running…") : t("Run pipeline")}</button>
     </>}>
-      <p className="muted small">Cleans the official files, runs the AI engine (statistical engine, logistic regression, autoencoder) and replaces the data shown in the platform. A failed run keeps the previous data.</p>
+      <p className="muted small">{t("Cleans the official files, runs the AI engine (statistical engine, logistic regression, autoencoder) and replaces the data shown in the platform. A failed run keeps the previous data.")}</p>
       {msg && <ErrorBox message={msg} />}
       {runs.error ? <ErrorBox message={runs.error} /> : !runs.data ? <Loading /> : (
         <table className="table">
-          <thead><tr><th>#</th><th>Started</th><th>Status</th><th>By</th><th className="num">Transactions</th><th className="num">Episodes</th></tr></thead>
+          <thead><tr><th>#</th><th>{t("Started")}</th><th>{t("Status")}</th><th>{t("By")}</th><th className="num">{t("Transactions")}</th><th className="num">{t("Episodes")}</th></tr></thead>
           <tbody>
             {runs.data.map((r) => (
               <tr key={r.id} title={r.message}>
-                <td>{r.id}</td><td>{fmtTime(r.started_at)}</td>
-                <td><span className={`status status-${r.status === "success" ? "accepted" : r.status === "failed" ? "declined" : "cancelled"}`}>{r.status}</span></td>
+                <td>{r.id}</td><td>{fmtDateTime(r.started_at)}</td>
+                <td><span className={`status status-${r.status === "success" ? "accepted" : r.status === "failed" ? "declined" : "cancelled"}`}>{t(RUN_STATUS[r.status] || r.status)}</span></td>
                 <td>{r.triggered_by}</td><td className="num">{fmtInt(r.n_transactions)}</td><td className="num">{fmtInt(r.n_episodes)}</td>
               </tr>
             ))}
@@ -92,7 +101,7 @@ function Users() {
     setMsg(null);
     try {
       await api("/admin/users", { method: "POST", body: JSON.stringify(form) });
-      setMsg({ ok: true, text: `Account ${form.username} created.` });
+      setMsg({ ok: true, text: t("Account {u} created.", { u: form.username }) });
       setForm({ username: "", password: "", role: "analyst" });
       users.reload();
     } catch (err) {
@@ -110,32 +119,32 @@ function Users() {
   }
 
   return (
-    <Card title="Accounts">
+    <Card title={t("Accounts")}>
       {users.data && (
         <table className="table">
-          <thead><tr><th>Username</th><th>Role</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>{t("Username")}</th><th>{t("Role")}</th><th>{t("Status")}</th><th /></tr></thead>
           <tbody>
             {users.data.map((u) => (
               <tr key={u.id}>
-                <td>{u.username}</td><td>{u.role === "admin" ? "Administrator" : "Analyst"}</td>
-                <td>{u.is_active ? "Active" : <span className="muted">Disabled</span>}</td>
+                <td>{u.username}</td><td>{u.role === "admin" ? t("Administrator") : t("Analyst")}</td>
+                <td>{u.is_active ? t("Active") : <span className="muted">{t("Disabled")}</span>}</td>
                 <td className="num">{u.id !== me?.id && (
-                  <button className="btn btn-link" onClick={() => toggle(u)}>{u.is_active ? "Disable" : "Enable"}</button>)}</td>
+                  <button className="btn btn-link" onClick={() => toggle(u)}>{u.is_active ? t("Disable") : t("Enable")}</button>)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
       <form className="inline-form" onSubmit={create}>
-        <input placeholder="Username" value={form.username} pattern="[A-Za-z0-9_.\-]{3,64}" required
+        <input placeholder={t("Username")} aria-label={t("Username")} value={form.username} pattern="[A-Za-z0-9_.\-]{3,64}" required
           onChange={(e) => setForm({ ...form, username: e.target.value })} />
-        <input placeholder="Password (10+ characters)" type="password" value={form.password} minLength={10} maxLength={72} required
+        <input placeholder={t("Password (10+ characters)")} aria-label={t("Password")} type="password" value={form.password} minLength={10} maxLength={72} required
           autoComplete="new-password" onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-          <option value="analyst">Analyst</option>
-          <option value="admin">Administrator</option>
+        <select aria-label={t("Role")} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+          <option value="analyst">{t("Analyst")}</option>
+          <option value="admin">{t("Administrator")}</option>
         </select>
-        <button className="btn btn-primary">Create account</button>
+        <button className="btn btn-primary">{t("Create account")}</button>
       </form>
       {msg && <div className={msg.ok ? "form-ok" : "form-error"}>{msg.text}</div>}
     </Card>
@@ -145,13 +154,13 @@ function Users() {
 function Audit() {
   const log = useApi<{ at: string; user_id: number | null; action: string; detail: string; ip: string }[]>("/admin/audit?limit=30");
   return (
-    <Card title="Audit trail">
+    <Card title={t("Audit trail")}>
       {!log.data ? <Loading /> : (
         <table className="table">
-          <thead><tr><th>When</th><th>Action</th><th>User</th><th>Detail</th><th>IP</th></tr></thead>
+          <thead><tr><th>{t("When")}</th><th>{t("Action")}</th><th>{t("User")}</th><th>{t("Detail")}</th><th>IP</th></tr></thead>
           <tbody>
             {log.data.map((a, i) => (
-              <tr key={i}><td>{fmtTime(a.at)}</td><td>{a.action.replace(/_/g, " ")}</td><td>{a.user_id ?? "–"}</td>
+              <tr key={i}><td>{fmtDateTime(a.at)}</td><td>{t(ACTIONS[a.action] || a.action.replace(/_/g, " "))}</td><td>{a.user_id ?? "–"}</td>
                 <td className="small">{a.detail}</td><td className="mono">{a.ip}</td></tr>
             ))}
           </tbody>

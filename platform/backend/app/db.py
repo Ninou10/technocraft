@@ -32,6 +32,27 @@ def init_engine(url: str) -> Engine:
     return _engine
 
 
+def add_missing_columns(engine: Engine) -> list[str]:
+    """Add columns declared in the ORM but missing from existing tables; return the added 'table.column' names."""
+    from sqlalchemy import inspect, text
+    added = []
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            present = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in present:
+                    continue
+                ddl_type = col.type.compile(dialect=engine.dialect)
+                default = col.default.arg if col.default is not None and not callable(col.default.arg) else None
+                literal = "" if default is None else f" DEFAULT {int(default) if isinstance(default, bool) else repr(default)}"
+                conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {ddl_type}{literal}'))
+                added.append(f"{table.name}.{col.name}")
+    return added
+
+
 def get_engine() -> Engine:
     if _engine is None:
         raise RuntimeError("database engine not initialised")

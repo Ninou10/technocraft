@@ -28,4 +28,4 @@ def list_transactions(start: date | None = None, end: date | None = None,
                       .offset((page - 1) * page_size).limit(page_size)).all()
     return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
             "items": [{"id": t.id, "ts": t.ts, "merchant_id": t.merchant_id, "category": t.category,
-                       "channel": t.channel, "status": t.status, "amount": t.amount} for t in rows]}
+                       "channel": t.channel, "status": t.status, "amount": t.amount, "source": t.source} for t in rows]}

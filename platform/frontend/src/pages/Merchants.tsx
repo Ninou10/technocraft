@@ -5,6 +5,7 @@ import { Badge, Card, Empty, ErrorBox, Loading, PageHeader } from "../components
 import { useFilters } from "../context";
 import { fmtDate, fmtDzd, fmtInt, fmtPct } from "../format";
 import { useApi } from "../hooks";
+import { t } from "../i18n";
 import { MerchantRow, Period } from "../types";
 
 export default function Merchants() {
@@ -13,30 +14,30 @@ export default function Merchants() {
   const [search, setSearch] = useState("");
   const { data, error, loading, reload } = useApi<{ period: Period; items: MerchantRow[] }>(`/merchants${query({
     start: filters.start, end: filters.end, category: filters.category, channel: filters.channel,
-  })}`);
+  })}`, { topics: ["tx", "scores"], start: filters.start, end: filters.end, category: filters.category });
   const items = (data?.items || []).filter((m) => m.id.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div>
-      <PageHeader title="Merchants" subtitle="Activity and anomaly status of every merchant for the selected period." />
+      <PageHeader title={t("Merchants")} subtitle={t("Activity and anomaly status of every merchant for the selected period.")} />
       <Card>
         <div className="toolbar">
-          <input type="search" placeholder="Search merchant (e.g. MER-1741)" value={search}
+          <input type="search" placeholder={t("Search merchant (e.g. MER-1741)")} value={search}
             onChange={(e) => setSearch(e.target.value)} maxLength={16} />
         </div>
         {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
           <div className={loading ? "dim" : ""}>
             <table className="table table-hover">
               <thead>
-                <tr><th>Status</th><th>Merchant</th><th>Category</th><th className="num">Transactions</th>
-                  <th className="num">Accepted value</th><th className="num">Rejection</th><th className="num">Episodes</th><th>Last anomaly</th></tr>
+                <tr><th>{t("Status")}</th><th>{t("Merchant")}</th><th>{t("Category")}</th><th className="num">{t("Transactions")}</th>
+                  <th className="num">{t("Accepted value")}</th><th className="num">{t("Rejection")}</th><th className="num">{t("Episodes")}</th><th>{t("Last anomaly")}</th></tr>
               </thead>
               <tbody>
                 {items.map((m) => (
                   <tr key={m.id} onClick={() => nav(`/merchants/${m.id}`)}>
                     <td><Badge level={m.worst_criticality} /></td>
                     <td><strong>{m.id}</strong></td>
-                    <td className="muted">{m.category}</td>
+                    <td className="muted">{t(m.category)}</td>
                     <td className="num">{fmtInt(m.transactions)}</td>
                     <td className="num">{fmtDzd(m.value)}</td>
                     <td className="num">{fmtPct(m.rejection_rate)}</td>
@@ -46,7 +47,7 @@ export default function Merchants() {
                 ))}
               </tbody>
             </table>
-            {items.length === 0 && <Empty text="No merchant matches." />}
+            {items.length === 0 && <Empty text={t("No merchant matches.")} />}
           </div>
         )}
       </Card>

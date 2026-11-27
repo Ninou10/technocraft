@@ -32,20 +32,22 @@ The official files are read from `ai_engine/data/raw/` (`X_train_transactions.cs
 
 ## Tests
 ```bash
-cd platform/backend && python -m pytest -q      # 39 tests: security, roles, privacy, wording, filters, predictions
-cd platform/frontend && npm run build           # type-check + production build
+cd platform/backend && python -m pytest -q      # 60 tests: security, roles, privacy, wording, filters, predictions,
+                                                # datasets, incidents, reports, language, history never shown
+cd platform/frontend && npm run build           # French translation check + type-check + production build
 ```
 
 ## Pages
 | Page | Purpose |
 |---|---|
-| Overview | KPIs with change vs previous period, daily activity + anomalies, "needs attention" list, channel / category breakdowns |
+| Overview (landing) | KPIs, daily activity + anomalies, "needs attention" list, channel / category breakdowns; change vs previous period only inside the loaded data |
 | Anomalies | Episodes filtered by criticality, type, merchant, period, category |
 | Anomaly | Plain-language explanation, observed vs usual values, contributing factors, model evidence, context chart |
 | Merchants / Merchant | Status and indicators per merchant; daily activity vs usual level, rejection rate, channels, anomaly history |
-| Daily results | The model's answer per merchant per day (the 711 rows of y_pred_anomalies.csv for the official test), from payments → merchant-days → anomalous |
+| Reports | Incidents of the period (anomalies grouped by shared cause, ranked, owner + first step), download the report as Excel or PDF, saved report snapshots, incident detail |
 | Transactions | Records filtered by merchant, period, category, channel, status (no card data) |
 | Load data | Upload a new transactions file, CSV or Excel .xlsx (official columns) → validated → scored by the model → dashboard updated; switch between datasets (admin) |
+| Parameters | **Real-time analysis** (admin): connect the bank's transaction database, test it, choose the auto-refresh period; live status, *Fetch now*, *Analyse the day in progress now*, *Remove fetched data*, refresh history. New rows are cleaned, appended and scored; only the screens concerned re-render ([docs/REALTIME.md](docs/REALTIME.md)). Demo: `python platform/tools/live_feed.py --db platform/backend/var/bank.db --source platform/test_data/live_demo.xlsx` |
 | Administration | Run the pipeline, download `y_pred_anomalies.csv`, manage accounts, audit trail (admin only) |
 
 ## Security design
@@ -57,4 +59,8 @@ cd platform/frontend && npm run build           # type-check + production build
   roles checked server-side on every admin route; inputs validated (dates, ids, enums, page sizes); audit log.
 * Card numbers / tokens are dropped by the pipeline and never stored or returned.
 
-Requirements: `docs/REQUIREMENTS.md` · verification matrix: `docs/VERIFICATION.md`.
+* The platform shows only the loaded data: history is the engine's reference, never displayed.
+* EN / FR: switch at the top right; the whole platform, reports and API errors follow it.
+
+Requirements: `docs/REQUIREMENTS.md` · verification matrix: `docs/VERIFICATION.md` · bank reporting: `docs/BANK_REPORTING.md`
+· merge / handoff guide: `../README.md`.

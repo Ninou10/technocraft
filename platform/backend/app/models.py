@@ -73,6 +73,7 @@ class Transaction(Base):
     status: Mapped[str] = mapped_column(String(16), index=True)
     category: Mapped[str] = mapped_column(String(64), index=True)
     period: Mapped[str] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(8), default="file")  # file = loaded file, live = bank database
     __table_args__ = (Index("ix_tx_merchant_date", "merchant_id", "date"),)
 
 
@@ -113,6 +114,10 @@ class MerchantDay(Base):
     rank_logistic: Mapped[float] = mapped_column(Float, default=0.0)
     rank_autoencoder: Mapped[float] = mapped_column(Float, default=0.0)
     ae_top_features: Mapped[str] = mapped_column(String(160), default="")
+    failing_channel: Mapped[str] = mapped_column(String(16), default="")
+    failing_mode: Mapped[str] = mapped_column(String(16), default="")
+    channel_evidence: Mapped[float] = mapped_column(Float, default=0.0)
+    channels_used: Mapped[str] = mapped_column(String(48), default="")
     __table_args__ = (UniqueConstraint("merchant_id", "date"),)
 
 
@@ -148,6 +153,75 @@ class Dataset(Base):
     date_min: Mapped[str] = mapped_column(String(10))
     date_max: Mapped[str] = mapped_column(String(10))
     is_active: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Report(Base):
+    __tablename__ = "reports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    title: Mapped[str] = mapped_column(String(200))
+    scope: Mapped[str] = mapped_column(Text)
+    dataset: Mapped[str] = mapped_column(String(255))
+    created_by: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    content: Mapped[str] = mapped_column(Text)
+
+
+class LiveSource(Base):
+    """The bank database the platform reads new transactions from (one row). The password is encrypted."""
+    __tablename__ = "live_source"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    driver: Mapped[str] = mapped_column(String(16), default="sqlite")
+    sqlite_path: Mapped[str] = mapped_column(String(500), default="")
+    host: Mapped[str] = mapped_column(String(255), default="")
+    port: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    database: Mapped[str] = mapped_column(String(128), default="")
+    username: Mapped[str] = mapped_column(String(128), default="")
+    password_enc: Mapped[str] = mapped_column(Text, default="")
+    table_name: Mapped[str] = mapped_column(String(130), default="transactions")
+    cursor_column: Mapped[str] = mapped_column(String(63), default="id")
+    interval_seconds: Mapped[int] = mapped_column(Integer, default=30)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    # the data the feed runs on (dataset id, 0 = official test file): switching live back on returns to it
+    base_dataset_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    updated_by: Mapped[str] = mapped_column(String(64), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LiveState(Base):
+    """Progress of the real-time feed (one row): read position, counters, open day and the data version log."""
+    __tablename__ = "live_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_key: Mapped[str] = mapped_column(String(64), default="")
+    cursor: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    start_cursor: Mapped[str | None] = mapped_column(String(64), nullable=True)  # rows up to it are never read
+    cursor_kind: Mapped[str] = mapped_column(String(8), default="")
+    rows_total: Mapped[int] = mapped_column(Integer, default=0)
+    rejected_total: Mapped[int] = mapped_column(Integer, default=0)
+    shown: Mapped[bool] = mapped_column(Boolean, default=False)  # the live rows are part of the data on screen
+    data_clock: Mapped[str | None] = mapped_column(String(19), nullable=True)
+    open_day: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    closed_through: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    last_check_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_data_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+    version: Mapped[int] = mapped_column(Integer, default=0)
+    changes: Mapped[str] = mapped_column(Text, default="[]")
+
+
+class LiveFetch(Base):
+    """One refresh of the real-time feed that brought data, closed a day or failed."""
+    __tablename__ = "live_fetches"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    status: Mapped[str] = mapped_column(String(8))
+    trigger: Mapped[str] = mapped_column(String(16), default="timer")
+    new_rows: Mapped[int] = mapped_column(Integer, default=0)
+    rejected: Mapped[int] = mapped_column(Integer, default=0)
+    changed_days: Mapped[int] = mapped_column(Integer, default=0)
+    new_anomalies: Mapped[int] = mapped_column(Integer, default=0)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    message: Mapped[str] = mapped_column(Text, default="")
 
 
 class PipelineRun(Base):

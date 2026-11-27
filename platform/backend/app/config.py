@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     login_max_failures: int = 5
     login_window_minutes: int = 15
     auto_ingest: bool = True
+    live_worker: bool = True  # background thread of the real-time feed (tests switch it off and call refresh())
 
     @property
     def raw_dir(self) -> Path:

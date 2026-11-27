@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useAuth } from "../context";
+import { LangSwitch, t } from "../i18n";
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -23,25 +24,21 @@ export default function Login() {
 
   return (
     <div className="login">
+      <div className="login-lang"><LangSwitch /></div>
       <form className="login-card" onSubmit={submit}>
-        <div className="brand">
-          <div className="brand-mark">S</div>
-          <div>
-            <div className="brand-name">SATIM</div>
-            <div className="brand-sub">Payment Anomaly Intelligence</div>
-          </div>
-        </div>
-        <h1>Sign in</h1>
-        <label htmlFor="u">Username</label>
+        <img className="login-logo" src="/satim-logo.png" alt="SATIM" />
+        <div className="login-sub">{t("Payment Anomaly Intelligence")}</div>
+        <h1>{t("Sign in")}</h1>
+        <label htmlFor="u">{t("Username")}</label>
         <input id="u" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
-        <label htmlFor="p">Password</label>
+        <label htmlFor="p">{t("Password")}</label>
         <input id="p" type="password" autoComplete="current-password" value={password}
           onChange={(e) => setPassword(e.target.value)} required maxLength={72} />
         {error && <div className="form-error">{error}</div>}
         <button className="btn btn-primary" disabled={busy || !username || !password}>
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? t("Signing in…") : t("Sign in")}
         </button>
-        <p className="muted small">Operational monitoring of merchant payment activity.</p>
+        <p className="muted small">{t("Operational monitoring of merchant payment activity.")}</p>
       </form>
     </div>
   );

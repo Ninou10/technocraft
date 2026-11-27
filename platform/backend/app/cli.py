@@ -11,7 +11,7 @@ import sys
 from sqlalchemy import select
 
 from .config import get_settings
-from .db import Base, SessionLocal, init_engine
+from .db import Base, SessionLocal, add_missing_columns, init_engine
 from .main import seed_admin
 from .models import User
 from .pipeline import run_pipeline
@@ -32,6 +32,7 @@ def main() -> int:
     s = get_settings()
     engine = init_engine(s.database_url)
     Base.metadata.create_all(engine)
+    add_missing_columns(engine)
     if a.cmd == "init":
         seed_admin(s)
     if a.cmd in ("init", "run"):

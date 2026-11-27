@@ -1,5 +1,6 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, login as apiLogin, logout as apiLogout, refreshSession, setSessionLostHandler, User } from "./api";
+import { startLive, useLiveVersion } from "./live";
 import { Meta } from "./types";
 
 type AuthState = { user: User | null; ready: boolean; signIn: (u: string, p: string) => Promise<void>; signOut: () => Promise<void> };
@@ -49,10 +50,22 @@ export function FilterProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  const metaText = useRef("");
   const reloadMeta = useCallback(() => {
-    api<Meta>("/meta").then(setMeta).catch(() => setMeta(null));
+    api<Meta>("/meta")
+      .then((m) => {
+        const text = JSON.stringify(m);
+        if (text !== metaText.current) { // unchanged options: no re-render of the filter bar or the pages
+          metaText.current = text;
+          setMeta(m);
+        }
+      })
+      .catch(() => setMeta(null));
   }, []);
   useEffect(reloadMeta, [reloadMeta]);
+  useEffect(startLive, []);
+  const metaVersion = useLiveVersion({ topics: ["meta"] });
+  useEffect(() => { if (metaVersion) reloadMeta(); }, [metaVersion, reloadMeta]);
 
   const setFilters = useCallback((f: Partial<Filters>) => {
     setState((prev) => {

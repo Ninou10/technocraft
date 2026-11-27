@@ -6,9 +6,10 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
+from ..i18n import get_lang
 from ..models import Episode, MerchantDay, Transaction, User
 from ..security import get_current_user
-from .common import breakdown, kpis, previous_period, resolve_period, severity_order, tx_filters
+from .common import breakdown, kpis, resolve_period, severity_order, tx_filters, visible_previous_period
 from .anomalies import episode_out
 
 router = APIRouter(prefix="/api/overview", tags=["overview"])
@@ -17,12 +18,13 @@ router = APIRouter(prefix="/api/overview", tags=["overview"])
 @router.get("")
 def overview(start: date | None = None, end: date | None = None, category: str | None = Query(None, max_length=64),
              channel: str | None = Query(None, max_length=64), db: Session = Depends(get_db),
-             _: User = Depends(get_current_user)):
+             _: User = Depends(get_current_user), lang: str = Depends(get_lang)):
     """Return KPIs (+ previous period), daily trend, channel / category / merchant breakdowns and priority anomalies."""
     s, e = resolve_period(db, start, end)
-    ps, pe = previous_period(s, e)
+    prev = visible_previous_period(db, s, e)
     cond = tx_filters(s, e, category, channel)
-    current, previous = kpis(db, cond), kpis(db, tx_filters(ps, pe, category, channel))
+    current = kpis(db, cond)
+    previous = kpis(db, tx_filters(*prev, category, channel)) if prev else None
 
     daily = db.execute(select(Transaction.date, func.count(Transaction.id),
                               func.sum(case((Transaction.status == "Declined", 1), else_=0)))
@@ -45,7 +47,8 @@ def overview(start: date | None = None, end: date | None = None, category: str |
     priority = db.scalars(select(Episode).where(*ep_cond).order_by(
         severity_order(Episode.criticality), Episode.peak_score.desc(), Episode.end_date.desc()).limit(8)).all()
 
-    return {"period": {"start": s, "end": e}, "previous_period": {"start": ps, "end": pe},
+    return {"period": {"start": s, "end": e},
+            "previous_period": {"start": prev[0], "end": prev[1]} if prev else None,
             "kpis": current, "previous_kpis": previous,
             "anomalies": {"episodes": sum(by_crit.values()), "by_criticality": by_crit,
                           "merchant_days": merchant_days, "anomalous_days": sum(anomalies_per_day.values()),
@@ -54,4 +57,4 @@ def overview(start: date | None = None, end: date | None = None, category: str |
             "trend": trend,
             "by_channel": breakdown(db, Transaction.channel, cond),
             "by_category": breakdown(db, Transaction.category, cond),
-            "priority": [episode_out(x) for x in priority]}
+            "priority": [episode_out(x, lang) for x in priority]}

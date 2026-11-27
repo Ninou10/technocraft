@@ -21,7 +21,9 @@ def test_overview_landing(client, admin_headers):
     assert o["period"] == {"start": "2026-10-25", "end": "2026-11-13"}
     k = o["kpis"]
     assert k["transactions"] > 0 and 0 <= k["rejection_rate"] < 1 and k["active_merchants"] == 36
-    assert o["previous_kpis"]["transactions"] > 0
+    assert o["previous_kpis"] is None and o["previous_period"] is None  # the period before is history: never shown
+    sub = client.get("/api/overview?start=2026-11-04&end=2026-11-13", headers=admin_headers).json()
+    assert sub["previous_period"] == {"start": "2026-10-25", "end": "2026-11-03"} and sub["previous_kpis"]["transactions"] > 0
     assert len(o["trend"]) == 20 and {"transactions", "rejection_rate", "anomalies"} <= set(o["trend"][0])
     assert o["by_channel"] and o["by_category"] and o["priority"]
     assert o["priority"][0]["criticality"] == "CRITICAL"
@@ -101,7 +103,7 @@ def test_submission_equals_engine_output(client, admin_headers):
 
 def test_pipeline_run_recorded_and_serialized(client, admin_headers):
     runs = client.get("/api/admin/runs", headers=admin_headers).json()
-    assert runs[0]["status"] == "success" and runs[0]["n_transactions"] == 33006
+    assert runs[0]["status"] == "success" and runs[0]["n_transactions"] == 8693 and runs[0]["n_merchant_days"] == 711
 
 
 @pytest.mark.parametrize("path", ["/api/overview", "/api/merchants", "/api/anomalies", "/api/transactions",
@@ -126,13 +128,23 @@ def test_predictions_match_the_711_rows_of_the_submission(client, admin_headers)
     assert o["merchant_days"] == 711 and o["anomalous_days"] == 54
 
 
-def test_history_statistics_come_from_the_training_period(client, admin_headers):
-    h = admin_headers
-    hist = client.get("/api/predictions/history", headers=h).json()
-    assert hist["period"] == {"start": "2026-09-01", "end": "2026-10-24"}
-    assert len(hist["items"]) == 35 and "MER-6060" not in {r["merchant_id"] for r in hist["items"]}
-    assert sum(r["payments"] for r in hist["items"]) == 33006 - 8693
-    one = client.get("/api/predictions/history?merchant_id=MER-1741", headers=h).json()["items"][0]
-    assert one["active_days"] > 40 and 0 <= one["rejection_rate"] < 1 and one["payments_per_day"] > 0
+def test_history_is_never_shown(client, admin_headers):
+    h, first = admin_headers, "2026-10-25"
+    meta = client.get("/api/meta", headers=h).json()
+    assert meta["date_min"] == first == meta["monitoring_start"]
+    tx = client.get("/api/transactions?start=2026-09-01&end=2026-11-13&page_size=200", headers=h).json()
+    assert tx["period"]["start"] == first and tx["total"] == 8693
+    september = client.get("/api/transactions?start=2026-09-01&end=2026-09-30", headers=h).json()["items"]
+    assert all(t["ts"] >= first for t in september)
+    eps = client.get("/api/anomalies?start=2026-09-01&page_size=200", headers=h).json()["items"]
+    assert eps and all(e["start_date"] >= first for e in eps)
+    crossing = next(e for e in eps if e["merchant_id"] == "MER-8410" and e["start_date"] == first)  # 24 -> 29 Oct
+    assert crossing["start_date"] == first and crossing["n_days"] == 5
+    d = client.get(f"/api/anomalies/{eps[0]['id']}", headers=h).json()
+    assert all(x["date"] >= first for x in d["context"] + d["days"])
+    m = client.get("/api/merchants/MER-1741?start=2026-09-01", headers=h).json()
+    assert m["merchant"]["first_date"] >= first and all(x["date"] >= first for x in m["daily"])
+    assert all(e["start_date"] >= first for e in m["episodes"])
+    assert client.get("/api/predictions/history", headers=h).status_code in (404, 422)
     row = client.get("/api/predictions?merchant_id=MER-1741&page_size=1", headers=h).json()["items"][0]
-    assert {"expected", "usual_rejection_rate", "usual_median_amount"} <= set(row)
+    assert row["date"] >= first and {"expected", "usual_rejection_rate", "usual_median_amount"} <= set(row)

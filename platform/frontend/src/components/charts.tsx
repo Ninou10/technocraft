@@ -2,9 +2,11 @@ import {
   Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { fmtDate, fmtInt, fmtPct } from "../format";
+import { t } from "../i18n";
 import { ContextDay } from "../types";
 
-const C = { accent: "#2b4c7e", accentSoft: "#dbe4f0", grid: "#eceef2", muted: "#98a2b3", alert: "#b42318", reference: "#667085" };
+// SATIM palette: activity in charcoal, anomalies in the brand red (#e83038), so the red always means "look here"
+const C = { accent: "#3d4555", accentSoft: "#e9eaee", grid: "#eceef2", muted: "#98a2b3", alert: "#e83038", reference: "#667085" };
 const axis = { fontSize: 11, fill: "#667085" };
 
 export function NetworkTrend({ data }: { data: { date: string; transactions: number; rejection_rate: number; anomalies: number }[] }) {
@@ -18,11 +20,11 @@ export function NetworkTrend({ data }: { data: { date: string; transactions: num
           tickFormatter={(v) => fmtPct(v, 0)} />
         <YAxis yAxisId="anom" hide domain={[0, (max: number) => Math.max(4, max * 3)]} />
         <Tooltip labelFormatter={fmtDate} formatter={(v: number, name: string) =>
-          name === "Rejection rate" ? fmtPct(v) : fmtInt(v)} contentStyle={{ fontSize: 12, borderRadius: 6 }} />
-        <Bar yAxisId="anom" dataKey="anomalies" name="Anomalous merchants" fill={C.alert} opacity={0.55} barSize={6} />
-        <Area yAxisId="tx" type="monotone" dataKey="transactions" name="Transactions" stroke={C.accent} fill={C.accentSoft}
+          name === t("Rejection rate") ? fmtPct(v) : fmtInt(v)} contentStyle={{ fontSize: 12, borderRadius: 6 }} />
+        <Bar yAxisId="anom" dataKey="anomalies" name={t("Anomalous merchants")} fill={C.alert} opacity={0.55} barSize={6} />
+        <Area yAxisId="tx" type="monotone" dataKey="transactions" name={t("Transactions")} stroke={C.accent} fill={C.accentSoft}
           strokeWidth={2} />
-        <Line yAxisId="rate" type="monotone" dataKey="rejection_rate" name="Rejection rate" stroke={C.reference}
+        <Line yAxisId="rate" type="monotone" dataKey="rejection_rate" name={t("Rejection rate")} stroke={C.reference}
           strokeDasharray="4 3" dot={false} strokeWidth={1.5} />
       </ComposedChart>
     </ResponsiveContainer>
@@ -39,9 +41,9 @@ export function MerchantActivity({ data, highlight }: { data: ContextDay[]; high
         <YAxis tick={axis} tickLine={false} axisLine={false} width={36} allowDecimals={false} />
         <Tooltip labelFormatter={fmtDate} formatter={(v: number) => fmtInt(v)} contentStyle={{ fontSize: 12, borderRadius: 6 }} />
         {highlight && <ReferenceArea x1={highlight.start} x2={highlight.end} fill={C.alert} fillOpacity={0.07} />}
-        <Line type="monotone" dataKey="expected" name="Usual level" stroke={C.muted} strokeDasharray="5 4" dot={false} strokeWidth={1.5} />
-        <Line type="monotone" dataKey="transactions" name="Transactions" stroke={C.accent} dot={false} strokeWidth={2} />
-        <Scatter dataKey="alert" name="Anomalous day" fill={C.alert} />
+        <Line type="monotone" dataKey="expected" name={t("Usual level")} stroke={C.muted} strokeDasharray="5 4" dot={false} strokeWidth={1.5} />
+        <Line type="monotone" dataKey="transactions" name={t("Transactions")} stroke={C.accent} dot={false} strokeWidth={2} />
+        <Scatter dataKey="alert" name={t("Anomalous day")} fill={C.alert} />
       </ComposedChart>
     </ResponsiveContainer>
   );
@@ -55,8 +57,8 @@ export function RejectionChart({ data }: { data: ContextDay[] }) {
         <XAxis dataKey="date" tickFormatter={fmtDate} tick={axis} tickLine={false} axisLine={{ stroke: C.grid }} minTickGap={24} />
         <YAxis tick={axis} tickLine={false} axisLine={false} width={40} tickFormatter={(v) => fmtPct(v, 0)} />
         <Tooltip labelFormatter={fmtDate} formatter={(v: number) => fmtPct(v)} contentStyle={{ fontSize: 12, borderRadius: 6 }} />
-        <Line type="monotone" dataKey="reference_rejection_rate" name="Usual rate" stroke={C.muted} strokeDasharray="5 4" dot={false} />
-        <Line type="monotone" dataKey="rejection_rate" name="Rejection rate" stroke={C.accent} dot={false} strokeWidth={2} />
+        <Line type="monotone" dataKey="reference_rejection_rate" name={t("Usual rate")} stroke={C.muted} strokeDasharray="5 4" dot={false} />
+        <Line type="monotone" dataKey="rejection_rate" name={t("Rejection rate")} stroke={C.accent} dot={false} strokeWidth={2} />
       </ComposedChart>
     </ResponsiveContainer>
   );

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..config import BACKEND_DIR
 from ..db import get_db
+from .. import live
 from ..models import Dataset, User
 from ..pipeline import is_running, start_background
 from ..security import audit, client_ip, require_admin
@@ -111,11 +112,16 @@ async def upload(request: Request, file: UploadFile = File(...), db: Session = D
     ds = Dataset(filename=name, stored_path=str(stored), uploaded_by=user.username, is_active=True, **{
         k: summary[k] for k in ("rows", "merchants", "date_min", "date_max")})
     db.add(ds)
+    db.flush()
+    live_off = live.switch_off_for_file(db, ds.id)  # a file under test is analysed on its own (FR-17)
     audit(db, "dataset_uploaded", user.id, detail=f"{name}: {summary['rows']} rows, {summary['date_min']}..{summary['date_max']}",
           ip=client_ip(request))
+    if live_off:
+        audit(db, "live_switched_off", user.id, detail=f"file loaded for testing: {name}", ip=client_ip(request))
     db.commit()
     start_background(user.username)
-    return {**dataset_out(ds), "unreadable_dates": summary["unreadable_dates"], "pipeline": "started"}
+    return {**dataset_out(ds), "unreadable_dates": summary["unreadable_dates"], "pipeline": "started",
+            "live_switched_off": live_off}
 
 
 @router.post("/{dataset_id}/activate")
@@ -131,7 +137,11 @@ def activate(request: Request, dataset_id: int = Path(ge=0), db: Session = Depen
     db.execute(update(Dataset).values(is_active=False))
     if dataset_id:
         ds.is_active = True
+    live_off = live.switch_off_for_file(db, dataset_id)
     audit(db, "dataset_activated", user.id, detail=str(dataset_id or "official test file"), ip=client_ip(request))
+    if live_off:
+        audit(db, "live_switched_off", user.id, detail=f"file activated for testing: {dataset_id or 'official test file'}",
+              ip=client_ip(request))
     db.commit()
     start_background(user.username)
-    return {"status": "started"}
+    return {"status": "started", "live_switched_off": live_off}

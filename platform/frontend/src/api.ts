@@ -1,4 +1,5 @@
 // API client: access token kept in memory only; refresh token is an httpOnly cookie rotated by the server.
+import { getLang, t } from "./i18n";
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -16,13 +17,14 @@ export function setSessionLostHandler(fn: () => void) {
   onSessionLost = fn;
 }
 
-const XHR = { "X-Requested-With": "XMLHttpRequest" };
+const XHR_HEADER = { "X-Requested-With": "XMLHttpRequest" };
+const xhr = () => ({ ...XHR_HEADER, "Accept-Language": getLang() });
 
 export async function login(username: string, password: string): Promise<User> {
   const r = await fetch("/api/auth/login", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...XHR },
+    headers: { "Content-Type": "application/json", ...xhr() },
     body: JSON.stringify({ username, password }),
   });
   if (!r.ok) throw new ApiError(r.status, await errorMessage(r));
@@ -33,7 +35,7 @@ export async function login(username: string, password: string): Promise<User> {
 
 export function refreshSession(): Promise<User | null> {
   if (!refreshing) {
-    refreshing = fetch("/api/auth/refresh", { method: "POST", credentials: "include", headers: XHR })
+    refreshing = fetch("/api/auth/refresh", { method: "POST", credentials: "include", headers: xhr() })
       .then(async (r) => {
         if (!r.ok) {
           accessToken = null;
@@ -52,7 +54,7 @@ export function refreshSession(): Promise<User | null> {
 }
 
 export async function logout(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "include", headers: XHR }).catch(() => undefined);
+  await fetch("/api/auth/logout", { method: "POST", credentials: "include", headers: xhr() }).catch(() => undefined);
   accessToken = null;
 }
 
@@ -60,11 +62,11 @@ async function errorMessage(r: Response): Promise<string> {
   try {
     const body = await r.json();
     if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail)) return "Invalid request";
+    if (Array.isArray(body.detail)) return t("Invalid request");
   } catch {
     /* not JSON */
   }
-  return r.statusText || "Request failed";
+  return t("Request failed");
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -75,7 +77,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: {
         ...(typeof init.body === "string" ? { "Content-Type": "application/json" } : {}),
         ...(init.headers || {}),
-        ...XHR,
+        ...xhr(),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
     });
@@ -83,7 +85,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (r.status === 401 && (await refreshSession())) r = await send();
   if (r.status === 401) {
     onSessionLost();
-    throw new ApiError(401, "Your session has expired. Please sign in again.");
+    throw new ApiError(401, t("Your session has expired. Please sign in again."));
   }
   if (!r.ok) throw new ApiError(r.status, await errorMessage(r));
   if (r.status === 204) return undefined as T;

@@ -13,26 +13,39 @@ EPISODE_ID = r"^MER-\d{1,8}-E\d{1,6}$"
 
 
 def data_bounds(db: Session) -> tuple[str | None, str | None, str | None]:
-    """Return (first date, last date, monitoring start) of the stored data."""
+    """Return (first date, last date, monitoring start) of the data the platform shows.
+
+    The platform shows only the loaded (monitored) data: the historical period is used by the AI engine as the
+    reference of each merchant but is never displayed, so the first visible date is the monitoring start.
+    """
     lo, hi = db.execute(select(func.min(MerchantDay.date), func.max(MerchantDay.date))).one()
-    mon = db.scalar(select(PipelineRun.monitoring_start).where(PipelineRun.status == "success")
+    last_tx = db.scalar(select(func.max(Transaction.date)))  # a live day in progress has transactions, no score yet
+    if last_tx and (hi is None or last_tx > hi):
+        hi = last_tx
+    mon =db.scalar(select(PipelineRun.monitoring_start).where(PipelineRun.status == "success")
                     .order_by(PipelineRun.id.desc()).limit(1))
-    return lo, hi, mon
+    return (mon or lo), hi, mon
 
 
 def resolve_period(db: Session, start: date | None, end: date | None) -> tuple[str, str]:
-    """Return the requested period as ISO strings; default = monitoring period (or the last 20 days)."""
+    """Return the requested period as ISO strings, kept inside the loaded data (default = the whole loaded period)."""
     lo, hi, mon = data_bounds(db)
     if hi is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Data not loaded yet: the pipeline is preparing it")
+    first = lo
     e = end.isoformat() if end else hi
-    if start:
-        s = start.isoformat()
-    else:
-        s = mon or (date.fromisoformat(e) - timedelta(days=19)).isoformat()
-    if s > e:
+    s = start.isoformat() if start else first
+    if start and end and s > e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "start must be on or before end")
+    s, e = min(max(s, first), hi), min(max(e, first), hi)
     return s, e
+
+
+def visible_previous_period(db: Session, start: str, end: str) -> tuple[str, str] | None:
+    """Return the comparison period before [start, end], or None when it would fall in the hidden history."""
+    ps, pe = previous_period(start, end)
+    first = data_bounds(db)[0]
+    return (ps, pe) if first and ps >= first else None
 
 
 def previous_period(start: str, end: str) -> tuple[str, str]:

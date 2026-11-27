@@ -6,10 +6,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
+from ..i18n import get_lang
 from ..models import Episode, Merchant, MerchantDay, Transaction, User
 from ..security import get_current_user
 from .anomalies import episode_out
-from .common import CRITICALITY_ORDER, MERCHANT_ID, breakdown, kpi_columns, kpis, resolve_period, severity_order, tx_filters
+from .common import (CRITICALITY_ORDER, MERCHANT_ID, breakdown, data_bounds, kpi_columns, kpis, resolve_period,
+                     severity_order, tx_filters)
 
 router = APIRouter(prefix="/api/merchants", tags=["merchants"])
 
@@ -54,7 +56,7 @@ def list_merchants(start: date | None = None, end: date | None = None, category:
 
 @router.get("/{merchant_id}")
 def merchant_detail(merchant_id: str = Path(pattern=MERCHANT_ID), start: date | None = None, end: date | None = None,
-                    db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+                    db: Session = Depends(get_db), _: User = Depends(get_current_user), lang: str = Depends(get_lang)):
     """Return a merchant's KPIs, daily series vs its normal, channel breakdown and episodes."""
     m = db.get(Merchant, merchant_id)
     if m is None:
@@ -63,9 +65,12 @@ def merchant_detail(merchant_id: str = Path(pattern=MERCHANT_ID), start: date | 
     cond = tx_filters(s, e, merchant_id=merchant_id)
     days = db.scalars(select(MerchantDay).where(MerchantDay.merchant_id == merchant_id, MerchantDay.date >= s,
                                                 MerchantDay.date <= e).order_by(MerchantDay.date)).all()
-    episodes = db.scalars(select(Episode).where(Episode.merchant_id == merchant_id)
+    first = data_bounds(db)[0]
+    episodes = db.scalars(select(Episode).where(Episode.merchant_id == merchant_id, Episode.end_date >= first)
                           .order_by(Episode.end_date.desc(), severity_order(Episode.criticality))).all()
-    return {"merchant": {"id": m.id, "category": m.category, "first_date": m.first_date, "last_date": m.last_date},
+    seen = db.execute(select(func.min(MerchantDay.date), func.max(MerchantDay.date)).where(
+        MerchantDay.merchant_id == merchant_id, MerchantDay.date >= first, MerchantDay.tx_count > 0)).one()
+    return {"merchant": {"id": m.id, "category": m.category, "first_date": seen[0], "last_date": seen[1]},
             "period": {"start": s, "end": e}, "kpis": kpis(db, cond),
             "daily": [{"date": d.date, "transactions": d.tx_count,
                        "expected": round(d.expected_count, 1) if d.expected_count is not None else None,
@@ -74,4 +79,4 @@ def merchant_detail(merchant_id: str = Path(pattern=MERCHANT_ID), start: date | 
                        "anomaly_type": d.anomaly_type, "criticality": d.criticality, "episode_id": d.episode_id,
                        "score": round(d.anomaly_score, 4)} for d in days],
             "by_channel": breakdown(db, Transaction.channel, cond),
-            "episodes": [episode_out(x) for x in episodes]}
+            "episodes": [episode_out(x, lang) for x in episodes]}

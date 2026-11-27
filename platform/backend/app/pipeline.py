@@ -1,20 +1,29 @@
-"""Backend pipeline: official CSV files -> AI engine (clean, daily features, predict) -> database."""
+"""Backend pipeline: official CSV files (+ live rows from the bank database) -> AI engine -> database.
+
+Two ways to store a result:
+- full run (`run_pipeline`): a dataset was loaded / activated or an admin re-ran it -> every table is replaced;
+- live refresh (`apply_changes`, called by app/live.py): new rows arrived -> new transactions are APPENDED and only the
+  merchant-days / episodes / merchants whose values changed are updated. Nothing already shown is removed.
+Both are serialized by `_lock` so the stored tables are never written by two threads at once.
+"""
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sqlalchemy import delete, insert
+from sqlalchemy import delete, func, insert, select, update
 
 from .config import get_settings
 from .db import SessionLocal
-from sqlalchemy import select
 from .models import Dataset, Episode, Merchant, MerchantDay, PipelineRun, Transaction
 
-_lock = threading.Lock()
+_lock = threading.Lock()          # held while the analysed data is computed and written (full run or live refresh)
+_full_pending = 0                 # full runs queued or running (shown as "data refresh in progress")
+_pending_lock = threading.Lock()
 TYPE_LABEL: dict[str, str] = {}
+CLOSE_GRACE = timedelta(minutes=30)
 
 
 def engine_modules():
@@ -31,7 +40,8 @@ def engine_modules():
 
 
 def is_running() -> bool:
-    return _lock.locked()
+    """True while a full run is queued or in progress (live refreshes are not counted: they are short)."""
+    return _full_pending > 0
 
 
 def _none(v):
@@ -54,34 +64,122 @@ def active_source(db) -> tuple[Path | None, Path | None, str]:
     return (test if test.exists() else None), (tpl if tpl.exists() else None), "official test file"
 
 
-def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | None) -> dict[str, pd.DataFrame]:
-    """Run the AI engine: official history + monitoring file -> tables to store (no card data)."""
+CHANNEL_KEYS = ("ecom", "pos", "app", "nfc")
+
+
+def channel_columns(pred: pd.DataFrame) -> dict:
+    """Return failing channel / mode / evidence and the channels each merchant normally uses (>= 5% of payments)."""
+    dec = pred["surprise_channel_declined_max"].fillna(0.0)
+    low = pred["surprise_channel_low_max"].fillna(0.0)
+    empty = pred["tx_count"].fillna(0).eq(0)
+    conds = [empty, dec >= 2, low >= 2, dec >= 1, low >= 1]
+    mode = np.select(conds, ["silent", "declines", "volume", "declines_weak", "volume_weak"], default="")
+    worst_dec, worst_low = pred["worst_channel_declined"].astype(str), pred["worst_channel_low"].astype(str)
+    channel = np.select(conds, ["all", worst_dec, worst_low, worst_dec, worst_low], default="")
+    evidence = np.where(np.char.startswith(mode.astype(str), "declines"), dec,
+                        np.where(np.char.startswith(mode.astype(str), "volume"), low, np.maximum(dec, low)))
+    shares = pd.DataFrame({c: pred.get(f"ref_ch_{c}_share", pd.Series(0.0, index=pred.index)).fillna(0.0)
+                           for c in CHANNEL_KEYS})
+    used = shares.apply(lambda r: ",".join(c for c in CHANNEL_KEYS if r[c] >= 0.05), axis=1)
+    return {"failing_channel": channel, "failing_mode": mode, "channel_evidence": np.round(evidence, 3),
+            "channels_used": used}
+
+
+def open_day_for(file_last: str | None, live_last: str | None, closed_through: str | None,
+                 now: datetime | None = None) -> str | None:
+    """Return the live day still in progress (its transactions are shown, it is not scored yet), or None.
+
+    Only the last day can be open. It is closed (complete) when: a loaded file already covers it, an administrator
+    closed it, or - for a real-time feed whose dates are around today - the clock passed midnight + 30 min.
+    A later day arriving closes it too, because then it is no longer the last day.
+    """
+    if not live_last or (file_last and file_last >= live_last) or (closed_through and closed_through >= live_last):
+        return None
+    now = now or datetime.now()
+    day = date.fromisoformat(live_last)
+    if day >= now.date() - timedelta(days=1) and now >= datetime.combine(day + timedelta(days=1), dtime()) + CLOSE_GRACE:
+        return None
+    return live_last
+
+
+def stable_episode_ids(pred: pd.DataFrame) -> pd.DataFrame:
+    """Number each merchant's episodes in date order: MER-1234-E001, E002, ...
+
+    The engine numbers episodes with one counter across all merchants, so a single new episode would rename every
+    later merchant's episodes (and change the links to them). Numbered per merchant, days added later never rename
+    an existing episode.
+    """
+    ep = pred.loc[pred["episode_id"].fillna("").ne(""), ["merchant_id", "date", "episode_id"]]
+    if ep.empty:
+        return pred
+    first = ep.groupby("episode_id").agg(merchant_id=("merchant_id", "first"), start=("date", "min"))
+    first = first.sort_values(["merchant_id", "start"])
+    number = first.groupby("merchant_id").cumcount() + 1
+    names = first["merchant_id"] + "-E" + number.map("{:03d}".format)
+    pred["episode_id"] = pred["episode_id"].map(names).fillna(pred["episode_id"])
+    return pred
+
+
+def merge_loaded(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """Join the loaded file and the live rows (all cleaned): the same payment read twice is kept once, and a
+    category unknown in one batch is taken from the merchant's other rows (the cleaning rule, across batches)."""
+    tx = pd.concat(frames, ignore_index=True)
+    tx = tx.drop_duplicates(subset=["merchant_id", "card_token", "transaction_date"], keep="first")
+    imputed = tx["category_imputed"].fillna(False).astype(bool)
+    unknown = imputed & tx["merchant_category"].eq("Unknown")
+    if unknown.any():
+        known = tx[~imputed].groupby("merchant_id")["merchant_category"].agg(lambda s: s.mode().iloc[0])
+        tx.loc[unknown, "merchant_category"] = tx.loc[unknown, "merchant_id"].map(known).fillna("Unknown")
+    return tx.sort_values(["transaction_date", "merchant_id"], kind="stable").reset_index(drop=True)
+
+
+def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | None,
+            live: pd.DataFrame | None = None, closed_through: str | None = None) -> dict:
+    """Run the AI engine: official history + monitoring file + live rows -> tables to store (no card data).
+
+    `live` = cleaned rows read from the bank database (with a `live_seq` number). The live day still in progress is
+    not scored (see open_day_for); its transactions are returned so they can be shown.
+    """
     s = get_settings()
     clean, build_daily, joblib, _ = engine_modules()
     model = joblib.load(s.ai_engine_dir / "models" / "saved" / "ensemble.joblib")
     tx_hist, _ = clean(pd.read_csv(raw_dir / "X_train_transactions.csv"))
-    tx_hist["period"] = "history"
+    tx_hist["period"], tx_hist["source"] = "history", "file"
+    loaded, file_last = [], None
+    if monitoring_path is not None:
+        tx_file, _ = clean(pd.read_csv(monitoring_path))
+        if tx_file.empty:
+            raise ValueError("the monitoring file has no valid transaction after cleaning")
+        tx_file["source"] = "file"
+        file_last = tx_file["date"].max()
+        loaded.append(tx_file)
+    if live is not None and len(live):
+        loaded.append(live.assign(source="live"))
+    open_day = open_day_for(file_last, live["date"].max() if live is not None and len(live) else None, closed_through)
+
     monitoring_start = None
     frames = [tx_hist]
-    if monitoring_path is not None:
-        tx_new, _ = clean(pd.read_csv(monitoring_path))
-        if tx_new.empty:
-            raise ValueError("the monitoring file has no valid transaction after cleaning")
+    if loaded:
+        tx_new = loaded[0] if len(loaded) == 1 else merge_loaded(loaded)
         tx_new["period"] = "monitoring"
         monitoring_start = tx_new["date"].min()
-        frames = [tx_hist[tx_hist["date"] < monitoring_start], tx_new]
+        monitored = set(tx_new["merchant_id"])
+        frames = [tx_hist[(tx_hist["date"] < monitoring_start) & tx_hist["merchant_id"].isin(monitored)], tx_new]
     tx = pd.concat(frames, ignore_index=True)
+    tx["live_seq"] = tx["live_seq"].fillna(-1).astype(int) if "live_seq" in tx else -1
+    scored = tx[tx["date"] < open_day] if open_day else tx
 
-    daily = build_daily(tx.drop(columns="period"), str(template_path) if template_path else None,
+    daily = build_daily(scored.drop(columns=["period", "source", "live_seq"]), str(template_path) if template_path else None,
                         dispersion=getattr(model, "dispersion", 1.0))
-    pred = model.predict(daily)
-    pred["period"] = np.where(monitoring_start is not None and pred["date"] >= (monitoring_start or ""), "monitoring", "history")
+    pred = stable_episode_ids(model.predict(daily))
+    pred["period"] =np.where(monitoring_start is not None and pred["date"] >= (monitoring_start or ""), "monitoring", "history")
 
     transactions = pd.DataFrame({
         "merchant_id": tx["merchant_id"], "ts": tx["transaction_date"].astype(str).str[:19], "date": tx["date"],
         "hour": tx["hour"].astype(int), "amount": tx["amount"].where(tx["amount_valid"].astype(bool)),
         "amount_valid": tx["amount_valid"].astype(bool), "channel": tx["payment_channel"].fillna("Unknown"),
-        "status": tx["transaction_status"], "category": tx["merchant_category"], "period": tx["period"]})
+        "status": tx["transaction_status"], "category": tx["merchant_category"], "period": tx["period"],
+        "source": tx["source"], "live_seq": tx["live_seq"]})
 
     days = pd.DataFrame({
         "merchant_id": pred["merchant_id"], "date": pred["date"], "category": pred["merchant_category"],
@@ -100,11 +198,14 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
         "impact_dzd": pred["impact_dzd"].fillna(0.0), "explanation": pred["explanation"].fillna(""),
         "contributing_factors": pred["contributing_factors"].fillna(""),
         "rank_statistical": pred["rank_statistical"], "rank_logistic": pred["rank_logistic"],
-        "rank_autoencoder": pred["rank_autoencoder"], "ae_top_features": pred["autoencoder_top_features"].fillna("")})
+        "rank_autoencoder": pred["rank_autoencoder"], "ae_top_features": pred["autoencoder_top_features"].fillna(""),
+        **channel_columns(pred)})
 
     flagged = pred[pred["is_anomaly"] == 1].sort_values(["episode_id", "date"])
     episodes = []
     for eid, g in flagged.groupby("episode_id"):
+        if monitoring_start and g["date"].max() >= monitoring_start:
+            g = g[g["date"] >= monitoring_start]  # the platform shows only the loaded part of an episode
         peak = g.loc[g["anomaly_score"].idxmax()]
         episodes.append({
             "id": eid, "merchant_id": peak["merchant_id"], "category": peak["merchant_category"],
@@ -122,34 +223,168 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
                                                first_date=("date", "min"), last_date=("date", "max")).reset_index()
     merchants = merchants.rename(columns={"merchant_id": "id"})
     return {"transactions": transactions, "days": days, "episodes": episodes, "merchants": merchants,
-            "monitoring_start": monitoring_start}
+            "monitoring_start": monitoring_start, "open_day": open_day}
 
+
+def store_all(db, out: dict) -> None:
+    """Replace every analysed table with `out` (full run)."""
+    for table in (Transaction, MerchantDay, Episode, Merchant):
+        db.execute(delete(table))
+    db.execute(insert(Merchant), _records(out["merchants"]))
+    db.execute(insert(Transaction), _records(out["transactions"].drop(columns="live_seq")))
+    db.execute(insert(MerchantDay), _records(out["days"]))
+    if len(out["episodes"]):
+        db.execute(insert(Episode), _records(out["episodes"]))
+
+
+def set_run_counters(run: PipelineRun, out: dict) -> None:
+    """Count what the platform shows (the monitored period only)."""
+    shown = out["days"]["period"] == "monitoring"
+    eps = out["episodes"]
+    run.n_transactions = int((out["transactions"]["period"] == "monitoring").sum())
+    run.n_merchant_days = int(shown.sum())
+    run.n_anomaly_days = int(out["days"].loc[shown, "is_anomaly"].sum())
+    run.n_episodes = int((eps["period"] == "monitoring").sum()) if len(eps) else 0
+    run.monitoring_start = out["monitoring_start"]
+
+
+# ---- live refresh: write only the difference ----------------------------------------------------------------------
+
+def _norm(s: pd.Series, numeric: bool) -> pd.Series:
+    if numeric:
+        return pd.to_numeric(s, errors="coerce").astype(float).round(6)
+    return s.astype(object).where(s.notna(), "").astype(str)
+
+
+def _diff(db, model, new: pd.DataFrame, key: list[str]):
+    """Compare the stored table with `new` on `key`: return (rows to add, changed rows with old values, removed rows)."""
+    table = model.__table__
+    pk = table.primary_key.columns[0].name
+    old = pd.read_sql(select(*table.columns), db.connection())
+    cols = list(new.columns)
+    if old.empty:
+        return new, new.iloc[0:0], old
+    m = new.merge(old, on=key, how="outer", suffixes=("", "__old"), indicator=True)
+    added = m.loc[m["_merge"] == "left_only", cols]
+    removed = m.loc[m["_merge"] == "right_only"]
+    both = m.loc[m["_merge"] == "both"]
+    numeric = {c.name: c.type.python_type in (int, float, bool) for c in table.columns}
+    changed = pd.Series(False, index=both.index)
+    for c in cols:
+        if c in key:
+            continue
+        a, b = _norm(both[c], numeric[c]), _norm(both[f"{c}__old"], numeric[c])
+        changed |= ~((a == b) | (a.isna() & b.isna()))
+    values = [c for c in cols if c not in key]
+    removed = removed[list(dict.fromkeys(key + [pk] + [f"{c}__old" for c in values]))]
+    return added, both.loc[changed], removed.rename(columns={f"{c}__old": c for c in values})
+
+
+def _write(db, model, added: pd.DataFrame, changed: pd.DataFrame, removed: pd.DataFrame, cols: list[str]) -> None:
+    pk_col = model.__table__.primary_key.columns[0]
+    if len(added):
+        db.execute(insert(model), _records(added[cols]))
+    if len(changed):
+        rows = changed[list(dict.fromkeys(cols + [pk_col.name]))].copy()
+        if pk_col.type.python_type is int:
+            rows[pk_col.name] = rows[pk_col.name].astype(int)
+        db.execute(update(model), _records(rows))
+    if len(removed):
+        ids = removed[pk_col.name].tolist()
+        ids = [int(i) for i in ids] if pk_col.type.python_type is int else ids
+        db.execute(delete(model).where(pk_col.in_(ids)))
+
+
+def meta_snapshot(db) -> tuple:
+    """What the filter bar shows (dates, categories, channels, merchants): when it changes, the 'meta' topic changes."""
+    from .routers.common import data_bounds
+    return (data_bounds(db), tuple(db.scalars(select(Merchant.category).distinct().order_by(Merchant.category))),
+            tuple(db.scalars(select(Transaction.channel).distinct().order_by(Transaction.channel))),
+            db.scalar(select(func.count()).select_from(Merchant)))
+
+
+def apply_changes(db, out: dict, stored_seq: int) -> dict:
+    """Store a live refresh: append the new live transactions, update only the rows that changed.
+
+    Return what changed: {new_tx, changed_days, new_anomalies, topics, dates, merchants, categories}.
+    """
+    before = meta_snapshot(db)
+    tx = out["transactions"]
+    new_tx = tx[(tx["source"] == "live") & (tx["live_seq"] >= stored_seq)].drop(columns="live_seq")
+    if len(new_tx):
+        db.execute(insert(Transaction), _records(new_tx))
+
+    d_add, d_chg, d_del = _diff(db, MerchantDay, out["days"], ["merchant_id", "date"])
+    _write(db, MerchantDay, d_add, d_chg, d_del, list(out["days"].columns))
+    eps = out["episodes"]
+    if len(eps):
+        e_add, e_chg, e_del = _diff(db, Episode, eps, ["id"])
+    else:
+        e_add = e_chg = eps
+        e_del = pd.read_sql(select(*Episode.__table__.columns), db.connection())
+    _write(db, Episode, e_add, e_chg, e_del, list(eps.columns) or ["id"])
+    m_add, m_chg, m_del = _diff(db, Merchant, out["merchants"], ["id"])
+    _write(db, Merchant, m_add, m_chg, m_del.iloc[0:0], list(out["merchants"].columns))  # merchants are never removed
+    db.flush()
+
+    where = ["merchant_id", "date", "category"]
+    join = lambda frames, cols: (pd.concat([f[cols] for f in frames if len(f)]) if any(len(f) for f in frames)  # noqa: E731
+                                 else pd.DataFrame(columns=cols))
+    days = join([d_add, d_chg, d_del], where)
+    days = days[days["date"] >= (out["monitoring_start"] or "")]
+    mon = lambda df: df["date"] >= (out["monitoring_start"] or "")  # noqa: E731
+    new_anomalies = int(d_add.loc[mon(d_add), "is_anomaly"].sum()) if len(d_add) else 0
+    if len(d_chg):
+        was = pd.to_numeric(d_chg["is_anomaly__old"], errors="coerce").fillna(0).astype(bool)
+        new_anomalies += int((d_chg["is_anomaly"].astype(bool) & ~was & mon(d_chg)).sum())
+
+    touched = join([new_tx, days], where)
+    ep_rows = join([e_add, e_chg, e_del], ["merchant_id", "category", "start_date", "end_date"])
+    dates = list(touched["date"])
+    merchants = set(touched["merchant_id"])
+    categories = set(touched["category"])
+    if len(ep_rows):
+        dates += list(ep_rows["start_date"].dropna()) + list(ep_rows["end_date"].dropna())
+        merchants |= set(ep_rows["merchant_id"].dropna())
+        categories |= set(ep_rows["category"].dropna())
+    topics = (["tx"] if len(new_tx) else []) + (["scores"] if len(days) or len(ep_rows) else [])
+    if meta_snapshot(db) != before:
+        topics.append("meta")
+    return {"new_tx": int(len(new_tx)), "changed_days": int(len(days)), "new_anomalies": new_anomalies,
+            "topics": topics, "dates": [min(dates), max(dates)] if dates else None,
+            "merchants": sorted(merchants), "categories": sorted(categories)}
+
+
+# ---- full run --------------------------------------------------------------------------------------------------------
 
 def run_pipeline(triggered_by: str = "system") -> int:
-    """Run the pipeline once (serialized); replace the stored data atomically; return the run id."""
-    if not _lock.acquire(blocking=False):
-        raise RuntimeError("A pipeline run is already in progress")
+    """Run the pipeline once (waits for a live refresh to finish); replace the stored data atomically; return the run id."""
+    global _full_pending
+    with _pending_lock:
+        _full_pending += 1
+    try:
+        with _lock:
+            return _run(triggered_by)
+    finally:
+        with _pending_lock:
+            _full_pending -= 1
+
+
+def _run(triggered_by: str) -> int:
+    from . import live
     db = SessionLocal()
     monitoring_path, template_path, label = active_source(db)
     run = PipelineRun(triggered_by=triggered_by, dataset=label)
     db.add(run)
     db.commit()
     try:
-        out = compute(get_settings().raw_dir, monitoring_path, template_path)
+        rows, closed_through = live.rows_for_run(db)
+        out = compute(get_settings().raw_dir, monitoring_path, template_path, live=rows, closed_through=closed_through)
         with db.begin_nested():
-            for table in (Transaction, MerchantDay, Episode, Merchant):
-                db.execute(delete(table))
-            db.execute(insert(Merchant), _records(out["merchants"]))
-            db.execute(insert(Transaction), _records(out["transactions"]))
-            db.execute(insert(MerchantDay), _records(out["days"]))
-            if len(out["episodes"]):
-                db.execute(insert(Episode), _records(out["episodes"]))
+            store_all(db, out)
+            live.after_full_run(db, out, rows)
         run.status = "success"
-        run.n_transactions = len(out["transactions"])
-        run.n_merchant_days = len(out["days"])
-        run.n_anomaly_days = int(out["days"]["is_anomaly"].sum())
-        run.n_episodes = len(out["episodes"])
-        run.monitoring_start = out["monitoring_start"]
+        set_run_counters(run, out)
         run.message = "ok"
     except Exception as e:
         db.rollback()
@@ -161,17 +396,21 @@ def run_pipeline(triggered_by: str = "system") -> int:
         db.commit()
         rid = run.id
         db.close()
-        _lock.release()
     return rid
 
 
 def start_background(triggered_by: str) -> None:
-    """Start a pipeline run in a daemon thread."""
-    threading.Thread(target=_safe_run, args=(triggered_by,), daemon=True).start()
+    """Start a pipeline run in a daemon thread (counted as running at once, so the UI shows it immediately)."""
+    global _full_pending
+    with _pending_lock:
+        _full_pending += 1
 
+    def target():
+        global _full_pending
+        try:
+            run_pipeline(triggered_by)
+        finally:
+            with _pending_lock:
+                _full_pending -= 1
 
-def _safe_run(triggered_by: str) -> None:
-    try:
-        run_pipeline(triggered_by)
-    except RuntimeError:
-        pass
+    threading.Thread(target=target, daemon=True).start()
