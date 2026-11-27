@@ -349,3 +349,12 @@ the like-for-like comparison across rounds is the real labelled test (Oct 14-24)
 - **Decision:** a merchant-day whose refunds + cancellations are worth more than its accepted sales gets a HIGH
   operator alert (never in the submission).
 - **Evidence:** 1 day in the training file (MER-1988, 3 Oct), 0 in the test file.
+
+### D-48 · Ranking of the soft edges of episodes
+- **Decision:** an unflagged day within 2 days of a flagged day of the same merchant, with the same kind of problem
+  (same signal family, evidence >= 1.0), ranks above the other unflagged days (0.25-0.5 instead of 0-0.25).
+  No flag changes, so precision and the 0.40 cap are untouched.
+- **Evidence (audit/round3g_ranking_edges.json):** PR-AUC CV 0.912 -> 0.916, real labelled window 0.951 -> 0.999,
+  injected test 0.950 -> 0.958.
+- **Not adopted yet:** clean reference (abnormal days left out of the merchant's normal, CLEAN_REFERENCE): built,
+  switched off, not measured.
