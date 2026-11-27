@@ -44,6 +44,40 @@ export type Episode = {
   network_channel: string;
   network_merchants: number;
   period: string;
+  subtype: string;
+  severity: number;
+  recurrence: string;
+  incident_id: string;
+};
+
+export type Incident = {
+  id: string;
+  rank: number;
+  start_date: string;
+  end_date: string;
+  merchants: number;
+  days: number;
+  anomaly_type: string;
+  type_label: string;
+  criticality: string;
+  severity: number;
+  impact_dzd: number;
+  root_cause: string;
+  first_action: string;
+  shared: boolean;
+  merchant_ids: string[];
+};
+
+export type IncidentDetail = Incident & {
+  members: { merchant_id: string; date: string; category: string; episode_id: string; anomaly_subtype: string;
+    criticality: string; severity: number; explanation: string }[];
+};
+
+export type RuleAlert = { merchant_id: string; date: string; rule: string; n: number; criticality: string; detail: string };
+
+export type RulesPage = Page<RuleAlert> & {
+  by_rule: Record<string, number>;
+  findings: { rule: string; share: number; payments: number; merchants: number; text: string }[];
 };
 
 export type Overview = {
@@ -74,6 +108,7 @@ export type ContextDay = {
 
 export type AnomalyDetail = Episode & {
   contributing_factors: string[];
+  checks: string[];
   indicators: Indicator[];
   model: { statistical: number; logistic: number; autoencoder: number; unusual_features: string[]; reference: string };
   days: { date: string; score: number; anomaly_type: string; type_label: string; explanation: string; impact_dzd: number }[];

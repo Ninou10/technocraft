@@ -1,0 +1,9 @@
+[
+  {
+    "rule": "CONTACTLESS_CAP",
+    "share": 0.784,
+    "payments": 695,
+    "merchants": 35,
+    "text": "78% of accepted contactless payments are above 2 500 DZD at 35 merchants: the cap is not applied in this data or its value is different. Check the cap before alerting merchants."
+  }
+]

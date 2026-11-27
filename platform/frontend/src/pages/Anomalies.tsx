@@ -48,7 +48,7 @@ export default function Anomalies() {
             <table className="table table-hover">
               <thead>
                 <tr><th>Criticality</th><th>Anomaly</th><th>Merchant</th><th>Category</th><th>Period</th>
-                  <th className="num">Days</th><th className="num">Score</th><th className="num">Payments at risk</th></tr>
+                  <th className="num">Days</th><th className="num">Severity</th><th className="num">Payments at risk</th></tr>
               </thead>
               <tbody>
                 {data.items.map((e) => (
@@ -59,7 +59,7 @@ export default function Anomalies() {
                     <td className="muted">{e.category}</td>
                     <td>{fmtPeriod(e.start_date, e.end_date)}</td>
                     <td className="num">{e.n_days}</td>
-                    <td className="num">{e.score.toFixed(2)}</td>
+                    <td className="num">{e.severity}</td>
                     <td className="num">{e.impact_dzd > 0 ? fmtDzd(e.impact_dzd) : "–"}</td>
                   </tr>
                 ))}

@@ -13,7 +13,7 @@ export default function Overview() {
   const { data, error, loading, reload } = useApi<OverviewData>(
     `/overview${query({ start: filters.start, end: filters.end, category: filters.category, channel: filters.channel })}`);
 
-  if (meta && !meta.data_ready) return <Loading text="Data is being prepared by the pipeline. This takes a few secondsâ€¦" />;
+  if (meta && !meta.data_ready) return <Loading text="Data is being prepared by the pipeline. This takes a few seconds…" />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
@@ -22,7 +22,7 @@ export default function Overview() {
   return (
     <div className={loading ? "dim" : ""}>
       <PageHeader title="Network overview"
-        subtitle={<>{fmtPeriod(data.period.start, data.period.end)} Â· compared with {fmtPeriod(data.previous_period.start, data.previous_period.end)}</>} />
+        subtitle={<>{fmtPeriod(data.period.start, data.period.end)} · compared with {fmtPeriod(data.previous_period.start, data.previous_period.end)}</>} />
 
       <div className="kpi-grid">
         <Kpi label="Transactions (payments)" value={fmtInt(k.transactions)} delta={change(k.transactions, p.transactions)} />
@@ -32,7 +32,7 @@ export default function Overview() {
         <Kpi label="Rejection rate" value={fmtPct(k.rejection_rate)} delta={k.rejection_rate - p.rejection_rate}
           deltaKind="pts" invert />
                 <Kpi label="Anomaly episodes" value={fmtInt(data.anomalies.episodes)}
-          hint={`${crit.CRITICAL || 0} critical Â· ${crit.HIGH || 0} high`} onClick={() => nav("/anomalies")} />
+          hint={`${crit.CRITICAL || 0} critical · ${crit.HIGH || 0} high`} onClick={() => nav("/anomalies")} />
       </div>
 
       <div className="grid-2-1">
@@ -49,8 +49,8 @@ export default function Overview() {
                     <span className="attention-type">{e.type_label}</span>
                   </div>
                   <div className="attention-meta">
-                    <strong>{e.merchant_id}</strong> Â· {e.category} Â· {fmtPeriod(e.start_date, e.end_date)}
-                    {e.impact_dzd > 0 && <> Â· {fmtDzd(e.impact_dzd)} at risk</>}
+                    <strong>{e.merchant_id}</strong> · {e.category} · {fmtPeriod(e.start_date, e.end_date)}
+                    {e.impact_dzd > 0 && <> · {fmtDzd(e.impact_dzd)} at risk</>}
                   </div>
                 </li>
               ))}

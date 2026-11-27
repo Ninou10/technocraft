@@ -1,0 +1,15 @@
+{
+  "cv": {
+    "before": 0.9124,
+    "after": 0.9158
+  },
+  "test_real": {
+    "before": 0.9514,
+    "after": 0.999
+  },
+  "test_injected": {
+    "before": 0.9496,
+    "after": 0.9576
+  },
+  "adopted": true
+}

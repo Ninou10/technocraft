@@ -24,9 +24,9 @@ from data.daily_features import build_daily
 from data.injection import add_network_world
 from data.splits import assign_split, split_windows, windows_arg
 from models.autoencoder import AutoencoderModel
-from models.ensemble import COMPONENTS, FEATURES, RankEnsemble
+from models.ensemble import COMPONENTS, FEATURES, FUSED, RankEnsemble, final_score
 from models.logistic import LogisticModel
-from models.metrics import evaluate, tune_threshold
+from models.metrics import FALSE_ALARM_WEIGHT, evaluate, tune_threshold
 from models.statistical import StatisticalModel
 
 warnings.filterwarnings("ignore")
@@ -39,6 +39,15 @@ AE_VARIANTS = [("standard", "mean"), ("signed_log", "mean"), ("signed_log", "nor
 TIE = 0.01
 AE_TIE = 0.005
 MIN_HISTORY_FOR_DISPERSION = 14
+# Round 3 (audit/PREREGISTRATION.md): decision layer grid. cont_gap -1 = the learned layers never continue an
+# episode; e_min 99 = they never open one (statistical engine alone).
+CONT_GAPS = [-1.0, 0.0, 0.01, 0.02, 0.04]
+E_MINS = [0.0, 1.5, 2.0, 2.5, 99.0]
+OBJECTIVE_K = ("episode_f1_k", "f1_k")
+# One alert level per anomaly family, chosen by audit/bruteforce_levels.py on CV (false alarms x4), confirmed on
+# the test window (audit/round3_bruteforce_levels.json): network 3.0, every other family the shared T_HIGH.
+FAMILY_LEVELS = {"network": 3.0}
+PR_TIE = 0.005
 
 
 def prepare(force: bool = False) -> dict:
@@ -173,39 +182,45 @@ def select_ae(tr: pd.DataFrame, cv: pd.DataFrame) -> dict:
 
 
 def select_fusion(ens: RankEnsemble, cv: pd.DataFrame) -> dict:
-    """R4: rank-fusion candidates on CV; best CV episode-F1, ties (0.01) -> fewest free parameters."""
+    """R4 (round 3): fusion weights = the plain combination of percentile ranks with the highest CV PR-AUC
+    (the score is used for ranking); within 0.005 -> fewer components. The 0.1-simplex grid is dropped
+    (it tuned 2 free weights on about 40 CV episodes)."""
     r_cv = ens.ranks(cv)
-    guard = lambda s, t: ens.flags(cv, s, t)
-
-    def run(w):
-        s = ens.combine(r_cv, w)
-        t = tune_threshold(cv, s, flagger=guard)
-        m = evaluate(cv.assign(anomaly_score=s, is_anomaly=ens.flags(cv, s, t)))
-        return t, m
-
     cands = []
     short = {"statistical": "S", "logistic": "L", "autoencoder": "A"}
     for n in (1, 2, 3):
         for combo in itertools.combinations(COMPONENTS, n):
             w = {k: (1.0 if k in combo else 0.0) for k in COMPONENTS}
-            t, m = run(w)
-            cands.append({"name": "+".join(short[k] for k in combo), "complexity": n, "weights": w, "threshold": t,
-                          "cv_episode_f1": m["episode_f1"], "cv_pr_auc": m["pr_auc"], "cv_f1": m["f1"]})
-    best_w = None
-    for w1 in np.arange(0, 1.01, 0.1):
-        for w2 in np.arange(0, 1.01 - w1, 0.1):
-            w = dict(zip(COMPONENTS, (round(w1, 1), round(w2, 1), round(1 - w1 - w2, 1))))
-            t, m = run(w)
-            key = (m["episode_f1"], m["pr_auc"])
-            if best_w is None or key > best_w[0]:
-                best_w = (key, w, t, m)
-    _, w, t, m = best_w
-    cands.append({"name": "W*", "complexity": 4, "weights": w, "threshold": t,
-                  "cv_episode_f1": m["episode_f1"], "cv_pr_auc": m["pr_auc"], "cv_f1": m["f1"]})
-    top = max(c["cv_episode_f1"] for c in cands)
-    tied = [c for c in cands if c["cv_episode_f1"] >= top - TIE]
+            s = ens.combine(r_cv, w)
+            cands.append({"name": "+".join(short[k] for k in combo), "complexity": n, "weights": w,
+                          "cv_pr_auc": round(float(average_precision_score(cv["is_anomaly_true"], s)), 4)})
+    top = max(c["cv_pr_auc"] for c in cands)
+    tied = [c for c in cands if c["cv_pr_auc"] >= top - PR_TIE]
     chosen = min(tied, key=lambda c: (c["complexity"], -c["cv_pr_auc"]))
     return {"candidates": cands, "tied": [c["name"] for c in tied], "chosen": chosen}
+
+
+def select_decision(ens: RankEnsemble, cv: pd.DataFrame) -> dict:
+    """R5 (round 3): decision layer (models/ensemble.layered_flags + trap layer) chosen on CV with every false
+    alarm weighted FALSE_ALARM_WEIGHT times (metrics.py): best episode-F1_k, then F1_k; ties -> the more
+    cautious rule (higher e_min, then smaller cont_gap)."""
+    s = ens.combine(ens.ranks(cv))
+    rows = []
+    for gap in CONT_GAPS:
+        for e in E_MINS:
+            dec = {"mode": "layered", "cont_gap": gap, "e_min": e}
+            t = tune_threshold(cv, s, flagger=lambda sc, tt, dec=dec: ens.flags(cv, sc, tt, decision=dec),
+                               objective=OBJECTIVE_K)
+            f = ens.flags(cv, s, t, decision=dec)
+            m = evaluate(cv.assign(anomaly_score=final_score(s, f), is_anomaly=f))
+            rows.append({"cont_gap": gap, "e_min": e, "threshold": round(t, 6),
+                         **{k: m[k] for k in ["episode_f1_k", "f1_k", "episode_f1", "f1", "episode_precision",
+                                              "episode_recall", "precision", "recall", "FP", "false_episodes", "pr_auc"]}})
+    table = pd.DataFrame(rows)
+    best = table.sort_values(["episode_f1_k", "f1_k", "e_min", "cont_gap"], ascending=[False, False, False, True]).iloc[0]
+    chosen = {"decision": {"mode": "layered", "cont_gap": float(best["cont_gap"]), "e_min": float(best["e_min"])},
+              "threshold": float(best["threshold"])}
+    return {"table": table.to_dict("records"), "chosen": chosen}
 
 
 def train_model(data: dict) -> tuple[RankEnsemble, dict, pd.DataFrame]:
@@ -216,7 +231,8 @@ def train_model(data: dict) -> tuple[RankEnsemble, dict, pd.DataFrame]:
     sel = {"engine": select_engine(data)}
     phi, t_high = sel["engine"]["chosen_phi"], sel["engine"]["t_high"]
     real, aug = daily_tables(data, phi)
-    stat = StatisticalModel(t_high=t_high, dispersion=phi)
+    levels = {"default": t_high, **FAMILY_LEVELS}
+    stat = StatisticalModel(t_high=levels, dispersion=phi)
     rows = labelled_rows(stat.predict(real), stat.predict(aug), windows)
     data["rows"], data["daily_used"] = rows, {"real": real, "augmented": aug, "dispersion": phi}
     tr, cv, te = (rows[rows["split"] == s].reset_index(drop=True) for s in ("train", "cv", "test"))
@@ -224,27 +240,35 @@ def train_model(data: dict) -> tuple[RankEnsemble, dict, pd.DataFrame]:
     sel["logistic_C"] = select_lr_c(tr, cv)
     sel["autoencoder"] = select_ae(tr, cv)
     ae_t, ae_e = sel["autoencoder"]["chosen"]
-    ens = RankEnsemble(FEATURES, t_high=t_high, dispersion=phi, lr_C=sel["logistic_C"]["chosen"],
+    ens = RankEnsemble(FEATURES, t_high=levels, dispersion=phi, lr_C=sel["logistic_C"]["chosen"],
                        ae_transform=ae_t, ae_error=ae_e).fit(tr)
     sel["fusion"] = select_fusion(ens, cv)
-    ens.weights, ens.threshold = sel["fusion"]["chosen"]["weights"], sel["fusion"]["chosen"]["threshold"]
+    ens.weights = sel["fusion"]["chosen"]["weights"]
+    sel["decision"] = select_decision(ens, cv)
+    ens.decision, ens.threshold = sel["decision"]["chosen"]["decision"], sel["decision"]["chosen"]["threshold"]
+    s_cv = ens.combine(ens.ranks(cv))
+    old_t = tune_threshold(cv, s_cv, flagger=lambda sc, t: ens.flags(cv, sc, t, decision=FUSED))
 
     sets = {"cv": cv, "test_real": te[te["source"] == "real"].reset_index(drop=True),
             "test_injected": te[te["source"] == "injected"].reset_index(drop=True)}
     cv_ranks = ens.ranks(cv)
     comp_thr = {k: tune_threshold(cv, cv_ranks[k]) for k in ("logistic", "autoencoder")}
 
-    results, comp_rows, scored = {}, [], []
+    results, comp_rows, scored, vetoes = {}, [], [], {}
     for name, d in sets.items():
         score = ens.score(d)
+        f, veto = ens.flags(d, score, with_reason=True)
         dd = d.assign(stat_score=d["anomaly_score"], stat_flag=d["is_anomaly"],
-                      anomaly_score=score, is_anomaly=ens.flags(d, score))
+                      anomaly_score=ens.output_score(score, f, d), is_anomaly=f, trap_veto=veto)
         results[name] = evaluate(dd)
+        vetoes[name] = pd.Series(veto[veto != ""], dtype=object).value_counts().to_dict()
         scored.append(dd.assign(set=name))
         r = ens.ranks(d)
         for k in COMPONENTS:
             flag = d["is_anomaly"].to_numpy() if k == "statistical" else (r[k] >= comp_thr[k]).astype(int)
             comp_rows.append({"set": name, "model": k, **evaluate(d.assign(anomaly_score=r[k], is_anomaly=flag))})
+        comp_rows.append({"set": name, "model": "OLD_RULE (fused score >= threshold + holiday guard)",
+                          **evaluate(d.assign(anomaly_score=score, is_anomaly=ens.flags(d, score, old_t, decision=FUSED)))})
         comp_rows.append({"set": name, "model": "ENSEMBLE", **results[name]})
     scored = pd.concat(scored, ignore_index=True)
 
@@ -254,7 +278,9 @@ def train_model(data: dict) -> tuple[RankEnsemble, dict, pd.DataFrame]:
     benign = scored[(scored["set"] == "test_injected") & (scored["benign"] == 1)]
 
     info = {"windows": windows, "t_high": t_high, "dispersion": phi, "threshold": round(ens.threshold, 4),
-            "weights": ens.weights, "logistic_C": ens.logistic.C, "autoencoder": {"transform": ae_t, "error": ae_e},
+            "weights": ens.weights, "decision": ens.decision, "false_alarm_weight": FALSE_ALARM_WEIGHT,
+            "old_rule_threshold": round(old_t, 4), "trap_vetoes": vetoes,
+            "logistic_C": ens.logistic.C, "autoencoder": {"transform": ae_t, "error": ae_e},
             "component_thresholds": {k: round(v, 4) for k, v in comp_thr.items()}, "features": FEATURES,
             "rows": {k: {"days": len(v), "anomaly_days": int(v["is_anomaly_true"].sum())} for k, v in sets.items()},
             "autoencoder_training": {"rows": int((tr["is_anomaly_true"] == 0).sum()), "anomalies": 0,
@@ -286,7 +312,7 @@ def plot_confusions(metrics: dict, path: Path | None = None):
         ax.set_yticks([0, 1], ["anomaly", "normal"])
         ax.set_xlabel("predicted")
         ax.set_ylabel("actual")
-        ax.set_title(f"{titles.get(name, name)}\nF1 {m['f1']} Â· episode F1 {m['episode_f1']}", fontsize=10)
+        ax.set_title(f"{titles.get(name, name)}\nF1 {m['f1']} | episode F1 {m['episode_f1']}", fontsize=10)
     fig.suptitle("Ensemble - confusion matrices (merchant-days)")
     fig.tight_layout()
     if path is not None:
@@ -311,13 +337,18 @@ def main():
           f"CV ep-F1 {[(k, v['t_high'], v['cv_episode_f1']) for k, v in s['engine']['candidates'].items()]}")
     print(f"R2 LR C: {s['logistic_C']['chosen']}  {s['logistic_C']['cv_pr_auc']}")
     print(f"R3 AE: {s['autoencoder']['chosen']}  {s['autoencoder']['cv_pr_auc']}")
-    print("R4 fusion candidates (CV):")
-    print(pd.DataFrame(s["fusion"]["candidates"])[["name", "weights", "cv_episode_f1", "cv_pr_auc", "cv_f1"]].to_string(index=False))
+    print("R4 fusion candidates (CV PR-AUC):")
+    print(pd.DataFrame(s["fusion"]["candidates"])[["name", "weights", "cv_pr_auc"]].to_string(index=False))
     print(f"   tied: {s['fusion']['tied']} -> chosen {s['fusion']['chosen']['name']} {s['fusion']['chosen']['weights']}")
+    print(f"R5 decision layer (CV, false alarms x{FALSE_ALARM_WEIGHT}):")
+    print(pd.DataFrame(s["decision"]["table"]).sort_values("episode_f1_k", ascending=False).head(8).to_string(index=False))
+    print(f"   chosen {info['decision']} threshold {info['threshold']} (old rule threshold {info['old_rule_threshold']})")
     table = pd.DataFrame(info["metrics"]).T[["TP", "FP", "FN", "TN", "precision", "recall", "f1", "false_positive_rate",
-                                             "pr_auc", "roc_auc", "episode_precision", "episode_recall", "episode_f1"]]
+                                             "pr_auc", "roc_auc", "episode_precision", "episode_recall", "episode_f1",
+                                             "episode_f1_k"]]
     print(f"T_HIGH {info['t_high']} | threshold {info['threshold']}")
     print(table.to_string())
+    print("trap vetoes:", info["trap_vetoes"])
     print(f"benign days flagged: {info['benign']}")
     print("saved: models/saved/ensemble.joblib, outputs/results.json, outputs/confusion_matrices.png")
 

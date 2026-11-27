@@ -5,7 +5,9 @@ import { fmtPeriod } from "../format";
 const NAV = [
   { to: "/", label: "Results", end: true },
   { to: "/overview", label: "Overview" },
+  { to: "/incidents", label: "What first" },
   { to: "/anomalies", label: "Anomalies" },
+  { to: "/rules", label: "Business rules" },
   { to: "/merchants", label: "Merchants" },
   { to: "/transactions", label: "Transactions" },
 ];

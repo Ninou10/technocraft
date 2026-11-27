@@ -68,7 +68,7 @@ def test_labels_unused(data: dict, info: dict):
         _, info_b, _ = train.train_model(blind_data)
     finally:
         train.daily_tables = original
-    keys = ["t_high", "dispersion", "threshold", "weights", "logistic_C", "autoencoder"]
+    keys = ["t_high", "dispersion", "threshold", "weights", "decision", "logistic_C", "autoencoder"]
     same = {k: info_b[k] == info[k] for k in keys}
     check("2 selection never reads TEST labels (all test labels wiped -> identical choices)", all(same.values()),
           json.dumps(same))

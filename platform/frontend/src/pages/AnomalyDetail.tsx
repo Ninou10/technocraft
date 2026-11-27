@@ -25,8 +25,11 @@ export default function AnomalyDetail() {
         title={<>{d.type_label} <Badge level={d.criticality} /></>}
         subtitle={<>
           <Link to={`/merchants/${d.merchant_id}`}><strong>{d.merchant_id}</strong></Link> · {d.category} ·{" "}
-          {fmtPeriod(d.start_date, d.end_date)} ({d.n_days} day{d.n_days > 1 ? "s" : ""}) · score {d.score.toFixed(2)}
+          {fmtPeriod(d.start_date, d.end_date)} ({d.n_days} day{d.n_days > 1 ? "s" : ""}) · severity {d.severity}/100
+          {d.subtype && <> · {d.subtype.replace(/_/g, " ").toLowerCase()}</>}
+          {d.recurrence && d.recurrence !== "ISOLATED" && <> · {d.recurrence.replace(/_/g, " ").toLowerCase()}</>}
           {d.impact_dzd > 0 && <> · {fmtDzd(d.impact_dzd)} of payments at risk</>}
+          {d.incident_id.startsWith("INC-") && <> · <Link to="/incidents">part of incident {d.incident_id}</Link></>}
         </>}
         actions={<>
           <button className="btn" onClick={() => nav(`/merchants/${d.merchant_id}`)}>Merchant view</button>
@@ -62,6 +65,10 @@ export default function AnomalyDetail() {
         <Card title="Why it was flagged">
           <h3>Contributing factors</h3>
           <ul className="factors">{d.contributing_factors.map((f) => <li key={f}>{f}</li>)}</ul>
+          {d.checks.length > 0 && (<>
+            <h3>Checked before alerting</h3>
+            <ul className="factors">{d.checks.map((c) => <li key={c}>{c}</li>)}</ul>
+          </>)}
           <h3>Model evidence</h3>
           {MODEL_LABELS.map(([k, label]) => {
             const v = d.model[k] as number;

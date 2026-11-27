@@ -8,10 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 
 from .config import Settings, get_settings
-from .db import Base, SessionLocal, init_engine
+from .db import SessionLocal, init_engine, sync_schema
 from .models import PipelineRun, User
 from .pipeline import engine_modules, start_background
-from .routers import admin, anomalies, auth, datasets, merchants, meta, overview, predictions, transactions
+from .routers import (admin, anomalies, auth, datasets, incidents, merchants, meta, overview, predictions, rules,
+                      transactions)
 from .security import hash_password
 
 log = logging.getLogger("platform")
@@ -38,7 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the application."""
     settings = settings or get_settings()
     engine = init_engine(settings.database_url)
-    Base.metadata.create_all(engine)
+    schema_changed = sync_schema(engine)
     seed_admin(settings)
     engine_modules()
 
@@ -66,7 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.exception("unhandled error on %s", request.url.path)
         return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
-    for r in (auth, meta, overview, merchants, anomalies, transactions, predictions, admin, datasets):
+    for r in (auth, meta, overview, merchants, anomalies, incidents, rules, transactions, predictions, admin, datasets):
         app.include_router(r.router)
 
     dist = settings.frontend_dist
@@ -82,6 +83,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return FileResponse(target)
             return FileResponse(dist / "index.html")
 
-    if settings.auto_ingest and needs_first_load() and (settings.raw_dir / "X_train_transactions.csv").exists():
-        start_background("first-start")
+    if settings.auto_ingest and (needs_first_load() or schema_changed) and (settings.raw_dir / "X_train_transactions.csv").exists():
+        start_background("first-start" if not schema_changed else "engine-update")
     return app

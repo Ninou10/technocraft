@@ -1,0 +1,332 @@
+{
+  "shared_level": 3.5,
+  "chosen_levels": {
+    "default": 3.5,
+    "network": 3.0
+  },
+  "adopted": true,
+  "shared": {
+    "cv": {
+      "TP": 155,
+      "FP": 4,
+      "FN": 78,
+      "precision": 0.975,
+      "recall": 0.665,
+      "episode_precision": 1.0,
+      "episode_recall": 0.794,
+      "episode_f1": 0.885,
+      "episode_f1_k": 0.885
+    },
+    "test_real": {
+      "TP": 28,
+      "FP": 0,
+      "FN": 3,
+      "precision": 1.0,
+      "recall": 0.903,
+      "episode_precision": 1.0,
+      "episode_recall": 1.0,
+      "episode_f1": 1.0,
+      "episode_f1_k": 1.0
+    },
+    "test_injected": {
+      "TP": 181,
+      "FP": 0,
+      "FN": 77,
+      "precision": 1.0,
+      "recall": 0.702,
+      "episode_precision": 1.0,
+      "episode_recall": 0.882,
+      "episode_f1": 0.938,
+      "episode_f1_k": 0.938
+    }
+  },
+  "per_family": {
+    "cv": {
+      "TP": 157,
+      "FP": 4,
+      "FN": 76,
+      "precision": 0.975,
+      "recall": 0.674,
+      "episode_precision": 1.0,
+      "episode_recall": 0.825,
+      "episode_f1": 0.904,
+      "episode_f1_k": 0.904
+    },
+    "test_real": {
+      "TP": 28,
+      "FP": 0,
+      "FN": 3,
+      "precision": 1.0,
+      "recall": 0.903,
+      "episode_precision": 1.0,
+      "episode_recall": 1.0,
+      "episode_f1": 1.0,
+      "episode_f1_k": 1.0
+    },
+    "test_injected": {
+      "TP": 181,
+      "FP": 0,
+      "FN": 77,
+      "precision": 1.0,
+      "recall": 0.702,
+      "episode_precision": 1.0,
+      "episode_recall": 0.882,
+      "episode_f1": 0.938,
+      "episode_f1_k": 0.938
+    }
+  },
+  "trials": [
+    {
+      "family": "low_activity",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.847,
+      "cv_FP": 6,
+      "cv_TP": 161,
+      "real_TP": 28,
+      "real_FP": 2
+    },
+    {
+      "family": "low_activity",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "low_activity",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.836,
+      "cv_FP": 4,
+      "cv_TP": 143,
+      "real_TP": 25,
+      "real_FP": 0
+    },
+    {
+      "family": "low_activity",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.836,
+      "cv_FP": 4,
+      "cv_TP": 137,
+      "real_TP": 21,
+      "real_FP": 0
+    },
+    {
+      "family": "high_activity",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.754,
+      "cv_FP": 9,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "high_activity",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "high_activity",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "high_activity",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "declines",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.837,
+      "cv_FP": 6,
+      "cv_TP": 158,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "declines",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "declines",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "declines",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "network",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "network",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "network",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "network",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.885,
+      "cv_FP": 4,
+      "cv_TP": 155,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "amount_high",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 1
+    },
+    {
+      "family": "amount_high",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "amount_high",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "amount_high",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 156,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "cancel_refund",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 1
+    },
+    {
+      "family": "cancel_refund",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "cancel_refund",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "cancel_refund",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "hours",
+      "level": 3.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "hours",
+      "level": 3.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "hours",
+      "level": 4.0,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    },
+    {
+      "family": "hours",
+      "level": 4.5,
+      "cv_episode_f1_k": 0.904,
+      "cv_FP": 4,
+      "cv_TP": 157,
+      "real_TP": 28,
+      "real_FP": 0
+    }
+  ]
+}

@@ -162,3 +162,190 @@ their evidence is in `audit/` (AUDIT.md, PREREGISTRATION.md, IMPROVEMENTS.md and
 - **Current decision:** ensemble (CV rule). On every evaluation set the statistical engine alone has fewer false alarms (real test 0 vs 2 days; injected FPR 0.2% vs 1.2%), but CV is 18% anomalous and barely penalises false alarms.
 - **Would change our mind:** the business cost of a false alarm (B1 Impact Matrix) outweighing the ensemble's extra recall; such a switch would be recorded as post-hoc, since it was informed by test results.
 
+
+---
+
+Entries D-26 to D-36 were written on 2026-11-27 (round 3). Rules fixed before the run are in
+`audit/PREREGISTRATION.md` (round 3 addendum); measured results in `audit/round3_ablation.csv`,
+`audit/round3_dedup.json` and `outputs/results.json`. The CV and injected sets were regenerated in this round
+(the new cleaning changes the random draws of the injection), so CV numbers are compared inside this round only;
+the like-for-like comparison across rounds is the real labelled test (Oct 14-24).
+
+### D-26 · Near duplicates are one payment
+- **Options:** keep them · merge exact copies only (before) · merge same merchant + card + amount + status a few seconds apart.
+- **Decision:** merge when 120 s apart or less (channel equal or missing); keep `dup_count`; list them with the
+  business rule DOUBLE_RECORD (possible double debit) instead of hiding them.
+- **Evidence:** same-amount pairs of one card at one merchant exist only 15-55 s apart (82 in train, 8 in test) and
+  never between 60 s and 54 days; about 0.9 such pairs expected by chance; none on a labelled anomaly day.
+- **Would change our mind:** the client saying both records were debited (then it is an operational alert, not a merge).
+
+### D-27 · Negative amounts fixed, zero / missing amounts kept for counts (replaces part of D-03)
+- **Options:** drop settled rows with an invalid amount (D-03) · fix signs and keep every payment event.
+- **Decision:** a negative amount is a sign error, made positive (35 train / 8 test); a zero or missing amount keeps
+  its row for counts and rates, the amount is left out of amount statistics (75 / 33). Near-zero amounts are flagged.
+- **Evidence:** the absolute values fall in the merchant's usual range; the record still proves a payment attempt;
+  real labelled test unchanged (28 / 0 / 3).
+- **Would change our mind:** the client saying negative amounts are reversals.
+
+### D-28 · Amount spikes also tested on the size of the shift
+- **Options:** share above the usual 75th percentile (before) · + test on the mean log-distance to the usual level ·
+  category Q3 + 1.5 IQR per payment (team proposal).
+- **Decision:** both tests in the same signal (the stronger one counts); spread scaled by 1.09, measured on
+  TRAIN-window normal days. The category rule is not used: inside one category the spread is wide (Electronics
+  P25 16k vs P75 44k DZD), so it flags expensive merchants every day and misses spikes at cheap ones.
+- **Evidence (same tables, statistical engine):** +5 caught days on CV, +6 on the injected test, 0 new false alarm;
+  SPIKE_AMOUNT recall 0.73 -> 0.94. Official test: MER-1247 26 Oct (x7.6 on 2 payments) is now caught.
+
+### D-29 · Holidays judged against the merchant's own category
+- **Decision:** on a holiday (or an unlisted network-wide quiet day) the expected activity is scaled by what the
+  merchant's category did that day (leave-one-out, pulled towards the network for small categories), for total and
+  per-channel counts. Fixed-date holidays now hold every year.
+- **Evidence:** 1 Nov: Retail 31%, Electronics 37%, Healthcare 55%, Groceries 59%, Digital 76%, Travel 79%, Food 96%
+  of a usual day, network 62%. The network factor gave a false CHANNEL_DROP at MER-5446 (Retail): removed.
+  No unlisted quiet day found in the data.
+
+### D-30 · A network-wide failure includes every merchant it reached
+- **Decision:** when a confirmed incident (3 or more merchants, evidence 4 or more) leaves the rest of the network still
+  abnormal on that channel (evidence 3 or more), every merchant with a declined payment on that channel joins it.
+- **Evidence:** 5 Nov: the merchants already flagged had 43 of 70 e-commerce payments declined; the others still had
+  20 of 78 (26%, usually about 4%, a 1-in-10^10 event). 14 merchants added, one incident id.
+- **Risk:** if the hidden labels only count merchants with a clear local failure, these are 14 false single-day
+  episodes; episode precision would stay above 0.5 by our estimate.
+- **Would change our mind:** the client saying only clearly hit merchants count.
+
+### D-31 · Decision layer + trap layer (resolves D-23)
+- **Options:** fused score above a threshold (before) · statistical engine alone · statistical engine as backbone, the
+  learned layers open an episode only with some statistical evidence and continue an open one.
+- **Rule fixed before the run:** CV episode-F1 with each false alarm weighted x4 (CV is 18.5% anomalous, the
+  official test about 5%).
+- **Post-hoc refinement (recorded as such):** after reading the official test flags (no labels) we saw the learned
+  layers continue a 5 Nov e-commerce episode with an unrelated POS dip on 6 Nov. Rule added: a continuation needs the
+  same kind of problem as the day before, and for a network problem the same channel. It removes 3 flags on 6 Nov and
+  changes no real-test result.
+- **Evidence (same round-3 data):** CV episode-F1 with false alarms x4: layered 0.895, old rule 0.863, statistical
+  engine alone 0.885. Real labelled test: layered 28 caught / 0 false / 3 missed days (episode precision 1.0), old rule
+  28 / 2 / 3 (0.80). Injected test: layered 182 / 0 / 76, old rule 194 / 2 / 64. Official test: 5 single-day alerts
+  raised by the learned layers alone are withdrawn (MER-1000 27 Oct, MER-5693 12 Nov, MER-6434 5 Nov, MER-8904 28 Oct,
+  MER-9151 11 Nov) and MER-3470 25 Oct (the labelled 24 Oct episode going on) is added. Cost: CV episode recall
+  0.89 -> 0.81 (injected episodes that only the learned layers saw, on a single day).
+
+### D-32 · Fusion weights chosen for ranking
+- **Decision:** the plain combination with the best CV PR-AUC: statistical + logistic (0.899), instead of the CV
+  episode-F1 winner of the weight grid. The 0.1 grid on two free weights is dropped (it tuned weights on about 40
+  CV episodes). The autoencoder stays as a feature-level explainer (top unusual features).
+
+### D-33 · Severity 0-100, taxonomy leaves, one incident per shared cause (replaces the +1 / +1 criticality)
+- **Decision:** severity = 40% how far past the alert threshold + 25% consecutive days + 10% recurrence within 7 days
+  + 25% money at stake (log scale 10k -> 10M DZD); cut-offs per type, payment-loss types escalate sooner; alerts from
+  the learned layers alone capped at MEDIUM; one incident id per shared cause, with its own criticality.
+- **Evidence:** official test, by episode: before 19 CRITICAL of 32; now the CRITICAL items are the 3 multi-day
+  interruptions and the 29-merchant e-commerce incident.
+
+### D-34 · Trap layer as a named, logged step
+- **Decision:** models/traps.py with four sub-layers (data, reference, decision, output); vetoes are logged in
+  `trap_veto`, checks are written into every explanation ("Checked: ...").
+
+### D-35 · Slow-drop scan rejected (round 3)
+- **Evidence:** 4-7 day windows added 2 false days and 1 false episode on CV, TREND_DECLINE recall unchanged (0.24):
+  rejected by the pre-registered rule; code kept, switched off (`OPTIONS["scan_drop"]`).
+
+### D-36 · Contactless cap is a business rule, not an anomaly
+- **Evidence:** 80% (train) and 78% (test) of accepted contactless payments are above 2,500 DZD; 53% of normal
+  merchant-days have at least one. As an anomaly it would flag about half of all days. It is reported once as a
+  network finding, and per merchant-day in rule_alerts.csv.
+
+### D-37 · Two intraday layers (team proposal)
+- **Decision:** layer 1 = 24 hourly weights per shop category, learned from the previous 28 days; layer 2 = the
+  merchant's own hourly weights, pulled towards its category when it has few payments. The longest silence of the
+  day is weighted by how busy those hours usually are, and the day's shape is tested in 4 blocks of 6 hours. A day
+  is unusual only if both layers agree. New type UNUSUAL_HOURS (LOW importance).
+- **Evidence:** the learned weights are 2.8-5.5% per hour in every category (no daily rhythm in this data), so the
+  layers change little here: CV episode-F1 (x4) unchanged, no new false day on the real labels, 1 new LOW flag on the
+  official test (MER-9398, 31 Oct). Kept for real SATIM data, where hours matter (nights, Friday midday, Ramadan).
+
+### D-38 · Severity rebuilt from business factors (replaces D-33's formula)
+- **Options:** sum of 4 parts (D-33) · sum capped at 100 (team idea: weights summing to 150) · soft cap.
+- **Decision:** severity = trust x (1 - product of (1 - ceiling x part)). Parts: size of the problem x type
+  importance, customers / money / merchant size, consecutive days, recurrence, still going on the last day. Trust =
+  0.5 + 0.5 x evidence curve, lowered on holidays, for new merchants and for learned-layer-only alerts. Breadth counts
+  once, on the incident, not on each member. One set of cut-offs (MEDIUM 30, HIGH 50, CRITICAL 75).
+- **Evidence:** the hard cap tied 5 cases at 100 and lost the order operators need; the soft cap keeps them apart
+  (90, 88, 87 ...). Official test, by episode: 3 CRITICAL, 5 HIGH, 10 MEDIUM, 20 LOW; the 5 Nov incident is one
+  CRITICAL item while each of its 29 merchants (2-3 failed payments each) stays LOW.
+- **Would change our mind:** pairwise "which alert first" choices from the team or operators (learn the ceilings).
+
+### D-39 · One alert level per anomaly family, chosen with a weighted cost
+- **Options:** one shared level (3.5) · one level per family.
+- **Decision:** network 3.0, every other family 3.5.
+- **Evidence:** try-and-score on CV (audit/bruteforce_levels.py), then a weighted cost (audit/weighted_bruteforce.py):
+  missed episodes and days weighted by type importance, false alarms weighted 2 / 4 / 8, 18 weight settings in all.
+  "network 3.0" is the best configuration in all 18 (regret 0): CV missed episodes 13 -> 11, no new false alarm, real
+  labelled test unchanged. Lowering the activity-down level to 3.0 adds 2 false days on the real labels.
+- **Note:** type importance measured from the data (DZD at stake) ranks amount spikes first and channel outages last,
+  because the measured amounts are those of our injections. Business importance stays a team decision (B1).
+
+### D-40 · Nine extra inputs for the learned layer
+- **Decision:** add surprise_amount_mag, prev_surprise_max (how unusual yesterday was), count_ratio_7d, cards_ratio
+  (customers vs usual), dq_share, net_share_merchants_declined, net_channel_incident_max, cat_day_factor, net_day_factor.
+- **Evidence (rule written before the run):** logistic CV PR-AUC 0.882 -> 0.898; CV episode-F1 (x4) 0.895 -> 0.923
+  (episodes caught 81% -> 86%); real labelled test unchanged (28 / 0 / 3); the 61 flags of the official test unchanged.
+
+### D-41 · Contactless cap: applied as a switch, not in the default submission
+- **Evidence:** the team rule (accepted Contactless / NFC payment above 2,500 DZD) fires on 1,914 accepted payments in
+  the training file (2,046 with every status) and on 358 of 711 test merchant-days. On the real labelled days it
+  catches 12 anomaly days for 189 false ones (episode precision 0.07, the cap is 0.40).
+- **Decision:** `run.py --apply-contactless-rule` writes the variant; `y_pred_anomalies_with_contactless_rule.csv`
+  (399 flags) is kept next to the default (61 flags). The rule always appears as CRITICAL operator alerts.
+- **Would change our mind:** the client confirming the cap applies to this data.
+
+### D-42 · Team category amount rule, widened
+- **Decision:** payment above its category's Q3 + 6 x IQR (proposal: 1.5), with ISOLATED / REPEATED_WARNING / RECURRING
+  over 7 days, as an operator rule.
+- **Evidence:** on the labelled period x3 fires on 16.6% of merchant-days, x6 on 2.2% (4 of 4 labelled amount-spike
+  days), x10 on 0.4% (2 of 4).
+
+### D-43 · Soft days inside and before episodes: tested, rejected
+- **Options:** A, continue an open drop while the last 3 days are still clearly low · B, once an episode is confirmed,
+  date its start back over 1-2 earlier days that were already unusual · keep the engine as it is.
+- **Decision:** keep the engine as it is (both switches off; code kept: `OPTIONS["drop_continuation"]`,
+  decision key `backfill_days`).
+- **Evidence (rule written before the run, audit/round3d_*.json):** A: CV 162 caught / 4 false -> 162 / 7, nothing
+  more caught on CV (rejected). B (2 days, evidence >= 1): CV 185 / 8, real labels 31 / 1 / 0 (one new false day,
+  rejected). B with its strength chosen on CV only (2 days, evidence >= 1.5): CV 183 / 6, real labels 29 / 1 / 2,
+  injected test day F1 x4 0.830 -> 0.826 (rejected). The 3 real days still missed (MER-8410 22-23 Oct, MER-9151
+  23 Oct) are 1-in-7 to 1-in-125 days on their own: catching them costs false alarms elsewhere.
+- **Would change our mind:** labels that mark soft first days differently, or more real episodes to tune on.
+
+### D-44 · One 0-100 scale for every merchant-day; only the anomaly line is learned
+- **Decision:** 0-24 NONE (normal day; how close it came to the line, from the detection score), 25 = the anomaly
+  line, 25-100 LOW / MEDIUM / HIGH / CRITICAL (from 25, 47.5, 62.5, 81.25).
+- **Why:** the labels only say anomaly or not, so the only boundary that can be learned is the line itself, which
+  is the detection decision (models, levels and decision rule, all chosen on labels). The ladder above the line
+  orders anomalies by business factors (type importance, size, duration, money, merchant size, recurrence, still
+  going), chosen and written down, not learned: no data says how serious an anomaly was.
+- **Evidence:** normal days score 4-23, anomalies 29-90 on the official test; levels and the submission unchanged.
+- **Would change our mind:** severity labels from operators or pairwise "which first" choices from the team.
+
+### D-45 · Platform: incident queue, root cause, business rules, severity and checks on screen
+- **Decision:** new pages "What first" (incidents in triage order, with "Do first" and the root cause) and
+  "Business rules" (network findings + rule alerts); the anomaly page shows severity /100, sub-type, recurrence,
+  incident link and the trap checks. Data tables are rebuilt automatically when the engine adds columns.
+- **Evidence:** official test: the 5 Nov incident is first (29 merchants, CRITICAL); root cause computed live: "43% of
+  E-commerce payments declined vs 3% on the other channels; 8 of 8 card issuer groups affected, so not one bank's
+  cards; 7 categories". Platform tests 41 -> 44 (incident queue, rules kept apart, severity and checks), all pass.
+
+### D-46 · Pooled network test (N6 of the team's anomaly list)
+- **Options:** count merchants that fail on their own (>= 3 at 1-in-100, before) · Stouffer over all merchants of the
+  channel · combine only the k most affected (k = 3..8).
+- **Decision:** the k most affected. Plain Stouffer averages over about 30 merchants, so 4-8 failing ones are diluted.
+  Threshold 6.0 = highest value on normal TRAIN-window days (5.54) + 0.5.
+- **Evidence (audit/round3f_pooled_network.json):** injected channel outages caught 45% -> 85%; CV episodes caught
+  85.7% -> 92.1%; injected test 88.2% -> 95.6%; false alarms unchanged (CV 4 days, injected test 0); real labelled
+  test unchanged (28 / 0 / 3). On the official test, 5 Nov scores 12.5; the next highest day (12 Nov, e-commerce low
+  at 13 merchants) scores 5.76, under the threshold.
+- **Would change our mind:** a normal day above 6.0 in new data (then recalibrate on that data's normal days).
+
+### D-47 · Refunds above the day's sales (N9), operator rule
+- **Decision:** a merchant-day whose refunds + cancellations are worth more than its accepted sales gets a HIGH
+  operator alert (never in the submission).
+- **Evidence:** 1 day in the training file (MER-1988, 3 Oct), 0 in the test file.

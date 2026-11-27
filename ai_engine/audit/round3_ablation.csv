@@ -1,0 +1,25 @@
+config,set,TP,FP,FN,precision,recall,f1,episode_precision,episode_recall,episode_f1,episode_f1_k
+old signals (all off),cv,150,4,83,0.974,0.644,0.775,1.0,0.794,0.885,0.885
+old signals (all off),test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
+old signals (all off),test_injected,175,0,83,1.0,0.678,0.808,1.0,0.882,0.938,0.938
++ category holiday,cv,150,4,83,0.974,0.644,0.775,1.0,0.794,0.885,0.885
++ category holiday,test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
++ category holiday,test_injected,175,0,83,1.0,0.678,0.808,1.0,0.882,0.938,0.938
++ amount magnitude,cv,155,4,78,0.975,0.665,0.791,1.0,0.794,0.885,0.885
++ amount magnitude,test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
++ amount magnitude,test_injected,181,0,77,1.0,0.702,0.825,1.0,0.882,0.938,0.938
++ network extension,cv,150,4,83,0.974,0.644,0.775,1.0,0.794,0.885,0.885
++ network extension,test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
++ network extension,test_injected,175,0,83,1.0,0.678,0.808,1.0,0.882,0.938,0.938
+new default (3 on),cv,155,4,78,0.975,0.665,0.791,1.0,0.794,0.885,0.885
+new default (3 on),test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
+new default (3 on),test_injected,181,0,77,1.0,0.702,0.825,1.0,0.882,0.938,0.938
+new default + scan,cv,156,6,77,0.963,0.67,0.79,0.962,0.794,0.87,0.828
+new default + scan,test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
+new default + scan,test_injected,182,0,76,1.0,0.705,0.827,1.0,0.882,0.938,0.938
+OLD cleaning (341595b tables),cv,146,1,72,0.993,0.67,0.8,1.0,0.883,0.938,0.938
+OLD cleaning (341595b tables),test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
+OLD cleaning (341595b tables),test_injected,155,1,66,0.994,0.701,0.822,1.0,0.885,0.939,0.939
+NEW cleaning (round-3 tables),cv,150,4,83,0.974,0.644,0.775,1.0,0.794,0.885,0.885
+NEW cleaning (round-3 tables),test_real,28,0,3,1.0,0.903,0.949,1.0,1.0,1.0,1.0
+NEW cleaning (round-3 tables),test_injected,175,0,83,1.0,0.678,0.808,1.0,0.882,0.938,0.938

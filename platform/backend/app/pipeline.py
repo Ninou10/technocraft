@@ -11,7 +11,8 @@ from sqlalchemy import delete, insert
 from .config import get_settings
 from .db import SessionLocal
 from sqlalchemy import select
-from .models import Dataset, Episode, Merchant, MerchantDay, PipelineRun, Transaction
+from .models import (Dataset, Episode, Incident, Merchant, MerchantDay, NetworkFinding, PipelineRun, RuleAlert,
+                     Transaction)
 
 _lock = threading.Lock()
 TYPE_LABEL: dict[str, str] = {}
@@ -28,6 +29,49 @@ def engine_modules():
     from models.statistical import TYPE_LABEL as labels
     TYPE_LABEL.update(labels)
     return clean, build_daily, joblib, labels
+
+
+CHANNEL_NAMES = {"ecom": "E-commerce (CIB / Edahabia)", "pos": "TPE / POS terminal", "app": "Mobile App",
+                 "nfc": "Contactless / NFC"}
+FIRST_ACTION = {
+    "CHANNEL_OUTAGE": "SATIM operations: check the {channel} channel (gateway / switch) for all affected merchants at once.",
+    "INTERRUPTION": "Acquiring bank: call the merchant and check the terminal / connection.",
+    "DROP_VOLUME": "Acquiring bank: check the terminal and whether the merchant is still operating normally.",
+    "PARTIAL_OUTAGE": "Acquiring bank: check when the terminal / connection stopped during the day.",
+    "SPIKE_DECLINED": "Acquiring bank: look at the decline codes of the merchant's payments.",
+    "CHANNEL_DECLINED": "Acquiring bank: look at the decline codes on the affected channel.",
+    "CHANNEL_DROP": "Acquiring bank: check the merchant's equipment for that channel.",
+    "SPIKE_AMOUNT": "Acquiring bank: confirm a price change or an amount entry error with the merchant.",
+    "ATYPICAL_SURGE": "Acquiring bank: check for repeated postings or a terminal replaying payments.",
+    "CANCELLATION_SPIKE": "Acquiring bank: ask the merchant why payments are being cancelled.",
+    "REFUND_SPIKE": "Acquiring bank: ask the merchant why refunds are rising.",
+    "UNUSUAL_HOURS": "Watch: payments at unusual hours; no action unless it repeats.",
+}
+
+
+def root_cause(tx: pd.DataFrame, date: str, channel: str) -> str:
+    """For a network incident: does the channel, a card issuer group or a category explain the declines?
+    Card numbers are never used; the 6-digit issuer prefix only groups cards and is never stored or shown."""
+    from data.daily_features import CHANNELS
+    day = tx[tx["date"] == date]
+    if day.empty or not channel:
+        return ""
+    names = {"ecom": "E-commerce", "pos": "POS terminal", "app": "Mobile App", "nfc": "Contactless / NFC"}
+    on = day["payment_channel"].map(CHANNELS).fillna("unknown").eq(channel)
+    dec = day["transaction_status"].eq("Declined")
+    r_on, r_off = dec[on].mean() if on.any() else 0.0, dec[~on].mean() if (~on).any() else 0.0
+    parts = [f"Declines are concentrated on {names.get(channel, channel)}: {r_on:.0%} of its payments declined "
+             f"vs {r_off:.0%} on the other channels that day."]
+    if "card_bin" in day:
+        g = day[on].groupby("card_bin")["transaction_status"].apply(lambda s: (s == "Declined").mean())
+        hit = int((g >= max(2 * r_off, 0.10)).sum())
+        if len(g):
+            parts.append(f"{hit} of {len(g)} card issuer groups are affected, so it is not one bank's cards."
+                         if hit >= max(2, len(g) // 2) else
+                         f"Only {hit} of {len(g)} card issuer groups are affected: check those issuers.")
+    cats = day[on & dec]["merchant_category"].nunique()
+    parts.append(f"Merchants of {cats} categories are affected.")
+    return " ".join(parts)
 
 
 def is_running() -> bool:
@@ -100,7 +144,11 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
         "impact_dzd": pred["impact_dzd"].fillna(0.0), "explanation": pred["explanation"].fillna(""),
         "contributing_factors": pred["contributing_factors"].fillna(""),
         "rank_statistical": pred["rank_statistical"], "rank_logistic": pred["rank_logistic"],
-        "rank_autoencoder": pred["rank_autoencoder"], "ae_top_features": pred["autoencoder_top_features"].fillna("")})
+        "rank_autoencoder": pred["rank_autoencoder"], "ae_top_features": pred["autoencoder_top_features"].fillna(""),
+        "anomaly_subtype": pred.get("anomaly_subtype", pd.Series("", index=pred.index)).fillna(""),
+        "severity_score": pred.get("severity_score", pd.Series(0.0, index=pred.index)).fillna(0.0).astype(float),
+        "trap_checks": pred.get("trap_checks", pd.Series("", index=pred.index)).fillna("").astype(str),
+        "incident_id": pred.get("incident_id", pd.Series("", index=pred.index)).fillna("").astype(str)})
 
     flagged = pred[pred["is_anomaly"] == 1].sort_values(["episode_id", "date"])
     episodes = []
@@ -115,14 +163,47 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
             "contributing_factors": peak["contributing_factors"] or "",
             "network_channel": peak.get("network_channel", "") or "",
             "network_merchants": int(g["network_merchants"].fillna(0).max()) if "network_merchants" in g else 0,
-            "period": "monitoring" if monitoring_start and g["date"].max() >= monitoring_start else "history"})
+            "period": "monitoring" if monitoring_start and g["date"].max() >= monitoring_start else "history",
+            "subtype": str(peak.get("anomaly_subtype", "") or ""), "severity": float(g["severity_score"].fillna(0).max())
+            if "severity_score" in g else 0.0, "recurrence": str(g["recurrence"].iloc[-1] or "") if "recurrence" in g else "",
+            "incident_id": str(peak.get("incident_id", "") or ""), "trap_checks": str(peak.get("trap_checks", "") or "")})
     episodes = pd.DataFrame(episodes)
+
+    incidents = []
+    if len(flagged) and "incident_id" in flagged:
+        order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+        for iid, g in flagged.groupby("incident_id"):
+            typ = g["anomaly_type"].mode().iloc[0]
+            chan = str(g["network_channel"].fillna("").iloc[0]) if "network_channel" in g else ""
+            crit = g["incident_criticality"].iloc[0] if "incident_criticality" in g else g["criticality"].iloc[0]
+            incidents.append({
+                "id": iid, "start_date": g["date"].min(), "end_date": g["date"].max(),
+                "merchants": int(g["merchant_id"].nunique()), "days": len(g), "anomaly_type": typ, "criticality": crit,
+                "severity": float(g.get("incident_severity", g["severity_score"]).max()),
+                "impact_dzd": float(g["impact_dzd"].fillna(0).sum()),
+                "root_cause": root_cause(tx, g["date"].iloc[0], chan) if iid.startswith("INC-") else "",
+                "first_action": FIRST_ACTION.get(typ, "").format(channel=CHANNEL_NAMES.get(chan, chan) or "affected"),
+                "merchant_ids": ",".join(sorted(g["merchant_id"].unique())),
+                "period": "monitoring" if monitoring_start and g["date"].max() >= monitoring_start else "history"})
+        incidents = sorted(incidents, key=lambda r: (r["period"] != "monitoring", order.get(r["criticality"], 4),
+                                                     -r["merchants"], -r["severity"], -r["impact_dzd"]))
+        for per in ("monitoring", "history"):   # triage order restarts at 1 in each period
+            for i, r in enumerate([x for x in incidents if x["period"] == per], 1):
+                r["rank"] = i
+    incidents = pd.DataFrame(incidents)
+
+    from models.rules import rule_alerts
+    scope = tx_new if monitoring_path is not None else tx_hist
+    alerts, findings = rule_alerts(scope.drop(columns="period", errors="ignore"),
+                                   history=tx_hist.drop(columns="period", errors="ignore"))
+    alerts = alerts[["merchant_id", "date", "rule", "n", "criticality", "detail"]]
+    findings = pd.DataFrame(findings)
 
     merchants = tx.groupby("merchant_id").agg(category=("merchant_category", "first"),
                                                first_date=("date", "min"), last_date=("date", "max")).reset_index()
     merchants = merchants.rename(columns={"merchant_id": "id"})
     return {"transactions": transactions, "days": days, "episodes": episodes, "merchants": merchants,
-            "monitoring_start": monitoring_start}
+            "incidents": incidents, "rule_alerts": alerts, "findings": findings, "monitoring_start": monitoring_start}
 
 
 def run_pipeline(triggered_by: str = "system") -> int:
@@ -137,13 +218,16 @@ def run_pipeline(triggered_by: str = "system") -> int:
     try:
         out = compute(get_settings().raw_dir, monitoring_path, template_path)
         with db.begin_nested():
-            for table in (Transaction, MerchantDay, Episode, Merchant):
+            for table in (Transaction, MerchantDay, Episode, Merchant, Incident, RuleAlert, NetworkFinding):
                 db.execute(delete(table))
             db.execute(insert(Merchant), _records(out["merchants"]))
             db.execute(insert(Transaction), _records(out["transactions"]))
             db.execute(insert(MerchantDay), _records(out["days"]))
             if len(out["episodes"]):
                 db.execute(insert(Episode), _records(out["episodes"]))
+            for key, table in (("incidents", Incident), ("rule_alerts", RuleAlert), ("findings", NetworkFinding)):
+                if len(out[key]):
+                    db.execute(insert(table), _records(out[key]))
         run.status = "success"
         run.n_transactions = len(out["transactions"])
         run.n_merchant_days = len(out["days"])

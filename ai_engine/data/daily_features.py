@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,14 @@ WINDOW = 28
 MIN_OWN_HISTORY = 14
 PRIOR_STRENGTH = 30
 EPS = 1e-12
+# spread of the amount magnitude statistic on TRAIN-window normal days with >= 14 days of history (sd 1.093
+# instead of 1): the statistic is divided by it so that its probabilities hold on normal days
+AMOUNT_Z_SCALE = 1.09
+# clean reference: days at least this unusual are left out of the merchant's normal, for at most MASK_MAX_DAYS
+# consecutive days (then the change is the new normal)
+CLEAN_REFERENCE = False  # built, not validated yet (retrain interrupted)
+MASK_EVIDENCE = 3.5
+MASK_MAX_DAYS = 14
 
 CHANNELS = {
     "E-commerce (CIB / Edahabia)": "ecom",
@@ -32,6 +41,14 @@ DZ_HOLIDAYS_2026 = {
     "2026-05-28": "Eid al-Adha (2)", "2026-06-16": "Awal Muharram", "2026-06-25": "Ashura",
     "2026-07-05": "Independence Day", "2026-08-25": "Mawlid", "2026-11-01": "Revolution Day",
 }
+# Fixed-date holidays (Law 63-278 as amended) hold every year; the religious ones follow the lunar calendar,
+# are confirmed by moon sighting the evening before and can move by one day, so they are listed per year only
+# and unlisted quiet days are also detected from the data (add_day_factors).
+DZ_FIXED_HOLIDAYS = {"01-01": "New Year", "01-12": "Yennayer", "05-01": "Labour Day",
+                     "07-05": "Independence Day", "11-01": "Revolution Day"}
+QUIET_NETWORK_FACTOR = 0.75
+QUIET_CHANNEL_FACTOR = 0.85
+CATEGORY_SHRINK = 20.0
 
 
 def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
@@ -63,6 +80,18 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
         edges = np.concatenate([[0], v, [86400]])
         return float(np.diff(edges).max()) / 3600
 
+    def gap_bounds(s: pd.Series) -> tuple[float, float]:
+        v = np.sort(s.to_numpy())
+        edges = np.concatenate([[0], v, [86400]])
+        i = int(np.argmax(np.diff(edges)))
+        return float(edges[i]) / 3600, float(edges[i + 1]) / 3600
+
+    gb = tx.groupby(key)["sec"].apply(gap_bounds)
+    out["gap_start_h"] = gb.map(lambda x: x[0])
+    out["gap_end_h"] = gb.map(lambda x: x[1])
+    hc = pd.crosstab([tx["merchant_id"], tx["date"]], tx["hour"]).reindex(columns=range(24), fill_value=0)
+    for h in range(24):
+        out[f"h{h:02d}"] = hc[h]
     out["active_hours"] = g["hour"].nunique()
     out["first_hour"] = g["hour"].min()
     out["last_hour"] = g["hour"].max()
@@ -72,6 +101,14 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
     first_seen = tx.groupby(["merchant_id", "card_token"])["date"].transform("min")
     tx["new_card"] = first_seen.eq(tx["date"])
     out["new_card_share"] = tx.groupby(key)["new_card"].mean()
+
+    tx["_double"] = tx["dup_count"].fillna(1).astype(int) - 1 if "dup_count" in tx else 0
+    tx["_retry"] = tx["is_retry"].astype(str).str.lower().eq("true") if "is_retry" in tx else False
+    tx["_bad_amount"] = ~tx["amount_valid"].astype(bool)
+    out["n_double"] = tx.groupby(key)["_double"].sum()
+    out["n_retry"] = tx.groupby(key)["_retry"].sum()
+    out["n_amount_missing"] = tx.groupby(key)["_bad_amount"].sum()
+    out["n_channel_missing"] = tx.groupby(key)["payment_channel"].apply(lambda s: s.isna().sum() + s.eq("Unknown").sum())
 
     chc = pd.crosstab([tx["merchant_id"], tx["date"]], tx["ch"])
     chd = pd.crosstab([tx["merchant_id"], tx["date"]],
@@ -88,7 +125,7 @@ def amount_shift(tx: pd.DataFrame, min_history_tx: int = 30) -> pd.DataFrame:
     payments are above that old q75, amounts have shifted up (binomial test).
     Same for the 25th percentile (amounts shifted down). Causal: history only.
     """
-    v = tx[tx["amount_valid"]].copy()
+    v = tx[tx["amount_valid"].astype(bool) & tx["amount"].gt(0)].copy()
     v["d"] = pd.to_datetime(v["date"])
     rows = []
     for m, g in v.groupby("merchant_id"):
@@ -99,9 +136,18 @@ def amount_shift(tx: pd.DataFrame, min_history_tx: int = 30) -> pd.DataFrame:
                 continue
             q25, q50, q75 = past.quantile([0.25, 0.5, 0.75])
             a = today["amount"]
-            rows.append((m, d.strftime("%Y-%m-%d"), len(a), int((a > q75).sum()), int((a < q25).sum()), q50, q75))
+            # magnitude test on log amounts: a spike multiplies every payment, so the mean log-distance to the
+            # merchant's usual level (robust centre and spread of the past window) grows with sqrt(n)
+            lp = np.log(past.to_numpy())
+            centre = np.median(lp)
+            spread = max(1.4826 * np.median(np.abs(lp - centre)), 0.2)
+            z = np.clip((np.log(a.to_numpy()) - centre) / spread, -4, 4)
+            rows.append((m, d.strftime("%Y-%m-%d"), len(a), int((a > q75).sum()), int((a < q25).sum()), q50, q75,
+                         # fsum: exact, so the result does not depend on the order of the day's payments
+                         math.fsum(z) / math.sqrt(len(z)), float(np.median(np.log(a.to_numpy())) - centre)))
     return pd.DataFrame(rows, columns=["merchant_id", "date", "n_amount_valid", "n_above_ref_q75",
-                                       "n_below_ref_q25", "ref_amount_q50_tx", "ref_amount_q75_tx"])
+                                       "n_below_ref_q25", "ref_amount_q50_tx", "ref_amount_q75_tx",
+                                       "amount_mag_z", "amount_log_ratio"])
 
 
 def build_grid(grid_file: str | None, act: pd.DataFrame, tx: pd.DataFrame) -> pd.DataFrame:
@@ -153,14 +199,33 @@ def weekday_factors(df: pd.DataFrame) -> pd.Series:
     return pd.Series(fac)
 
 
-def add_reference(df: pd.DataFrame) -> pd.DataFrame:
+def abnormal_days(df: pd.DataFrame) -> dict[str, pd.Series]:
+    """Days clearly abnormal for one kind of reference (1-in-3,000 or rarer), limited to the first MASK_MAX_DAYS
+    days of each abnormal run: after that the change is the merchant's new normal. Causal: day t only uses its own
+    first-pass evidence, and it only leaves the references of LATER days."""
+    def first_days(m: pd.Series) -> pd.Series:
+        run = (m != m.groupby(df["merchant_id"]).shift()).cumsum()
+        pos = m.astype(int).groupby([df["merchant_id"], run]).cumsum()
+        return m & (pos <= MASK_MAX_DAYS)
+    zero = df["tx_count"].eq(0) & df["expected_count"].fillna(0).ge(3)
+    count = (df["surprise_low_count"] >= MASK_EVIDENCE) | (df["surprise_high_count"] >= MASK_EVIDENCE) | zero
+    return {"count": first_days(count.fillna(False)),
+            **{n: first_days((df[f"surprise_{n}"] >= MASK_EVIDENCE).fillna(False))
+               for n in ["declined", "cancelled", "refunded"]}}
+
+
+def add_reference(df: pd.DataFrame, masks: dict[str, pd.Series] | None = None) -> pd.DataFrame:
+    """masks (clean reference, second pass): days left out of the merchant's normal for counts and each rate."""
     df = df.sort_values(["merchant_id", "date"]).reset_index(drop=True)
+    masks = {k: v.reindex(df.index).fillna(False).astype(bool) for k, v in (masks or {}).items()}
     df["dow_factor"] = df["date"].map(weekday_factors(df))
     active = df.groupby("merchant_id")["tx_count"].transform(lambda s: s.cumsum() > 0)
     df["history_days"] = active.astype(int).groupby(df["merchant_id"]).transform(
         lambda s: s.shift(1, fill_value=0).cumsum())
 
     df["_adj"] = (df["tx_count"] / df["dow_factor"]).where(active)
+    if "count" in masks:
+        df["_adj"] = df["_adj"].where(~masks["count"])
     own_level = past_rolling(df, "_adj", "median")
     peer_ok = df.assign(_lvl=own_level).loc[lambda x: x["history_days"] >= MIN_OWN_HISTORY]
     peer = peer_ok.groupby(["merchant_category", "date"])["_lvl"].median()
@@ -175,8 +240,9 @@ def add_reference(df: pd.DataFrame) -> pd.DataFrame:
         ["no_history", "own_history", "blend_peers"], default="category_peers")
 
     for name in ["declined", "cancelled", "refunded"]:
-        num = past_rolling(df, f"n_{name}", "sum")
-        den = past_rolling(df, "tx_count", "sum")
+        keep = ~masks[name] if name in masks else pd.Series(True, index=df.index)
+        num = past_rolling(df.assign(_n=df[f"n_{name}"].where(keep, 0)), "_n", "sum")
+        den = past_rolling(df.assign(_d=df["tx_count"].where(keep, 0)), "_d", "sum")
         net_rate = past_network_rate(df, f"n_{name}", "tx_count")
         df[f"ref_{name}_rate"] = (num.fillna(0) + PRIOR_STRENGTH * net_rate) / (den.fillna(0) + PRIOR_STRENGTH)
 
@@ -249,6 +315,9 @@ def add_deviations(df: pd.DataFrame, dispersion: float = 1.0) -> pd.DataFrame:
         na > 0, surprise(stats.binom.sf(df["n_above_ref_q75"].fillna(0) - 1, na.clip(lower=1), 0.25)), 0.0)
     df["surprise_amount_low"] = np.where(
         na > 0, surprise(stats.binom.sf(df["n_below_ref_q25"].fillna(0) - 1, na.clip(lower=1), 0.25)), 0.0)
+    mag = df["amount_mag_z"].fillna(0) / AMOUNT_Z_SCALE
+    df["surprise_amount_mag"] = np.where(na >= 2, surprise(stats.norm.sf(mag)), 0.0)
+    df["surprise_amount_mag_low"] = np.where(na >= 2, surprise(stats.norm.cdf(mag)), 0.0)
     df["log_amount_median_ratio"] = np.log(df["amount_median"] / df["ref_amount_median"])
 
     gap = df["max_gap_hours"].fillna(24).clip(upper=24)
@@ -277,7 +346,108 @@ def add_deviations(df: pd.DataFrame, dispersion: float = 1.0) -> pd.DataFrame:
     return df
 
 
+HOUR_COLS = [f"h{h:02d}" for h in range(24)]
+OWN_PROFILE_PRIOR = 50.0   # weight (in payments) of the category profile in the merchant's own profile
+BLOCKS = [(0, 6), (6, 12), (12, 18), (18, 24)]
+
+
+def _rolling_past(frame: pd.DataFrame, by: str) -> pd.DataFrame:
+    """Hourly counts summed over each group's previous WINDOW days (today excluded)."""
+    return frame.groupby(by)[HOUR_COLS].transform(lambda s: s.shift(1).rolling(WINDOW, min_periods=1).sum())
+
+
+def _mass(profile: np.ndarray, start: np.ndarray, end: np.ndarray) -> np.ndarray:
+    """Share of a 24-hour profile (rows sum to 1) falling between start and end (hours, fractional)."""
+    cdf = np.concatenate([np.zeros((len(profile), 1)), np.cumsum(profile, axis=1)], axis=1)
+
+    def at(x):
+        x = np.clip(x, 0, 24)
+        h = np.minimum(np.floor(x).astype(int), 23)
+        return cdf[np.arange(len(x)), h] + (x - h) * profile[np.arange(len(x)), h]
+    return np.clip(at(end) - at(start), 0, 1)
+
+
+def add_intraday(df: pd.DataFrame) -> pd.DataFrame:
+    """Two intraday layers, both learned from past days only.
+    Layer 1 - the shop type: 24 hourly weights (sum 1) learned per category from the previous 28 days.
+    Layer 2 - the merchant itself: its own hourly weights over its previous 28 days, pulled towards its category
+              when it has few payments (a merchant may keep its own hours, e.g. open late).
+    Two tests per layer: (a) the longest silence of the day, weighted by how busy those hours usually are
+    (a night silence at a shop that sleeps is normal); (b) whether the day's payments fit the usual shape
+    (4 blocks of 6 hours, chi-square). A day is unusual only if BOTH layers find it unusual: the evidence kept
+    is the smaller of the two.
+    """
+    df = df.copy()  # one block in memory (avoids slow, fragmented frames)
+    cat = df.groupby(["merchant_category", "date"])[HOUR_COLS].sum().reset_index().sort_values("date")
+    cat_past = _rolling_past(cat, "merchant_category")
+    cat_prof = (cat_past.to_numpy() + 1) / (cat_past.sum(axis=1).to_numpy()[:, None] + 24)
+    key = cat["merchant_category"] + "|" + cat["date"]
+    idx = pd.Series(np.arange(len(cat)), index=key.to_numpy())
+    rows = idx.reindex((df["merchant_category"] + "|" + df["date"]).to_numpy()).to_numpy()
+    p_cat = np.where(np.isnan(rows)[:, None], 1 / 24, cat_prof[np.nan_to_num(rows).astype(int)])
+    own = _rolling_past(df, "merchant_id").to_numpy()
+    p_own = (own + OWN_PROFILE_PRIOR * p_cat) / (own.sum(axis=1)[:, None] + OWN_PROFILE_PRIOR)
+    df[[f"wcat_{h:02d}" for h in range(24)]] = np.round(p_cat, 4)
+
+    mu = df["expected_count"].clip(lower=0.5).to_numpy()
+    start = df["gap_start_h"].fillna(0).to_numpy()
+    end = df["gap_end_h"].fillna(24).to_numpy()
+    obs = df[HOUR_COLS].to_numpy()
+    n = obs.sum(axis=1)
+    out = {}
+    for name, p in [("cat", p_cat), ("own", p_own)]:
+        m = _mass(p, start, end)
+        out[f"gap_mass_{name}"] = m
+        p_gap = np.clip((1 + mu * (1 - m)) * np.exp(-mu * m), EPS, 1)
+        out[f"surprise_gap_{name}"] = surprise(p_gap)
+        ob = np.stack([obs[:, a:b].sum(axis=1) for a, b in BLOCKS], axis=1)
+        ex = np.stack([p[:, a:b].sum(axis=1) for a, b in BLOCKS], axis=1) * n[:, None]
+        chi = ((ob - ex) ** 2 / np.maximum(ex, 1e-9)).sum(axis=1)
+        out[f"surprise_shape_{name}"] = np.where(n >= 8, surprise(stats.chi2.sf(chi, len(BLOCKS) - 1)), 0.0)
+    for k, v in out.items():
+        df[k] = v
+    df["surprise_gap_profile"] = np.minimum(out["surprise_gap_cat"], out["surprise_gap_own"])
+    df["surprise_hours"] = np.minimum(out["surprise_shape_cat"], out["surprise_shape_own"])
+    df["hour_profile_peak"] = np.argmax(p_cat, axis=1)
+    return df
+
+
+def add_day_factors(df: pd.DataFrame) -> pd.DataFrame:
+    """How busy the network and each category are today vs their expected level (same-day, no look-ahead).
+    cat_day_factor leaves the merchant itself out and is pulled towards the network factor for small
+    categories, so one merchant's own incident cannot excuse itself. A day when the whole network is much
+    quieter on every channel without more declines is treated like a holiday even if it is not in the calendar
+    (lunar holidays can move by a day; a nationwide event can close shops).
+    """
+    df = df.copy()
+    ok = df["reference_source"].ne("no_history") & df["expected_count"].notna()
+    tx = df["tx_count"].where(ok, 0.0)
+    ex = df["expected_count"].where(ok, 0.0)
+    day = df["date"]
+    net = (tx.groupby(day).transform("sum") + 1) / (ex.groupby(day).transform("sum") + 1)
+    df["net_day_factor"] = net
+    keys = [day, df["merchant_category"]]
+    s_tx = tx.groupby(keys).transform("sum") - tx
+    s_ex = ex.groupby(keys).transform("sum") - ex
+    df["cat_day_factor"] = (s_tx + CATEGORY_SHRINK * net) / (s_ex + CATEGORY_SHRINK)
+    ch_f = []
+    for c in MAIN_CHANNELS:
+        exp_c = (df["expected_count"] * df[f"ref_ch_{c}_share"]).where(ok, 0.0).fillna(0.0)
+        obs_c = df[f"ch_{c}_n"].where(ok, 0.0)
+        ch_f.append((obs_c.groupby(day).transform("sum") + 1) / (exp_c.groupby(day).transform("sum") + 1))
+    n_tx = tx.groupby(day).transform("sum").clip(lower=1)
+    dec_today = df["n_declined"].where(ok, 0.0).groupby(day).transform("sum") / n_tx
+    dec_usual = (df["ref_declined_rate"].fillna(0) * tx).groupby(day).transform("sum") / n_tx
+    quiet = (net < QUIET_NETWORK_FACTOR) & (np.max(ch_f, axis=0) < QUIET_CHANNEL_FACTOR) & (dec_today < 2 * dec_usual + 0.01)
+    df["is_quiet_day"] = quiet.astype(int)
+    unlisted = quiet & df["is_holiday"].eq(0)
+    df.loc[unlisted, "is_holiday"] = 1
+    df.loc[unlisted, "holiday_name"] = "an unlisted network-wide quiet day"
+    return df
+
+
 def add_network_context(df: pd.DataFrame) -> pd.DataFrame:
+    df = add_day_factors(df).copy()
     by = df.groupby("date")
     df["net_share_merchants_low"] = by["surprise_low_count"].transform(lambda s: (s > 2).mean())
     df["net_share_merchants_declined"] = by["surprise_declined"].transform(lambda s: (s > 2).mean())
@@ -292,11 +462,31 @@ def add_network_context(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def add_model_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Extra inputs for the learned layer (causal: today and the past only).
+    prev_surprise_max  - how unusual yesterday was (helps continuing problems and soft second days)
+    count_ratio_7d     - payments over the last 7 days vs expected (mild drops that last)
+    cards_ratio        - distinct customers today vs the merchant's usual
+    dq_share           - share of today's records merged or incomplete
+    """
+    df = df.sort_values(["merchant_id", "date"]).reset_index(drop=True)
+    g = df.groupby("merchant_id")
+    daily_max = df[["surprise_low_count", "surprise_high_count", "surprise_declined", "surprise_amount_mag"]].max(axis=1)
+    df["prev_surprise_max"] = daily_max.groupby(df["merchant_id"]).shift(1).fillna(0)
+    k7 = g["tx_count"].transform(lambda s: s.rolling(7, min_periods=1).sum())
+    e7 = g["expected_count"].transform(lambda s: s.clip(lower=0.5).rolling(7, min_periods=1).sum())
+    df["count_ratio_7d"] = (k7 + 1) / (e7 + 1)
+    ref_cards = past_rolling(df, "n_cards", "median")
+    df["cards_ratio"] = (df["n_cards"].fillna(0) + 1) / (ref_cards.fillna(df["n_cards"].fillna(0)) + 1)
+    df["dq_share"] = (df["n_double"] + df["n_amount_missing"] + df["n_channel_missing"]) / (df["tx_count"] + 1)
+    return df
+
+
 def add_calendar(df: pd.DataFrame) -> pd.DataFrame:
     d = pd.to_datetime(df["date"])
     df["day_of_week"] = d.dt.dayofweek
     df["is_weekend"] = df["day_of_week"].isin([4, 5]).astype(int)
-    df["holiday_name"] = df["date"].map(DZ_HOLIDAYS_2026).fillna("")
+    df["holiday_name"] = df["date"].map(DZ_HOLIDAYS_2026).fillna(df["date"].str[5:].map(DZ_FIXED_HOLIDAYS)).fillna("")
     df["is_holiday"] = (df["holiday_name"] != "").astype(int)
     return df
 
@@ -304,15 +494,19 @@ def add_calendar(df: pd.DataFrame) -> pd.DataFrame:
 def build_features(tx: pd.DataFrame, grid_file: str | None, dispersion: float = 1.0) -> pd.DataFrame:
     act = daily_activity(tx).merge(amount_shift(tx), on=["merchant_id", "date"], how="left")
     df = build_grid(grid_file, act, tx)
-    count_cols = ["tx_count", "n_accepted", "n_declined", "n_cancelled", "n_refunded"] + \
-                 [c for c in df.columns if c.startswith("ch_")]
+    count_cols = ["tx_count", "n_accepted", "n_declined", "n_cancelled", "n_refunded", "n_double", "n_retry",
+                  "n_amount_missing", "n_channel_missing"] + [c for c in df.columns if c.startswith("ch_")] + HOUR_COLS
     df[count_cols] = df[count_cols].fillna(0)
     cat = tx.groupby("merchant_id")["merchant_category"].agg(lambda s: s.mode().iloc[0])
     df["merchant_category"] = df["merchant_id"].map(cat).fillna("Unknown")
     df = add_calendar(df)
     df = add_reference(df)
     df = add_deviations(df, dispersion)
+    if CLEAN_REFERENCE:
+        df = add_deviations(add_reference(df, abnormal_days(df)), dispersion)
+    df = add_intraday(df)
     df = add_network_context(df)
+    df = add_model_features(df)
     none = df["reference_source"].eq("no_history")
     s_cols = [c for c in df.columns if c.startswith("surprise_")]
     df.loc[none, s_cols] = 0.0

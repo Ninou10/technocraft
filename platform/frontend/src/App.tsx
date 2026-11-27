@@ -5,6 +5,8 @@ import { AuthProvider, FilterProvider, useAuth } from "./context";
 import Admin from "./pages/Admin";
 import Anomalies from "./pages/Anomalies";
 import AnomalyDetail from "./pages/AnomalyDetail";
+import Incidents from "./pages/Incidents";
+import Rules from "./pages/Rules";
 import LoadData from "./pages/LoadData";
 import Login from "./pages/Login";
 import MerchantDetail from "./pages/MerchantDetail";
@@ -25,6 +27,8 @@ function Routed() {
           <Route path="overview" element={<Overview />} />
           <Route path="anomalies" element={<Anomalies />} />
           <Route path="anomalies/:id" element={<AnomalyDetail />} />
+          <Route path="incidents" element={<Incidents />} />
+          <Route path="rules" element={<Rules />} />
           <Route path="merchants" element={<Merchants />} />
           <Route path="merchants/:id" element={<MerchantDetail />} />
           <Route path="transactions" element={<Transactions />} />

@@ -32,6 +32,27 @@ def init_engine(url: str) -> Engine:
     return _engine
 
 
+DATA_TABLES = ("merchant_days", "episodes", "incidents", "rule_alerts", "network_findings")
+
+
+def sync_schema(engine: Engine) -> bool:
+    """Data tables are rebuilt by every pipeline run, so when their columns changed (new engine outputs) they are
+    dropped and recreated; accounts, runs and datasets are never touched. Returns True if a reload is needed."""
+    from sqlalchemy import inspect
+    insp = inspect(engine)
+    stale = []
+    for name in DATA_TABLES:
+        if insp.has_table(name):
+            have = {c["name"] for c in insp.get_columns(name)}
+            want = {c.name for c in Base.metadata.tables[name].columns}
+            if want - have:
+                stale.append(Base.metadata.tables[name])
+    if stale:
+        Base.metadata.drop_all(engine, tables=stale)
+    Base.metadata.create_all(engine)
+    return bool(stale)
+
+
 def get_engine() -> Engine:
     if _engine is None:
         raise RuntimeError("database engine not initialised")
