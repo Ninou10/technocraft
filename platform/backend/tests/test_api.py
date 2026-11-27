@@ -1,0 +1,138 @@
+"""Functional requirements, privacy, wording, correctness and performance."""
+import time
+
+import pandas as pd
+import pytest
+
+from app.config import get_settings
+
+BANNED = ["fraud", "fraude", "suspicious", "masked_pan", "card_token", "card_bin"]
+
+
+def test_meta_and_health(client, admin_headers):
+    assert client.get("/api/health").json()["status"] == "ok"
+    m = client.get("/api/meta", headers=admin_headers).json()
+    assert m["data_ready"] and m["monitoring_start"] == "2026-10-25" and len(m["merchants"]) == 36
+    assert "E-commerce (CIB / Edahabia)" in m["channels"] and len(m["categories"]) == 7
+
+
+def test_overview_landing(client, admin_headers):
+    o = client.get("/api/overview", headers=admin_headers).json()
+    assert o["period"] == {"start": "2026-10-25", "end": "2026-11-13"}
+    k = o["kpis"]
+    assert k["transactions"] > 0 and 0 <= k["rejection_rate"] < 1 and k["active_merchants"] == 36
+    assert o["previous_kpis"]["transactions"] > 0
+    assert len(o["trend"]) == 20 and {"transactions", "rejection_rate", "anomalies"} <= set(o["trend"][0])
+    assert o["by_channel"] and o["by_category"] and o["priority"]
+    assert o["priority"][0]["criticality"] == "CRITICAL"
+    tx = client.get("/api/transactions", headers=admin_headers).json()
+    assert tx["total"] == k["transactions"]
+
+
+def test_signals_s1_to_s5_surface(client, admin_headers):
+    types = {e["anomaly_type"] for e in client.get("/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200",
+                                                    headers=admin_headers).json()["items"]}
+    assert {"DROP_VOLUME", "INTERRUPTION", "SPIKE_DECLINED"} <= types
+    assert types & {"ATYPICAL_SURGE", "SPIKE_AMOUNT"}
+
+
+def test_anomaly_detail_has_full_explanation(client, admin_headers):
+    items = client.get("/api/anomalies", headers=admin_headers).json()["items"]
+    for e in items[:10]:
+        d = client.get(f"/api/anomalies/{e['id']}", headers=admin_headers).json()
+        assert d["merchant_id"] and d["start_date"] and d["end_date"] and d["criticality"]
+        assert 0 <= d["score"] <= 1 and len(d["explanation"]) > 40
+        primary = [i for i in d["indicators"] if i["primary"]]
+        assert len(primary) == 1 and primary[0]["observed"] is not None
+        assert d["contributing_factors"] and d["context"] and d["days"]
+
+
+def test_filters(client, admin_headers):
+    h, base = admin_headers, "/api/transactions?start=2026-10-25&end=2026-11-13&page_size=200"
+    for q, field, value in (("&channel=Mobile App", "channel", "Mobile App"), ("&status=Declined", "status", "Declined"),
+                            ("&merchant_id=MER-1741", "merchant_id", "MER-1741"),
+                            ("&category=Food %26 Dining", "category", "Food & Dining")):
+        items = client.get(base + q, headers=h).json()["items"]
+        assert items and all(i[field] == value for i in items)
+    items = client.get("/api/merchants?category=Food %26 Dining", headers=h).json()["items"]
+    assert items and all(i["category"] == "Food & Dining" for i in items)
+    eps = client.get("/api/anomalies?criticality=CRITICAL", headers=h).json()["items"]
+    assert all(e["criticality"] == "CRITICAL" for e in eps)
+
+
+@pytest.mark.parametrize("path", ["/api/transactions?page_size=500", "/api/transactions?merchant_id=1;DROP",
+                                  "/api/overview?start=2026-11-10&end=2026-11-01", "/api/anomalies/not-an-id",
+                                  "/api/transactions?status=Hacked"])
+def test_input_validation(client, admin_headers, path):
+    assert client.get(path, headers=admin_headers).status_code in (404, 422)
+
+
+def test_navigation_chain(client, admin_headers):
+    h = admin_headers
+    ep = client.get("/api/overview", headers=h).json()["priority"][0]
+    m = client.get(f"/api/merchants/{ep['merchant_id']}", headers=h).json()
+    assert any(x["id"] == ep["id"] for x in m["episodes"]) and m["daily"]
+    tx = client.get(f"/api/transactions?merchant_id={ep['merchant_id']}&start={ep['start_date']}&end={ep['end_date']}",
+                    headers=h).json()
+    assert all(t["merchant_id"] == ep["merchant_id"] for t in tx["items"])
+
+
+def test_no_card_data_and_no_forbidden_wording(client, admin_headers):
+    h = admin_headers
+    paths = ["/api/meta", "/api/overview", "/api/merchants", "/api/transactions?page_size=200",
+             "/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", "/api/merchants/MER-1741"]
+    paths += [f"/api/anomalies/{e['id']}" for e in client.get(
+        "/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", headers=h).json()["items"]]
+    for p in paths:
+        text = client.get(p, headers=h).text.lower()
+        assert not [w for w in BANNED if w in text], p
+
+
+def test_submission_equals_engine_output(client, admin_headers):
+    r = client.get("/api/admin/submission", headers=admin_headers)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    from io import StringIO
+    platform = pd.read_csv(StringIO(r.text))
+    engine = pd.read_csv(get_settings().ai_engine_dir / "y_pred_anomalies.csv")
+    assert list(platform.columns) == ["merchant_id", "date", "is_anomaly", "anomaly_score"]
+    assert platform[["merchant_id", "date", "is_anomaly"]].equals(engine[["merchant_id", "date", "is_anomaly"]])
+    assert (platform["anomaly_score"] - engine["anomaly_score"]).abs().max() < 1e-4
+
+
+def test_pipeline_run_recorded_and_serialized(client, admin_headers):
+    runs = client.get("/api/admin/runs", headers=admin_headers).json()
+    assert runs[0]["status"] == "success" and runs[0]["n_transactions"] == 33006
+
+
+@pytest.mark.parametrize("path", ["/api/overview", "/api/merchants", "/api/anomalies", "/api/transactions",
+                                  "/api/merchants/MER-1741", "/api/meta"])
+def test_performance_under_one_second(client, admin_headers, path):
+    t = time.perf_counter()
+    assert client.get(path, headers=admin_headers).status_code == 200
+    assert time.perf_counter() - t < 1.0
+
+
+def test_predictions_match_the_711_rows_of_the_submission(client, admin_headers):
+    h = admin_headers
+    p = client.get("/api/predictions?page_size=200", headers=h).json()
+    tpl = pd.read_csv(get_settings().raw_dir / "y_pred_template.csv")
+    engine = pd.read_csv(get_settings().ai_engine_dir / "y_pred_anomalies.csv")
+    assert p["merchant_days"] == len(tpl) == 711
+    assert p["anomalous_days"] == int(engine["is_anomaly"].sum()) == 54
+    assert p["transactions"] == client.get("/api/overview", headers=h).json()["kpis"]["transactions"]
+    flagged = client.get("/api/predictions?only_anomalies=true&page_size=200", headers=h).json()
+    assert flagged["total"] == 54 and all(r["is_anomaly"] for r in flagged["items"])
+    o = client.get("/api/overview", headers=h).json()["anomalies"]
+    assert o["merchant_days"] == 711 and o["anomalous_days"] == 54
+
+
+def test_history_statistics_come_from_the_training_period(client, admin_headers):
+    h = admin_headers
+    hist = client.get("/api/predictions/history", headers=h).json()
+    assert hist["period"] == {"start": "2026-09-01", "end": "2026-10-24"}
+    assert len(hist["items"]) == 35 and "MER-6060" not in {r["merchant_id"] for r in hist["items"]}
+    assert sum(r["payments"] for r in hist["items"]) == 33006 - 8693
+    one = client.get("/api/predictions/history?merchant_id=MER-1741", headers=h).json()["items"][0]
+    assert one["active_days"] > 40 and 0 <= one["rejection_rate"] < 1 and one["payments_per_day"] > 0
+    row = client.get("/api/predictions?merchant_id=MER-1741&page_size=1", headers=h).json()["items"][0]
+    assert {"expected", "usual_rejection_rate", "usual_median_amount"} <= set(row)

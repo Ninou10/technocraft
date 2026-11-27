@@ -1,0 +1,166 @@
+"""ORM tables. Card numbers / card tokens are never stored (NFR-02)."""
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .db import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String(128))
+    role: Mapped[str] = mapped_column(String(16), default="analyst")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    jti: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    family_id: Mapped[str] = mapped_column(String(64), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    replaced_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LoginAttempt(Base):
+    __tablename__ = "login_attempts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), index=True)
+    ip: Mapped[str] = mapped_column(String(64))
+    success: Mapped[bool] = mapped_column(Boolean)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    action: Mapped[str] = mapped_column(String(64))
+    detail: Mapped[str] = mapped_column(Text, default="")
+    ip: Mapped[str] = mapped_column(String(64), default="")
+
+
+class Merchant(Base):
+    __tablename__ = "merchants"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    category: Mapped[str] = mapped_column(String(64), index=True)
+    first_date: Mapped[str] = mapped_column(String(10))
+    last_date: Mapped[str] = mapped_column(String(10))
+
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(16), index=True)
+    ts: Mapped[str] = mapped_column(String(19))
+    date: Mapped[str] = mapped_column(String(10), index=True)
+    hour: Mapped[int] = mapped_column(Integer)
+    amount: Mapped[float | None] = mapped_column(Float, nullable=True)
+    amount_valid: Mapped[bool] = mapped_column(Boolean)
+    channel: Mapped[str] = mapped_column(String(48), index=True)
+    status: Mapped[str] = mapped_column(String(16), index=True)
+    category: Mapped[str] = mapped_column(String(64), index=True)
+    period: Mapped[str] = mapped_column(String(16))
+    __table_args__ = (Index("ix_tx_merchant_date", "merchant_id", "date"),)
+
+
+class MerchantDay(Base):
+    __tablename__ = "merchant_days"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(16), index=True)
+    date: Mapped[str] = mapped_column(String(10), index=True)
+    category: Mapped[str] = mapped_column(String(64), index=True)
+    period: Mapped[str] = mapped_column(String(16))
+    is_holiday: Mapped[bool] = mapped_column(Boolean, default=False)
+    tx_count: Mapped[int] = mapped_column(Integer)
+    n_declined: Mapped[int] = mapped_column(Integer)
+    n_cancelled: Mapped[int] = mapped_column(Integer)
+    n_refunded: Mapped[int] = mapped_column(Integer)
+    value_accepted: Mapped[float] = mapped_column(Float)
+    expected_count: Mapped[float | None] = mapped_column(Float, nullable=True)
+    declined_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ref_declined_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    cancelled_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ref_cancelled_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    refunded_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ref_refunded_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    amount_median: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ref_amount_median: Mapped[float | None] = mapped_column(Float, nullable=True)
+    max_gap_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ref_max_gap_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
+    reference_source: Mapped[str] = mapped_column(String(24), default="")
+    anomaly_score: Mapped[float] = mapped_column(Float)
+    is_anomaly: Mapped[bool] = mapped_column(Boolean, index=True)
+    anomaly_type: Mapped[str] = mapped_column(String(32), default="NORMAL")
+    criticality: Mapped[str] = mapped_column(String(16), default="")
+    episode_id: Mapped[str] = mapped_column(String(32), default="", index=True)
+    impact_dzd: Mapped[float] = mapped_column(Float, default=0.0)
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    contributing_factors: Mapped[str] = mapped_column(Text, default="")
+    rank_statistical: Mapped[float] = mapped_column(Float, default=0.0)
+    rank_logistic: Mapped[float] = mapped_column(Float, default=0.0)
+    rank_autoencoder: Mapped[float] = mapped_column(Float, default=0.0)
+    ae_top_features: Mapped[str] = mapped_column(String(160), default="")
+    __table_args__ = (UniqueConstraint("merchant_id", "date"),)
+
+
+class Episode(Base):
+    __tablename__ = "episodes"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(16), index=True)
+    category: Mapped[str] = mapped_column(String(64), index=True)
+    start_date: Mapped[str] = mapped_column(String(10), index=True)
+    end_date: Mapped[str] = mapped_column(String(10), index=True)
+    n_days: Mapped[int] = mapped_column(Integer)
+    anomaly_type: Mapped[str] = mapped_column(String(32), index=True)
+    criticality: Mapped[str] = mapped_column(String(16), index=True)
+    peak_date: Mapped[str] = mapped_column(String(10))
+    peak_score: Mapped[float] = mapped_column(Float)
+    impact_dzd: Mapped[float] = mapped_column(Float)
+    explanation: Mapped[str] = mapped_column(Text)
+    contributing_factors: Mapped[str] = mapped_column(Text, default="")
+    network_channel: Mapped[str] = mapped_column(String(48), default="")
+    network_merchants: Mapped[int] = mapped_column(Integer, default=0)
+    period: Mapped[str] = mapped_column(String(16))
+
+
+class Dataset(Base):
+    __tablename__ = "datasets"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    stored_path: Mapped[str] = mapped_column(String(500))
+    uploaded_by: Mapped[str] = mapped_column(String(64))
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    rows: Mapped[int] = mapped_column(Integer)
+    merchants: Mapped[int] = mapped_column(Integer)
+    date_min: Mapped[str] = mapped_column(String(10))
+    date_max: Mapped[str] = mapped_column(String(10))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class PipelineRun(Base):
+    __tablename__ = "pipeline_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="running")
+    triggered_by: Mapped[str] = mapped_column(String(64), default="system")
+    n_transactions: Mapped[int] = mapped_column(Integer, default=0)
+    n_merchant_days: Mapped[int] = mapped_column(Integer, default=0)
+    n_anomaly_days: Mapped[int] = mapped_column(Integer, default=0)
+    n_episodes: Mapped[int] = mapped_column(Integer, default=0)
+    monitoring_start: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    dataset: Mapped[str] = mapped_column(String(255), default="official test file")
+    message: Mapped[str] = mapped_column(Text, default="")

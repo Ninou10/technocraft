@@ -1,0 +1,48 @@
+import { FormEvent, useState } from "react";
+import { useAuth } from "../context";
+
+export default function Login() {
+  const { signIn } = useAuth();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await signIn(username.trim(), password);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="login">
+      <form className="login-card" onSubmit={submit}>
+        <div className="brand">
+          <div className="brand-mark">S</div>
+          <div>
+            <div className="brand-name">SATIM</div>
+            <div className="brand-sub">Payment Anomaly Intelligence</div>
+          </div>
+        </div>
+        <h1>Sign in</h1>
+        <label htmlFor="u">Username</label>
+        <input id="u" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
+        <label htmlFor="p">Password</label>
+        <input id="p" type="password" autoComplete="current-password" value={password}
+          onChange={(e) => setPassword(e.target.value)} required maxLength={72} />
+        {error && <div className="form-error">{error}</div>}
+        <button className="btn btn-primary" disabled={busy || !username || !password}>
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+        <p className="muted small">Operational monitoring of merchant payment activity.</p>
+      </form>
+    </div>
+  );
+}
