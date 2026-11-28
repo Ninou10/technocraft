@@ -158,6 +158,16 @@ const FIGURE_KIND: Record<string, "int" | "dzd" | "pct"> = {
   transactions: "int", accepted_value: "dzd", rejection_rate: "pct", active_merchants: "int", merchant_days: "int",
   anomalous_merchant_days: "int", incidents: "int", payments_at_risk: "dzd",
 };
+// root-cause (cluster) reports carry other figures (backend report_templates.py): own list and labels
+const CLUSTER_FIGURE_KIND: Record<string, "int" | "dzd" | "pct"> = {
+  merchants: "int", anomalies: "int", merchant_days: "int", payments_at_risk: "dzd", unusual_value: "dzd",
+};
+const CLUSTER_FIGURE_LABEL: Record<ReportLang, Record<string, string>> = {
+  en: { merchants: "Merchants", anomalies: "Anomalies", merchant_days: "Merchant-days", payments_at_risk: "Payments at risk",
+    unusual_value: "Unusual value" },
+  fr: { merchants: "Commerçants", anomalies: "Anomalies", merchant_days: "Jours-commerçant", payments_at_risk: "Paiements à risque",
+    unusual_value: "Valeur inhabituelle" },
+};
 
 function fmt(lang: ReportLang) {
   const n = (v: number, d = 0) => {
@@ -268,9 +278,13 @@ export function ReportView() {
           <section>
             <h2>{l.figures}</h2>
             <div className="doc-figures">
-              {Object.entries(FIGURE_KIND).map(([k, kind]) => (
-                <div key={k}><div className="muted small">{l.f[k as keyof typeof l.f]}</div><strong>{f[kind](data.key_figures![k])}</strong></div>
-              ))}
+              {Object.entries(data.kind === "cluster" ? CLUSTER_FIGURE_KIND : FIGURE_KIND)
+                .filter(([k]) => Number.isFinite(data.key_figures![k]))   // a missing figure is skipped, never a crash
+                .map(([k, kind]) => (
+                  <div key={k}><div className="muted small">
+                    {data.kind === "cluster" ? CLUSTER_FIGURE_LABEL[lang][k] : l.f[k as keyof typeof l.f]}</div>
+                    <strong>{f[kind](data.key_figures![k])}</strong></div>
+                ))}
             </div>
           </section>
         )}
