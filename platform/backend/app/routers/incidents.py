@@ -32,17 +32,22 @@ def incident_out(i: Incident, lang: str = "en") -> dict:
 
 @router.get("")
 def list_incidents(request: Request, start: date | None = None, end: date | None = None,
-                   page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200),
+                   page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=1000),
+                   rule: bool | None = Query(None, description="true: rule anomalies only; false: detected anomalies only"),
                    db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    """Return the incidents overlapping the period, in triage order (1 = handle first)."""
+    """Return the incidents overlapping the period, in triage order (1 = handle first). `rank` is the position in
+    the whole queue, also when `rule` keeps only one part of it."""
     s, e = resolve_period(db, start, end)
     cond = [Incident.start_date <= e, Incident.end_date >= s]
+    order = db.scalars(select(Incident.id).where(*cond).order_by(Incident.period.desc(), Incident.rank)).all()
+    position = {iid: n for n, iid in enumerate(order, 1)}
+    if rule is not None:
+        cond.append(Incident.id.startswith("RULE-") if rule else ~Incident.id.startswith("RULE-"))
     total = db.scalar(select(func.count()).select_from(Incident).where(*cond)) or 0
     items = db.scalars(select(Incident).where(*cond).order_by(Incident.period.desc(), Incident.rank)
                        .offset((page - 1) * page_size).limit(page_size)).all()
-    first = (page - 1) * page_size
     return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
-            "items": [{**incident_out(x, i18n.get_lang(request)), "rank": first + n} for n, x in enumerate(items, 1)]}
+            "items": [{**incident_out(x, i18n.get_lang(request)), "rank": position[x.id]} for x in items]}
 
 
 @router.get("/{incident_id}")

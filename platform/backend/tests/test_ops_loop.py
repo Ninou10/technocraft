@@ -143,3 +143,15 @@ def test_the_queue_speaks_french(client, admin_headers):
     items = client.get("/api/queue?page_size=200", headers={**admin_headers, "Accept-Language": "fr"}).json()["items"]
     typed = [i for i in items if i["anomaly_type"] in i18n.TYPES["fr"]]
     assert typed and all(i["type_label"] == i18n.TYPES["fr"][i["anomaly_type"]] for i in typed)
+
+
+def test_the_queue_splits_without_changing_ranks(client, admin_headers):
+    h = admin_headers
+    every = client.get("/api/queue?page_size=1000", headers=h).json()
+    rank = {i["id"]: i["rank"] for i in every["items"]}
+    assert [i["rank"] for i in every["items"]] == list(range(1, every["total"] + 1))
+    found = client.get("/api/queue?page_size=1000&rule=false", headers=h).json()
+    rules = client.get("/api/queue?page_size=1000&rule=true", headers=h).json()
+    assert found["total"] + rules["total"] == every["total"] and rules["total"] > 0
+    assert all(not i["rule"] for i in found["items"]) and all(i["rule"] for i in rules["items"])
+    assert all(i["rank"] == rank[i["id"]] for i in found["items"] + rules["items"])

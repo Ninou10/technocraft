@@ -1,0 +1,666 @@
+{
+ "summary": {
+  "real_episodes": 7,
+  "detected": 7,
+  "premature_all_clear_episodes": 0,
+  "resolved_within_replay": 6,
+  "days_end_to_resolved": [
+   2,
+   6,
+   2,
+   2,
+   2,
+   null,
+   2
+  ],
+  "first_alert_lag_days": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "note": "n = 7 real episodes: a check of the logic, not a measured rate. Nothing was fitted on them."
+ },
+ "episodes": [
+  {
+   "merchant_id": "MER-1741",
+   "label_type": "SPIKE_AMOUNT",
+   "label_start": "2026-10-19",
+   "label_end": "2026-10-22",
+   "label_days": 4,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-19",
+    "lag_days": 0,
+    "engine_type": "SPIKE_AMOUNT",
+    "level": "CRITICAL",
+    "owner": "acquiring_bank",
+    "action_id": "A08",
+    "action": "Acquiring bank: confirm a price change or an amount entry error with the merchant.",
+    "ack_minutes": 15,
+    "act_minutes": 30,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-24",
+   "days_from_end_to_resolved": 2,
+   "timeline": [
+    {
+     "day": "2026-10-18",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-19",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-20",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-21",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "RECOVERING",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A08"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-3470",
+   "label_type": "SPIKE_DECLINED",
+   "label_start": "2026-10-24",
+   "label_end": "2026-10-24",
+   "label_days": 1,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-24",
+    "lag_days": 0,
+    "engine_type": "SPIKE_DECLINED",
+    "level": "MEDIUM",
+    "owner": "acquiring_bank",
+    "action_id": "A05",
+    "action": "Acquiring bank: look at the decline codes of the merchant's payments.",
+    "ack_minutes": 480,
+    "act_minutes": 1440,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-30",
+   "days_from_end_to_resolved": 6,
+   "timeline": [
+    {
+     "day": "2026-10-23",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "OPEN",
+     "level": "MEDIUM",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "OPEN",
+     "level": "MEDIUM",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "OPEN",
+     "level": "MEDIUM",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "OPEN",
+     "level": "HIGH",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "OPEN",
+     "level": "HIGH",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-29",
+     "status": "RECOVERING",
+     "level": "HIGH",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-30",
+     "status": "RESOLVED",
+     "level": "HIGH",
+     "action_id": "A05"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-3964",
+   "label_type": "INTERRUPTION",
+   "label_start": "2026-10-18",
+   "label_end": "2026-10-23",
+   "label_days": 6,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-18",
+    "lag_days": 0,
+    "engine_type": "INTERRUPTION",
+    "level": "HIGH",
+    "owner": "acquiring_bank",
+    "action_id": "A02",
+    "action": "Acquiring bank: call the merchant and check the terminal / connection.",
+    "ack_minutes": 60,
+    "act_minutes": 120,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-25",
+   "days_from_end_to_resolved": 2,
+   "timeline": [
+    {
+     "day": "2026-10-17",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-18",
+     "status": "OPEN",
+     "level": "HIGH",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-19",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-20",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-21",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "RECOVERING",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    },
+    {
+     "day": "2026-10-29",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A02"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-4705",
+   "label_type": "ATYPICAL_SURGE",
+   "label_start": "2026-10-20",
+   "label_end": "2026-10-23",
+   "label_days": 4,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-20",
+    "lag_days": 0,
+    "engine_type": "ATYPICAL_SURGE",
+    "level": "CRITICAL",
+    "owner": "acquiring_bank",
+    "action_id": "A09",
+    "action": "Acquiring bank: check for repeated postings or a terminal replaying payments.",
+    "ack_minutes": 15,
+    "act_minutes": 30,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-25",
+   "days_from_end_to_resolved": 2,
+   "timeline": [
+    {
+     "day": "2026-10-19",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-20",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-21",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "RECOVERING",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    },
+    {
+     "day": "2026-10-29",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A09"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-5940",
+   "label_type": "SPIKE_DECLINED",
+   "label_start": "2026-10-17",
+   "label_end": "2026-10-21",
+   "label_days": 5,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-17",
+    "lag_days": 0,
+    "engine_type": "SPIKE_DECLINED",
+    "level": "CRITICAL",
+    "owner": "acquiring_bank",
+    "action_id": "A05",
+    "action": "Acquiring bank: look at the decline codes of the merchant's payments.",
+    "ack_minutes": 15,
+    "act_minutes": 30,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-23",
+   "days_from_end_to_resolved": 2,
+   "timeline": [
+    {
+     "day": "2026-10-16",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-17",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-18",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-19",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-20",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-21",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "RECOVERING",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "RESOLVED",
+     "level": "CRITICAL",
+     "action_id": "A05"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-8410",
+   "label_type": "DROP_VOLUME",
+   "label_start": "2026-10-22",
+   "label_end": "2026-10-24",
+   "label_days": 3,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-24",
+    "lag_days": 2,
+    "engine_type": "DROP_VOLUME",
+    "level": "MEDIUM",
+    "owner": "acquiring_bank",
+    "action_id": "A03",
+    "action": "Acquiring bank: check the terminal and whether the merchant is still operating normally.",
+    "ack_minutes": 480,
+    "act_minutes": 1440,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": null,
+   "days_from_end_to_resolved": null,
+   "timeline": [
+    {
+     "day": "2026-10-21",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "OPEN",
+     "level": "MEDIUM",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "OPEN",
+     "level": "MEDIUM",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "OPEN",
+     "level": "HIGH",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "OPEN",
+     "level": "HIGH",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-29",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-30",
+     "status": "RECOVERING",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    }
+   ]
+  },
+  {
+   "merchant_id": "MER-9151",
+   "label_type": "DROP_VOLUME",
+   "label_start": "2026-10-17",
+   "label_end": "2026-10-24",
+   "label_days": 8,
+   "detected": true,
+   "first_alert": {
+    "day": "2026-10-17",
+    "lag_days": 0,
+    "engine_type": "DROP_VOLUME",
+    "level": "LOW",
+    "owner": "acquiring_bank",
+    "action_id": "A03",
+    "action": "Acquiring bank: check the terminal and whether the merchant is still operating normally.",
+    "ack_minutes": null,
+    "act_minutes": null,
+    "verify_first": false
+   },
+   "premature_all_clear_days": [],
+   "resolved_on": "2026-10-26",
+   "days_from_end_to_resolved": 2,
+   "timeline": [
+    {
+     "day": "2026-10-16",
+     "status": "-"
+    },
+    {
+     "day": "2026-10-17",
+     "status": "OPEN",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-18",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-19",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-20",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-21",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-22",
+     "status": "OPEN",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-23",
+     "status": "STILL_FAILING",
+     "level": "CRITICAL",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-24",
+     "status": "OPEN",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-25",
+     "status": "RECOVERING",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-26",
+     "status": "RESOLVED",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-27",
+     "status": "RESOLVED",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-28",
+     "status": "RESOLVED",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-29",
+     "status": "RESOLVED",
+     "level": "LOW",
+     "action_id": "A03"
+    },
+    {
+     "day": "2026-10-30",
+     "status": "RESOLVED",
+     "level": "LOW",
+     "action_id": "A03"
+    }
+   ]
+  }
+ ]
+}
