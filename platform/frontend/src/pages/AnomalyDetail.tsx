@@ -53,6 +53,18 @@ export default function AnomalyDetail() {
         </>}
       />
 
+      {d.severity !== undefined && (
+        <section className="card prio-strip">
+          <div className="prio-strip-score">
+            <span className="muted small">{t("Priority")}</span>
+            <strong>{d.severity} / 100</strong> <Badge level={d.criticality} />
+            {!!d.adjustment && <span className={`adj ${d.adjustment > 0 ? "up" : "down"}`}>
+              {" "}{t("({b} before feedback, {a})", { b: d.severity_base ?? "", a: `${d.adjustment > 0 ? "+" : ""}${d.adjustment}` })}</span>}
+          </div>
+          <PriorityFeedback id={d.id} adjustable={d.adjustable !== false} n={d.feedback_n ?? 0} onDone={reload} />
+        </section>
+      )}
+
       <div className="grid-2-1">
         <Card title={t("What happened")}>
           <p className="explanation">{d.explanation}</p>
@@ -89,7 +101,6 @@ export default function AnomalyDetail() {
             {(d.priority_drivers ?? []).length > 0 && (
               <p className="small"><span className="muted">{t("Main factors:")} </span>
                 {(d.priority_drivers ?? []).map((p) => t(PRIORITY_DRIVER[p] ?? p)).join(", ")}</p>)}
-            <PriorityFeedback id={d.id} adjustable={d.adjustable !== false} n={d.feedback_n ?? 0} onDone={reload} />
           </>)}
           {(d.checks ?? []).length > 0 && (<>
             <h3>{t("Checked before alerting")}</h3>
