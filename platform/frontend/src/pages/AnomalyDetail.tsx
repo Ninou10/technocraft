@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { api } from "../api";
 import { query } from "../api";
 import { MerchantActivity } from "../components/charts";
 import { RecommendationCard } from "../components/Recommendation";
@@ -51,6 +53,18 @@ export default function AnomalyDetail() {
         </>}
       />
 
+      {d.severity !== undefined && (
+        <section className="card prio-strip">
+          <div className="prio-strip-score">
+            <span className="muted small">{t("Priority")}</span>
+            <strong>{d.severity} / 100</strong> <Badge level={d.criticality} />
+            {!!d.adjustment && <span className={`adj ${d.adjustment > 0 ? "up" : "down"}`}>
+              {" "}{t("({b} before feedback, {a})", { b: d.severity_base ?? "", a: `${d.adjustment > 0 ? "+" : ""}${d.adjustment}` })}</span>}
+          </div>
+          <PriorityFeedback id={d.id} adjustable={d.adjustable !== false} n={d.feedback_n ?? 0} onDone={reload} />
+        </section>
+      )}
+
       <div className="grid-2-1">
         <Card title={t("What happened")}>
           <p className="explanation">{d.explanation}</p>
@@ -81,6 +95,8 @@ export default function AnomalyDetail() {
           {d.severity !== undefined && (<>
             <h3>{t("Priority")}</h3>
             <p className="small"><strong>{d.severity} / 100</strong>
+              {!!d.adjustment && <span className={`adj ${d.adjustment > 0 ? "up" : "down"}`}>
+                {" "}{t("({b} before feedback, {a})", { b: d.severity_base ?? "", a: `${d.adjustment > 0 ? "+" : ""}${d.adjustment}` })}</span>}
               {PRIORITY_REASON[d.priority_reason ?? ""] && <> · {t(PRIORITY_REASON[d.priority_reason ?? ""])}</>}</p>
             {(d.priority_drivers ?? []).length > 0 && (
               <p className="small"><span className="muted">{t("Main factors:")} </span>
@@ -139,6 +155,40 @@ export default function AnomalyDetail() {
       {/* last, once the problem is understood: what to do and who handles it (a network member shows its incident's
           recommendation: one ticket, not 29) */}
       <RecommendationCard itemId={d.incident_id || d.id} />
+    </div>
+  );
+}
+
+/** Is this priority right? The answer re-adjusts the scoring weights of this anomaly type (backend app/feedback.py). */
+function PriorityFeedback({ id, adjustable, n, onDone }: { id: string; adjustable: boolean; n: number; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState("");
+  const [err, setErr] = useState("");
+  if (!adjustable) return <p className="small muted">{t("Set by a rule: this priority is fixed, not adjusted by feedback.")}</p>;
+  const send = async (verdict: "less" | "right" | "more") => {
+    setBusy(true);
+    setErr("");
+    try {
+      await api(`/anomalies/${encodeURIComponent(id)}/feedback`, { method: "POST", body: JSON.stringify({ verdict }) });
+      setSent(verdict);
+      onDone();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : t("Request failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="prio-feedback">
+      <span className="small">{t("Is this priority right?")}</span>
+      <div className="prio-feedback-buttons">
+        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => send("less")}>▼ {t("Worth less")}</button>
+        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => send("right")}>✓ {t("About right")}</button>
+        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => send("more")}>▲ {t("Worth more")}</button>
+      </div>
+      <span className="small muted">{sent ? t("Thanks: the scoring of this anomaly type was re-adjusted.") : ""}
+        {" "}{t("{n} answer(s) so far for this anomaly type.", { n })}</span>
+      {err && <span className="small bad">{err}</span>}
     </div>
   );
 }

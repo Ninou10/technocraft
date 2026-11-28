@@ -136,7 +136,10 @@ export default function Anomalies() {
                     <td className="muted">{t(e.category)}</td>
                     <td>{fmtPeriod(e.start_date, e.end_date)}</td>
                     <td className="num">{e.n_days}</td>
-                    <td className="num">{e.severity ?? fmtNum(e.score)}</td>
+                    <td className="num">{e.severity ?? fmtNum(e.score)}
+                      {!!e.adjustment && <span className={`adj ${e.adjustment > 0 ? "up" : "down"}`}
+                        title={t("({b} before feedback, {a})", { b: e.severity_base ?? "", a: `${e.adjustment > 0 ? "+" : ""}${e.adjustment}` })}>
+                        {e.adjustment > 0 ? " ▲" : " ▼"}</span>}</td>
                     <td className="num">{e.impact_dzd > 0 ? fmtDzd(e.impact_dzd) : "–"}</td>
                     <td onClick={(ev) => ev.stopPropagation()}><StatusSelect rec={recOf(e)} onChanged={recs.reload} /></td>
                   </tr>

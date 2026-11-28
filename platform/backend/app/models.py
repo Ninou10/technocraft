@@ -330,6 +330,20 @@ class ActiveData(Base):
     loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class PriorityFeedback(Base):
+    """An operator's answer on an anomaly's priority (worth less / about right / worth more), with the type and the
+    factors that drove its score at that moment: replayed by app/feedback.py to re-adjust the scoring weights."""
+    __tablename__ = "priority_feedback"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    episode_id: Mapped[str] = mapped_column(String(32), index=True)
+    anomaly_type: Mapped[str] = mapped_column(String(32), index=True)
+    drivers: Mapped[str] = mapped_column(String(64), default="")
+    verdict: Mapped[str] = mapped_column(String(8))
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    username: Mapped[str] = mapped_column(String(64), default="")
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class PipelineRun(Base):
     __tablename__ = "pipeline_runs"
     id: Mapped[int] = mapped_column(primary_key=True)

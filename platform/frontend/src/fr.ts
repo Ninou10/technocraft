@@ -763,4 +763,13 @@ export const FR: Record<string, string> = {
   "What stands out": "Ce qui ressort",
   "Usual = the same category's share on each channel before the period shown.": "Habituel = la part de la même catégorie sur chaque canal avant la période affichée.",
   "network {v}": "réseau {v}",
+  // operator feedback on the priority
+  "({b} before feedback, {a})": "({b} avant les retours, {a})",
+  "Set by a rule: this priority is fixed, not adjusted by feedback.": "Fixée par une règle : cette priorité ne change pas avec les retours.",
+  "Is this priority right?": "Cette priorité est-elle juste ?",
+  "Worth less": "Vaut moins",
+  "About right": "À peu près juste",
+  "Worth more": "Vaut plus",
+  "Thanks: the scoring of this anomaly type was re-adjusted.": "Merci : le score de ce type d'anomalie a été réajusté.",
+  "{n} answer(s) so far for this anomaly type.": "{n} réponse(s) jusqu'ici pour ce type d'anomalie.",
 };
