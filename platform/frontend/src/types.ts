@@ -28,6 +28,8 @@ export type Kpis = {
 export type BreakdownRow = { key: string; transactions: number; value: number; rejection_rate: number };
 
 export type Episode = {
+  // priority after the operators' feedback (backend app/feedback.py): severity = adjusted, severity_base = trained model
+  severity_base?: number; adjustment?: number; feedback_n?: number; adjustable?: boolean;
   id: string;
   merchant_id: string;
   category: string;

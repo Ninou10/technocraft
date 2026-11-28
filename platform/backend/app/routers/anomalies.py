@@ -1,15 +1,16 @@
 """Detected anomaly episodes: filtered list and full explanation view (FR-05, FR-06)."""
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import i18n
+from .. import feedback, i18n
 from ..db import get_db
 from ..i18n import get_lang
 from ..models import Episode, MerchantDay, User
-from ..security import get_current_user
+from ..security import audit, client_ip, get_current_user, require_admin
 from .common import EPISODE_ID, MERCHANT_ID, data_bounds, resolve_period
 
 router = APIRouter(prefix="/api/anomalies", tags=["anomalies"])
@@ -51,12 +52,10 @@ def indicators(d: MerchantDay, anomaly_type: str, lang: str = "en") -> list[dict
 LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
 
-def level_shares(db: Session, cond: list) -> list[dict]:
-    """Anomalies (episodes) per criticality level under the list's filters, always the 4 levels in this order, with
-    each level's share of the total to one decimal, adding up to exactly 100.0."""
-    rows = db.execute(select(Episode.criticality, func.count()).where(*cond).group_by(Episode.criticality)).all()
-    found = {lv: int(n) for lv, n in rows}
-    counts = {lv: found.get(lv, 0) for lv in LEVELS}
+def level_shares(levels: list[str]) -> list[dict]:
+    """Anomalies (episodes) per criticality level, always the 4 levels in this order, with each level's share of the
+    total to one decimal, adding up to exactly 100.0."""
+    counts = {lv: sum(1 for x in levels if x == lv) for lv in LEVELS}
     total = sum(counts.values())
     if not total:
         return [{"level": lv, "count": 0, "share_pct": 0.0} for lv in LEVELS]
@@ -76,22 +75,62 @@ def list_anomalies(start: date | None = None, end: date | None = None,
                    sort: str = Query("severity", pattern=r"^(severity|recent)$"),
                    page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=200),
                    db: Session = Depends(get_db), _: User = Depends(get_current_user), lang: str = Depends(get_lang)):
-    """Return the episodes overlapping the period, filtered, sorted and paginated."""
+    """Return the episodes overlapping the period, filtered, sorted and paginated. Priorities include the operators'
+    feedback (app/feedback.py): levels, cards and order follow the adjusted score."""
     s, e = resolve_period(db, start, end)
     cond = [Episode.start_date <= e, Episode.end_date >= s]
     for col, val in ((Episode.merchant_id, merchant_id), (Episode.category, category), (Episode.anomaly_type, anomaly_type)):
         if val:
             cond.append(col == val)
-    by_level = level_shares(db, cond)          # every level, whatever level is selected: the cards above the list
+    delta, count = feedback.weights(db)
+    eps = [feedback.adjust(episode_out(x, lang), delta, count) for x in db.scalars(select(Episode).where(*cond))]
+    by_level = level_shares([x["criticality"] for x in eps])   # every level, whatever level is selected: the cards
     if criticality:
-        cond.append(Episode.criticality == criticality)
-    total = db.scalar(select(func.count()).select_from(Episode).where(*cond)) or 0
-    order = ((Episode.priority_rank, Episode.id) if sort == "severity"  # the priority queue's order (pipeline.py)
-             else (Episode.end_date.desc(), Episode.priority_rank))
-    items = db.scalars(select(Episode).where(*cond).order_by(*order)
-                       .offset((page - 1) * page_size).limit(page_size)).all()
-    return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
-            "by_level": by_level, "items": [episode_out(x, lang) for x in items]}
+        eps = [x for x in eps if x["criticality"] == criticality]
+    if sort == "severity":              # the priority queue's order, with the feedback-adjusted score
+        eps.sort(key=lambda x: (-x["severity"], x["priority_rank"] or 10**9, x["id"]))
+    else:
+        eps.sort(key=lambda x: (x["end_date"], -(x["priority_rank"] or 10**9)), reverse=True)
+    items = eps[(page - 1) * page_size: page * page_size]
+    return {"period": {"start": s, "end": e}, "total": len(eps), "page": page, "page_size": page_size,
+            "by_level": by_level, "feedback": {"answers": sum(count.values())}, "items": items}
+
+
+class FeedbackIn(BaseModel):
+    verdict: str = Field(pattern=r"^(less|right|more)$")
+
+
+@router.get("/feedback/summary")
+def feedback_summary(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+    """The adjustments learned from the operators' answers, per anomaly type and factor (score points)."""
+    return feedback.summary(db)
+
+
+@router.post("/feedback/reset")
+def feedback_reset(request: Request, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """Remove every answer: the priority score is back to the trained model."""
+    n = feedback.reset(db)
+    audit(db, "priority_feedback_reset", admin.id, detail=f"{n} answer(s) removed", ip=client_ip(request))
+    db.commit()
+    return {"removed": n}
+
+
+@router.post("/{episode_id}/feedback")
+def give_feedback(body: FeedbackIn, request: Request, episode_id: str = Path(pattern=EPISODE_ID),
+                  db: Session = Depends(get_db), user: User = Depends(get_current_user), lang: str = Depends(get_lang)):
+    """Worth less / about right / worth more: saved, then the scoring weights of this anomaly type are re-adjusted.
+    Scores set by a rule or always critical cannot be adjusted."""
+    ep = db.get(Episode, episode_id)
+    if ep is None:
+        raise HTTPException(404, "Anomaly not found")
+    if ep.priority_reason in feedback.FIXED_REASONS:
+        raise HTTPException(409, "This priority is set by a rule and cannot be adjusted")
+    feedback.record(db, ep, body.verdict, user.username)
+    audit(db, f"priority_feedback_{body.verdict}", user.id, detail=f"{ep.id} ({ep.anomaly_type}, {ep.severity:.1f})",
+          ip=client_ip(request))
+    db.commit()
+    delta, count = feedback.weights(db)
+    return feedback.adjust(episode_out(ep, lang), delta, count)
 
 
 @router.get("/{episode_id}")
@@ -110,7 +149,8 @@ def anomaly_detail(episode_id: str = Path(pattern=EPISODE_ID), db: Session = Dep
     context = db.scalars(select(MerchantDay).where(MerchantDay.merchant_id == ep.merchant_id,
                                                    MerchantDay.date >= lo, MerchantDay.date <= hi)
                          .order_by(MerchantDay.date)).all()
-    return {**episode_out(ep, lang),
+    delta, count = feedback.weights(db)
+    return {**feedback.adjust(episode_out(ep, lang), delta, count),
             "contributing_factors": [i18n.factor(f, lang) for f in ep.contributing_factors.split(" | ") if f],
             "checks": [c.strip() for c in i18n.checks(peak.trap_checks or "", lang).split("; ") if c.strip()],
             "indicators": indicators(peak, ep.anomaly_type, lang),

@@ -614,3 +614,11 @@ h3 { margin: 20px 0 8px; }
 .period-switch { margin-right: 10px; flex-wrap: nowrap; }
 .period-switch button { white-space: nowrap; }
 .period-switch button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* operator feedback on the priority (anomaly page, list) */
+.prio-feedback { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px; }
+.prio-feedback-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.prio-feedback-buttons .btn { font-size: 12px; padding: 4px 10px; }
+.adj { font-size: 12px; font-weight: 600; }
+.adj.up { color: var(--high); }
+.adj.down { color: #2e7d32; }
