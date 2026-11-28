@@ -22,6 +22,7 @@ from models.catalog import catalog_of, rule_catalog
 from models.lifecycle import merchant_watch
 from models.priority import level_of, rank_items, rule_anomalies
 from models.rules import rule_alerts
+from clustering import cluster_anomalies
 
 
 def score_priority(pred: pd.DataFrame, path: Path) -> pd.DataFrame:
@@ -110,6 +111,11 @@ def main():
     inc["rank"] = inc["incident_id"].map(rank_items(inc, "incident_id", "severity", "impact_dzd", "end", "merchants"))  # the queue
     inc.sort_values("rank").to_csv(out / "incidents.csv", index=False)
     (out / "network_findings.json").write_text(json.dumps(findings, indent=2))
+    # AFTER detection: group the detected anomalies that share a pattern (clustering/); the submission is unchanged
+    cl = cluster_anomalies(pred)
+    (out / "clusters.json").write_text(json.dumps({"summary": cl["summary"], "clusters": cl["clusters"]}, indent=2, default=str))
+    print(f"    {cl['summary']['clusters']} cluster(s) of anomalies with a shared pattern, "
+          f"{cl['summary']['single']} merchant-specific anomalies")
 
     if has_template:
         tpl = pd.read_csv(a.template)[["merchant_id", "date"]]

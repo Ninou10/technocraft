@@ -147,6 +147,9 @@ def incident_report(db: Session, start: str, end: str, incident_id: str, dataset
 
 def excel(content: dict) -> bytes:
     """Return the report tables as an Excel workbook, in the report's language."""
+    if content.get("kind") == "cluster":
+        from .cluster_report import excel as cluster_excel
+        return cluster_excel(content)
     lang = content.get("lang", "en")
     x = i18n.EXCEL[lang]
     incs = [content["incident"]] if content["kind"] == "incident" else content.get("incidents", []) + content.get("isolated", [])

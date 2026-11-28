@@ -6,7 +6,7 @@ import { useAuth, useFilters } from "../context";
 import { fmtDateTime, fmtDzd, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { Incident, IncidentList, ReportContent, ReportSummary } from "../types";
+import { ClusterList, Incident, ReportContent, ReportSection, ReportSummary } from "../types";
 
 type ReportLang = "en" | "fr";
 
@@ -17,30 +17,27 @@ async function downloadExcel(id: number) {
   URL.revokeObjectURL(url);
 }
 
-const KIND_LABEL: Record<string, string> = {
-  channel: "Shared payment channel", category: "Shared merchant category", network: "Network-wide", isolated: "Single merchant",
-};
-const PERIOD = "__period__";   // "every cause of the period" in the cause picker
-
 export default function Reports() {
   const { filters } = useFilters();
   const { user } = useAuth();
   const nav = useNavigate();
   const archive = useApi<ReportSummary[]>("/reports");
-  const causes = useApi<IncidentList>(`/incidents${query({ start: filters.start, end: filters.end, category: filters.category })}`,
+  // clusters of detected anomalies that share a pattern (AI engine clustering model, re-run on every request)
+  const causes = useApi<ClusterList>(`/clusters${query({ start: filters.start, end: filters.end, category: filters.category })}`,
     { topics: ["scores"], start: filters.start, end: filters.end, category: filters.category });
   const [picked, setPicked] = useState<string>("");
   const [busy, setBusy] = useState<"" | "excel" | "pdf">("");
   const [error, setError] = useState<string | null>(null);
   const items = causes.data?.items ?? [];
-  const selected = picked || items[0]?.id || PERIOD;
+  const selected = picked && items.some((i) => i.id === picked) ? picked : items[0]?.id || "";
 
   async function download(format: "excel" | "pdf") {
+    if (!selected) return;
     setBusy(format);
     setError(null);
     try {
       const scope = { start: filters.start || undefined, end: filters.end || undefined, category: filters.category || undefined };
-      const body = selected === PERIOD ? { kind: "period", ...scope } : { kind: "incident", incident_id: selected, ...scope };
+      const body = { kind: "cluster", cluster_id: selected, ...scope };
       const { id } = await api<{ id: number }>("/reports", { method: "POST", body: JSON.stringify(body) });
       if (format === "excel") {
         await downloadExcel(id);
@@ -64,35 +61,34 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title={t("Reports")}
-        subtitle={t("Pick a root cause, read its summary, then download its report for the bank or management.")} />
+        subtitle={t("Anomalies that share a pattern are grouped by the clustering model. Pick a group, read its summary, then download its detailed report.")} />
 
       <Card title={t("Root causes in this period")}>
         {causes.error ? <ErrorBox message={causes.error} onRetry={causes.reload} /> : !causes.data ? <Loading /> : (<>
-          {items.length === 0 && <Empty text={t("No anomaly in this period.")} />}
+          {items.length === 0 && <Empty text={t("No group of anomalies with a shared pattern in this period: every anomaly is specific to one merchant.")} />}
           <div className="cause-list" role="radiogroup" aria-label={t("Root causes in this period")}>
             {items.map((i) => (
               <label key={i.id} className={`cause-row ${selected === i.id ? "picked" : ""}`}>
                 <input type="radio" name="cause" checked={selected === i.id} onChange={() => setPicked(i.id)} />
                 <div className="cause-body">
                   <div className="cause-title"><Badge level={i.criticality} /> <strong>{i.title}</strong></div>
-                  <div className="small muted">
-                    {t(KIND_LABEL[i.kind] ?? i.kind)} · {fmtPeriod(i.start, i.end)} · {t("{m} merchant(s), {d} merchant-day(s)", { m: i.n_merchants, d: i.n_merchant_days })}
-                    {i.payments_at_risk > 0 && <> · {t("{v} at risk", { v: fmtDzd(i.payments_at_risk) })}</>}
+                  <div className="small">{i.summary}</div>
+                  <div className="cause-chips">
+                    {i.shared.map((x) => <span key={x.label} className="chip">{x.label}: <strong>{x.value}</strong></span>)}
                   </div>
-                  {i.first_step && <div className="small"><span className="muted">{i.owner}: </span>{i.first_step}</div>}
+                  <div className="small muted">
+                    {fmtPeriod(i.start, i.end)} · {t("{n} merchants", { n: i.n_merchants })}
+                    {i.payments_at_risk > 0 && <> · {t("{v} at risk", { v: fmtDzd(i.payments_at_risk) })}</>}
+                    {i.unusual_value > 0 && <> · {t("{v} unusual", { v: fmtDzd(i.unusual_value) })}</>}
+                    {" · "}{i.owner}
+                  </div>
                 </div>
               </label>
             ))}
-            {items.length > 0 && (
-              <label className={`cause-row ${selected === PERIOD ? "picked" : ""}`}>
-                <input type="radio" name="cause" checked={selected === PERIOD} onChange={() => setPicked(PERIOD)} />
-                <div className="cause-body">
-                  <div className="cause-title"><strong>{t("Whole period: every cause in one report")}</strong></div>
-                  <div className="small muted">{t("{n} root causes", { n: items.length })} · {fmtPeriod(causes.data.period.start, causes.data.period.end)}</div>
-                </div>
-              </label>
-            )}
           </div>
+          {causes.data.summary.single > 0 && (
+            <p className="small muted cause-note">{t("{n} other anomalies are specific to one merchant and share no pattern: they are handled one by one on the Anomalies page.", { n: causes.data.summary.single })}</p>
+          )}
           {items.length > 0 && (
             <div className="download-bar">
               <button className="btn btn-primary" disabled={!!busy} onClick={() => download("pdf")}>{busy === "pdf" ? t("Generating…") : t("Download report (PDF)")}</button>
@@ -210,6 +206,23 @@ function IncidentSection({ i, n, lang }: { i: Incident; n: number; lang: ReportL
   );
 }
 
+/** One section of a cluster report (backend report_templates.py): heading, sentences, bullets, optional table. */
+function ClusterSection({ s }: { s: ReportSection }) {
+  return (
+    <section className={`doc-section doc-${s.key}`}>
+      <h2>{s.title}</h2>
+      {s.paragraphs.map((p) => <p key={p}>{p}</p>)}
+      {s.bullets.length > 0 && <ul>{s.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
+      {s.table && (
+        <table className="table doc-table">
+          <thead><tr>{s.table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{s.table.rows.map((r) => <tr key={r[0]}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
 export function ReportView() {
   const { id = "" } = useParams();
   const { data, error, reload } = useApi<ReportContent>(`/reports/${encodeURIComponent(id)}`);
@@ -226,7 +239,7 @@ export function ReportView() {
   const l = L[lang];
   const f = fmt(lang);
   const c = lang === "fr" ? " :" : ":";
-  const incidents = data.kind === "period" ? data.incidents ?? [] : [data.incident!];
+  const incidents = data.kind === "period" ? data.incidents ?? [] : data.kind === "incident" ? [data.incident!] : [];
   return (
     <div>
       <div className="no-print">
@@ -249,7 +262,8 @@ export function ReportView() {
           </div>
         </header>
 
-        {data.summary && <section><h2>{l.summary}</h2><ul>{data.summary.map((s) => <li key={s}>{s}</li>)}</ul></section>}
+        {data.kind === "cluster" && (data.sections ?? []).map((sec) => <ClusterSection key={sec.key} s={sec} />)}
+        {data.kind !== "cluster" && data.summary && <section><h2>{l.summary}</h2><ul>{data.summary.map((s) => <li key={s}>{s}</li>)}</ul></section>}
         {data.key_figures && (
           <section>
             <h2>{l.figures}</h2>
@@ -260,11 +274,11 @@ export function ReportView() {
             </div>
           </section>
         )}
-        <section>
+        {data.kind !== "cluster" && <section>
           <h2>{data.kind === "period" ? l.multi : l.incident}</h2>
           {incidents.length === 0 ? <p className="muted">{l.none}</p> :
             incidents.map((i, n) => <IncidentSection key={i.id} i={i} n={n + 1} lang={lang} />)}
-        </section>
+        </section>}
         {data.isolated && (
           <section>
             <h2>{l.isolated} ({data.isolated.length})</h2>
@@ -286,7 +300,7 @@ export function ReportView() {
           </section>
         )}
         <section className="doc-small">
-          <h2>{l.method}</h2><ul>{data.method.map((m) => <li key={m}>{m}</li>)}</ul>
+          {data.method && <><h2>{l.method}</h2><ul>{data.method.map((m) => <li key={m}>{m}</li>)}</ul></>}
           <h2>{l.limits}</h2><ul>{data.limits.map((m) => <li key={m}>{m}</li>)}</ul>
         </section>
       </article>

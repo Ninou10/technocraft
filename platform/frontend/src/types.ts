@@ -254,11 +254,24 @@ export type ReportSummary = {
   id: number; kind: "period" | "incident"; title: string; dataset: string; created_by: string; created_at: string;
   lang?: "en" | "fr"; scope: { start: string; end: string; category: string | null; incident_id: string | null };
 };
+/** Clusters of detected anomalies with a shared pattern (GET /api/clusters, AI engine clustering model). */
+export type ClusterItem = {
+  id: string; rank: number; title: string; start: string; end: string; criticality: string; n_merchants: number;
+  n_anomalies: number; payments_at_risk: number; unusual_value: number; owner: string; summary: string;
+  shared: { label: string; value: string; share: number }[]; chance_text: string;
+};
+export type ClusterList = {
+  period: { start: string; end: string };
+  summary: { anomalies: number; clustered: number; single: number; clusters: number };
+  items: ClusterItem[];
+};
+export type ReportSection = { key: string; title: string; paragraphs: string[]; bullets: string[];
+  table: { columns: string[]; rows: string[][] } | null };
 export type ReportContent = {
-  id: number; kind: "period" | "incident"; lang?: "en" | "fr"; title: string; created_by: string; created_at: string; generated_at: string;
+  id: number; kind: "period" | "incident" | "cluster"; sections?: ReportSection[]; lang?: "en" | "fr"; title: string; created_by: string; created_at: string; generated_at: string;
   dataset: string; period: { start: string; end: string }; category?: string | null; base_rate: number;
   summary?: string[]; key_figures?: Record<string, number>; incidents?: Incident[]; isolated?: Incident[];
-  incident?: Incident; method: string[]; limits: string[];
+  incident?: Incident; method?: string[]; limits: string[];
 };
 // business rules beside the engine (/api/rules, round 3)
 export type RuleAlert = { merchant_id: string; date: string; rule: string; n: number; criticality: string; severity: number;

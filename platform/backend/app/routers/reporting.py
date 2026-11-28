@@ -8,10 +8,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import cluster_report
 from ..db import get_db
 from ..i18n import get_lang
 from ..incidents import channel_timeline, find_incidents, load_days
 from ..models import PipelineRun, Report, User
+from ..reports import _check_wording as check_wording
 from ..reports import excel, incident_report, localize, period_report
 from ..security import audit, client_ip, get_current_user, require_admin
 from .common import resolve_period
@@ -50,12 +52,24 @@ def incident_detail(incident_id: str = Path(pattern=r"^INC-\d{8}-[A-Z]{3}-[A-Za-
     return {"period": {"start": s, "end": e}, **localize(inc, tl, res["base_rate"], lang)}
 
 
+@router.get("/clusters")
+def list_clusters(start: date | None = None, end: date | None = None, category: str | None = Query(None, max_length=64),
+                  db: Session = Depends(get_db), _: User = Depends(get_current_user), lang: str = Depends(get_lang)):
+    """Clusters of the period: detected anomalies that share a pattern (AI engine clustering model, run now).
+    Merchant-specific anomalies are counted, not listed (they are on the Anomalies page)."""
+    s, e = resolve_period(db, start, end)
+    res = cluster_report.clusters(db, s, e, category)
+    return {"period": {"start": s, "end": e}, "summary": res["summary"],
+            "items": [cluster_report.summary_item(c, lang) for c in res["clusters"]]}
+
+
 class ReportIn(BaseModel):
-    kind: str = Field(pattern=r"^(period|incident)$")
+    kind: str = Field(pattern=r"^(period|incident|cluster)$")
     start: date | None = None
     end: date | None = None
     category: str | None = Field(None, max_length=64)
     incident_id: str | None = Field(None, max_length=120)
+    cluster_id: str | None = Field(None, max_length=120)
     lang: str | None = Field(None, pattern=r"^(en|fr)$")
 
 
@@ -69,6 +83,14 @@ def create_report(body: ReportIn, request: Request, db: Session = Depends(get_db
     try:
         if body.kind == "period":
             content = period_report(db, s, e, ds, body.category, lang)
+        elif body.kind == "cluster":
+            if not body.cluster_id:
+                raise HTTPException(422, "cluster_id is required for a cluster report")
+            c = cluster_report.find(db, s, e, body.cluster_id)
+            if c is None:
+                raise HTTPException(404, "Cluster not found in this period")
+            content = cluster_report.report(db, c, s, e, ds, lang)
+            check_wording(content)
         else:
             if not body.incident_id:
                 raise HTTPException(422, "incident_id is required for an incident report")
@@ -77,7 +99,7 @@ def create_report(body: ReportIn, request: Request, db: Session = Depends(get_db
         raise HTTPException(404, "Incident not found in this period")
     rep = Report(kind=body.kind, title=content["title"], dataset=ds, created_by=user.username,
                  scope=json.dumps({"start": s, "end": e, "category": body.category, "incident_id": body.incident_id,
-                                   "lang": lang}),
+                                   "cluster_id": body.cluster_id, "lang": lang}),
                  content=json.dumps(content, default=str, ensure_ascii=False))
     db.add(rep)
     audit(db, "report_generated", user.id, detail=content["title"], ip=client_ip(request))

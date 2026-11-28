@@ -680,4 +680,7 @@ export const FR: Record<string, string> = {
   "Not connected yet: fill in the bank database below and save, then switch live monitoring on.": "Pas encore connecté : renseignez la base de données de la banque ci-dessous et enregistrez, puis activez la surveillance en direct.",
   "Off: the bank is not read and the screens stay as they are.": "Désactivée : la banque n'est pas lue et les écrans restent tels quels.",
   "On, but the last read failed: see the error below.": "Activée, mais la dernière lecture a échoué : voir l'erreur ci-dessous.",
+  "Anomalies that share a pattern are grouped by the clustering model. Pick a group, read its summary, then download its detailed report.": "Les anomalies qui partagent un même schéma sont regroupées par le modèle de clustering. Choisissez un groupe, lisez son résumé, puis téléchargez son rapport détaillé.",
+  "No group of anomalies with a shared pattern in this period: every anomaly is specific to one merchant.": "Aucun groupe d'anomalies avec un schéma commun sur cette période : chaque anomalie est propre à un commerçant.",
+  "{n} other anomalies are specific to one merchant and share no pattern: they are handled one by one on the Anomalies page.": "{n} autres anomalies sont propres à un commerçant et ne partagent aucun schéma : elles sont traitées une par une sur la page Anomalies.",
 };
