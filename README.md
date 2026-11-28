@@ -150,7 +150,9 @@ period is displayed. Tested by `tests/test_api.py::test_history_is_never_shown`.
 | **Reports** (`/reports`) | **incidents of the period** (anomalies grouped by shared cause, ranked), **download report as Excel or PDF**, saved report snapshots; incident detail `/reports/incidents/:id` | `/api/incidents`, `/api/reports`, `/api/reports/{id}/excel` |
 | Merchants (`/merchants`, `/merchants/:id`) | status per merchant; daily activity vs usual, rejection rate, channels, anomalies | `/api/merchants` |
 | Transactions (`/transactions`) | records (no card data) | `/api/transactions` |
-| Load data (`/data`, admin) | upload CSV/XLSX → validated → scored → dashboard; switch datasets | `/api/admin/datasets` |
+| Look ahead (`/forecast`) | 7-day forecast (E1): network, categories, merchants, 80% ranges, days to prepare for, backtest vs simple methods | `/api/forecast` |
+| Payment channels (`/channels`) | radar of the last 14 days per channel, network or one category; red 0.9 ring = engine alert level; what to focus on | `/api/channels/radar` |
+| Load data (`/data`, admin) | upload CSV/XLSX → validated → scored → dashboard; switch datasets (operator statuses archived, not deleted) | `/api/admin/datasets` |
 | Administration (`/admin`) | run pipeline, download `y_pred_anomalies.csv` (711 rows), accounts, audit | `/api/admin/*` |
 | Language | EN / FR switch at the top right (and on the sign-in page); whole platform + reports + API errors | `Accept-Language` header |
 
@@ -186,6 +188,27 @@ period is displayed. Tested by `tests/test_api.py::test_history_is_never_shown`.
 bcrypt; JWT access 15 min in memory; refresh 7 days httpOnly SameSite=Strict cookie on `/api/auth`, rotated, reuse
 revokes the family; login rate limit 5/15 min; `X-Requested-With` on cookie endpoints; CORS, CSP; roles server-side;
 audit log; **card data never stored or returned**; **no external AI API** (data residency).
+
+
+### 6.5 Look ahead, 7-day forecast (spec E1) — `app/forecast.py`, `routers/forecast.py`, `pages/LookAhead.tsx` (D-52)
+- Forecast = merchant's usual level (last 28 normal days, de-seasonalised; anomaly and holiday days left out) × its
+  category's weekday factor (shrunk towards the network factor) × holiday factor (measured on past holidays, else 0.75).
+  About one number per merchant: nothing to overfit on 74 days.
+- 80% ranges from backtest errors; coverage measured on dates not used to set them. Rolling-origin backtest vs "same
+  weekday last week" and "average of the last 7 days". Official data, payments: network error 4.9% (baselines 7.4% /
+  8.0%), per merchant 23.3% (34.7% / 27.3%); range coverage 76% per merchant, 88% network.
+
+### 6.6 Payment channels radar — `app/channels.py`, `routers/channels.py`, `pages/Channels.tsx` (D-53)
+- Per day and channel (network or one category; categories under 3 merchants merged into "Other"): payments, accepted,
+  value, acceptance, share of the day's ACCEPTED payments vs its usual share.
+- Radius = 1 − 10^(−rarity / 3.5): the engine's alert level lands exactly on 0.9, 1.0 is never reached; a network
+  incident on a channel (5 Nov e-commerce) is drawn on the ring with its id; a day when every channel moves together
+  (1 Nov holiday) stays inside.
+
+### 6.7 Data switch archives operator actions (D-54)
+- When another data file becomes active, saved reports and acknowledgement clocks are removed, operator statuses are
+  archived (`RecommendationAction.archived`): no old "Done" reappears, the audit of who did what and the learned action
+  choice (`smart_recs.action_stats`) are kept.
 
 ---
 

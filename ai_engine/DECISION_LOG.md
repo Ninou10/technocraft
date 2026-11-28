@@ -405,3 +405,49 @@ the like-for-like comparison across rounds is the real labelled test (Oct 14-24)
   - Team file test4 (not used to set anything): MER-9509, the planted slow decline that the day detector misses, is flagged, plus MER-9510 (intermittent outage).
   - test2: no merchant.
 - **Would change our mind:** labelled churn cases (then the cut-offs can be checked on CV).
+
+### D-52 · Look ahead: 7-day forecast with almost nothing fitted (spec E1)
+- **Options:** a learned model per merchant (gradient boosting, lags) · classical time-series model per merchant ·
+  usual level x shared weekday factor x holiday factor.
+- **Decision:** the last one (`platform/backend/app/forecast.py`).
+  - **Level:** the merchant's last 28 normal days, de-seasonalised; anomaly days and public holidays left out, so an
+    outage does not drag the forecast down.
+  - **Weekday factor:** per category (about 40 observations per weekday instead of 8 per merchant), shrunk towards the
+    network factor with weight 20, normalised to a mean of 1.
+  - **Holiday factor:** measured on past holidays (1 Nov: x0.60), else the engine's assumed 0.75, and the page says which.
+  - **Range:** 80%, from standardised backtest residuals; coverage measured on origins not used to set it.
+- **Why:** 74 days and about 12 payments per merchant-day; a flexible model would fit noise. About one number per
+  merchant cannot overfit, and it is the same "usual level" idea the detection uses.
+- **Evidence (rolling origin, 46 origins, 7 days ahead, past data only, outage days not scored):**
+  - payments WAPE: network 4.9% (same weekday last week 7.4%, last 7 days average 8.0%), per merchant 23.3% (34.7% / 27.3%);
+  - accepted value WAPE: network 9.7% (13.4% / 12.0%), per merchant 29.9% (44.4% / 33.8%);
+  - 80% range coverage on held-out origins: 76% per merchant, 88% network.
+- **Would change our mind:** a simple baseline beating it on new data (then show the baseline), more holidays in the
+  history (then a holiday factor per category), coverage drifting far from 80%.
+
+### D-53 · Payment channels radar: rarity of each channel's share of accepted payments (Adnane)
+- **Options:** channel volumes per day · channel share of all attempted payments · channel share of the day's
+  ACCEPTED payments, judged against its usual share.
+- **Decision:** the last one (`platform/backend/app/channels.py`, page `/channels`).
+  - **Accepted, not attempted:** during the 5 Nov outage customers kept trying e-commerce; attempts hid it, the accepted
+    share shows it (23% vs 34% usually).
+  - **Rarity:** -log10 p of a robust z-score of the share against the other days (the engine's scale).
+  - **Scale:** radius = 1 - 10^(-rarity / 3.5): the engine's alert level lands exactly on the 0.9 ring and 1.0 is never
+    reached; an engine network incident on a channel is drawn on the ring at least, with its id.
+  - **Categories with fewer than 3 merchants are merged into "Other"**, so no single merchant is identifiable.
+- **Evidence (official data, last 14 days):** the only channel-day on the ring is e-commerce on 5 Nov
+  (INC-2026-11-05-ECOM); the 1 Nov holiday moves every channel together and stays inside; POS carries 33% of the
+  accepted value, Mobile app +8% week on week, e-commerce has the lowest acceptance (91% vs 93% network).
+- **Would change our mind:** operators finding the volume view more useful than the rarity view; a channel whose share
+  legitimately shifts for good (then a rolling usual share instead of the whole period).
+
+### D-54 · A data switch archives operator actions instead of deleting them (Adnane)
+- **Options:** keep everything (old statuses would appear on the new data) · delete the previous data's statuses
+  (before) · archive them.
+- **Decision:** archive (`RecommendationAction.archived`). Reports and acknowledgement clocks are still removed;
+  operator statuses are flagged archived: the screens read archived = 0 only, `smart_recs.action_stats` reads every row.
+- **Why:** deleting lost the audit of who acknowledged or closed what, and what the recommendation layer had learned
+  about which action works for which cause.
+- **Evidence:** `tests/test_active_data.py`: after a switch the old status is not shown, the row is still there with
+  archived = 1, and the learned statistics still count it.
+- **Would change our mind:** a retention rule from SATIM (then purge archived rows after that period).
