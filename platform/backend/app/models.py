@@ -293,6 +293,26 @@ class LiveFetch(Base):
     message: Mapped[str] = mapped_column(Text, default="")
 
 
+class RecommendationAction(Base):
+    """What an operator did on a recommendation (E3 operator loop). Append-only, outside the pipeline's tables: kept
+    across re-runs and live refreshes; never changes merchant-days, scores or episodes."""
+    __tablename__ = "recommendation_actions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[str] = mapped_column(String(64), index=True)
+    state: Mapped[str] = mapped_column(String(16))
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    username: Mapped[str] = mapped_column(String(64), default="")
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    note: Mapped[str] = mapped_column(Text, default="")
+
+
+class RecommendationSeen(Base):
+    """When a queue item first appeared (wall clock, set by the pipeline): starts the acknowledgement deadline."""
+    __tablename__ = "recommendation_seen"
+    item_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class PipelineRun(Base):
     __tablename__ = "pipeline_runs"
     id: Mapped[int] = mapped_column(primary_key=True)

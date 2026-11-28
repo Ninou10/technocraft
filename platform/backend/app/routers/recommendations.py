@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import ops_loop
 from .. import recommend as rec
 from ..db import get_db
 from ..models import Episode, Incident, Merchant, MerchantDay, RuleAlert, User
@@ -21,6 +22,7 @@ ITEM_ID = (r"^(INC-\d{4}-\d{2}-\d{2}-[A-Z]{2,12}|MER-\d{1,8}-E\d{1,6}|RULE-[A-Z]
            r"|LIFE-MER-\d{1,8})$")
 MERCHANT_ID = r"^MER-\d{1,8}$"
 STATUSES = r"^(OPEN|RECOVERING|RESOLVED|STILL_FAILING)$"
+OPERATOR_STATES = r"^(NEW|ACKNOWLEDGED|DONE|NOT_USEFUL)$"
 DAY_FIELDS = ("date", "is_anomaly", "tx_count", "expected_count", "declined_rate", "ref_declined_rate", "is_holiday",
               "reference_source")
 
@@ -107,6 +109,7 @@ def build_life(m: Merchant, ctx: Context, lang: str) -> dict:
 def list_recommendations(request: Request, start: date | None = None, end: date | None = None,
                          status: str | None = Query(None, pattern=STATUSES),
                          merchant_id: str | None = Query(None, pattern=MERCHANT_ID),
+                         operator_state: str | None = Query(None, pattern=OPERATOR_STATES),
                          db: Session = Depends(get_db), _: User = Depends(get_current_user)):
     """Every queue item of the period with its next best action: open items first (queue order), resolved last."""
     lang = request_lang(request)
@@ -118,8 +121,11 @@ def list_recommendations(request: Request, start: date | None = None, end: date 
     items += [build_life(m, ctx, lang) for m in ctx.merchants.values() if getattr(m, "lifecycle", "")]
     if merchant_id:
         items = [r for r in items if merchant_id in r["merchant_ids"]]
+    items = ops_loop.attach(db, items, lang, ctx.data_end)    # operator loop: state, history, escalation
     if status:
         items = [r for r in items if r["status"] == status]
+    if operator_state:
+        items = [r for r in items if r["operator_state"] == operator_state]
     items.sort(key=rec.sort_key)
     return {"period": {"start": s, "end": e}, "data_end": ctx.data_end, "total": len(items), "items": items}
 
@@ -134,8 +140,8 @@ def recommendation_detail(request: Request, item_id: str = Path(pattern=ITEM_ID)
         m = ctx.merchants.get(item_id[len("LIFE-"):])
         if m is None or not getattr(m, "lifecycle", ""):
             raise HTTPException(404, "Not found")
-        return build_life(m, ctx, lang)
+        return ops_loop.attach(db, [build_life(m, ctx, lang)], lang, ctx.data_end)[0]
     inc = db.get(Incident, item_id)
     if inc is None:
         raise HTTPException(404, "Not found")
-    return build(inc, ctx, lang, inc.rank)
+    return ops_loop.attach(db, [build(inc, ctx, lang, inc.rank)], lang, ctx.data_end)[0]

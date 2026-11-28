@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from sqlalchemy import delete, func, insert, select, update
 
+from . import ops_loop
 from .config import get_settings
 from .db import SessionLocal
 from .models import (Dataset, Episode, Incident, Merchant, MerchantDay, NetworkFinding, PipelineRun, RuleAlert,
@@ -357,6 +358,7 @@ def store_all(db, out: dict) -> None:
     for key, table in (("incidents", Incident), ("rule_alerts", RuleAlert), ("findings", NetworkFinding)):
         if len(out[key]):
             db.execute(insert(table), _records(out[key]))
+    ops_loop.mark_seen(db, ops_loop.item_ids(out))   # starts the acknowledgement clock of new queue items
 
 
 def set_run_counters(run: PipelineRun, out: dict) -> None:
@@ -453,6 +455,7 @@ def apply_changes(db, out: dict, stored_seq: int) -> dict:
         db.execute(delete(table))
         if len(out[key]):
             db.execute(insert(table), _records(out[key]))
+    ops_loop.mark_seen(db, ops_loop.item_ids(out))
     db.flush()
 
     where = ["merchant_id", "date", "category"]
