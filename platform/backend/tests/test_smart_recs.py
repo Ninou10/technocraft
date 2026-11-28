@@ -74,3 +74,27 @@ def test_a_card_right_after_an_unfixed_card_of_the_same_kind_continues_it():
                                                        "MER-9151-E003": "SPIKE_AMOUNT"}, "en")
     assert cur["continues"] == "MER-9151-E001" and cur["level"] == "CRITICAL" and "Continues" in cur["reasons"][0]
     assert other["continues"] is None                         # a different kind of problem is a new card
+
+
+def test_money_at_stake_is_on_every_open_anomaly_card_and_drives_the_order(client, admin_headers):
+    items = cards(client, admin_headers)
+    open_cards = [c for c in items if c["status"] in ("OPEN", "STILL_FAILING") and c["diagnosis"]]
+    assert open_cards
+    for c in open_cards:
+        b = c["business"]
+        assert b["at_stake_dzd"] > 0 and 0 <= b["catch_up_learned"] <= 0.9 and 0 < b["p_real"] <= 1
+        assert b["network_fees_dzd"] < b["merchant_fees_dzd"] < b["at_stake_dzd"]
+        assert "Money at stake" in c["reasons"][1] and "DZD" in c["reasons"][1]
+    assert all(c["business"]["at_stake_dzd"] == 0 for c in items if c["status"] in ("RESOLVED", "RECOVERING"))
+    big = [c for c in items if c["business"]["at_stake_dzd"] >= 2 * c["business"]["median_day_dzd"]]
+    assert all(c["level"] == "CRITICAL" for c in big)          # a lot of money at stake is never below CRITICAL
+
+
+def test_a_large_amount_raises_the_level():
+    from types import SimpleNamespace
+    L = SimpleNamespace(catch_up=0.1, median_day_value=50_000.0)
+    r = {"status": "OPEN", "level": "LOW", "dzd_per_hour": 5_000, "expected_days": 2.0, "reasons": ["Priority 20/100 (LOW)."],
+         "diagnosis": {"cause": "merchant_offline", "confidence": 0.9, "alternatives": []}}
+    b = smart_recs.business(r, L, "en", "INTERRUPTION")
+    assert b["at_stake_dzd"] == round(5_000 * 48 * 0.9) and b["level_raised"] and r["level"] == "CRITICAL"
+    assert r["reasons"][0].startswith("Priority") and "Money at stake" in r["reasons"][1] and "Raised to CRITICAL" in r["reasons"][2]
