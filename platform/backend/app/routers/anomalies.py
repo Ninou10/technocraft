@@ -48,21 +48,24 @@ def indicators(d: MerchantDay, anomaly_type: str, lang: str = "en") -> list[dict
             for k, label, obs, ref, unit in rows]
 
 
-def type_shares(db: Session, cond: list, lang: str) -> list[dict]:
-    """Anomalies (episodes) per type under the list's filters, with each type's share of the total to one decimal,
-    adding up to exactly 100.0 (largest remainder on tenths of a percent), most frequent type first."""
-    rows = db.execute(select(Episode.anomaly_type, func.count()).where(*cond).group_by(Episode.anomaly_type)).all()
-    total = sum(n for _, n in rows)
+LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+
+
+def level_shares(db: Session, cond: list) -> list[dict]:
+    """Anomalies (episodes) per criticality level under the list's filters, always the 4 levels in this order, with
+    each level's share of the total to one decimal, adding up to exactly 100.0."""
+    rows = db.execute(select(Episode.criticality, func.count()).where(*cond).group_by(Episode.criticality)).all()
+    found = {lv: int(n) for lv, n in rows}
+    counts = {lv: found.get(lv, 0) for lv in LEVELS}
+    total = sum(counts.values())
     if not total:
-        return []
-    exact = {t: 1000 * n / total for t, n in rows}          # in tenths of a percent
-    tenths = {t: int(v) for t, v in exact.items()}
-    counts = dict(rows)
-    left = 1000 - sum(tenths.values())
-    for t in sorted(exact, key=lambda t: (-(exact[t] - tenths[t]), -counts[t], t))[:left]:
-        tenths[t] += 1
-    return sorted(({"anomaly_type": t, "type_label": i18n.type_name(t, lang), "count": n, "share_pct": tenths[t] / 10}
-                   for t, n in rows), key=lambda r: (-r["count"], r["anomaly_type"]))
+        return [{"level": lv, "count": 0, "share_pct": 0.0} for lv in LEVELS]
+    # each level rounded normally to a tenth of a percent (equal counts always show the same share); the rounding
+    # difference (at most a few tenths) goes to the largest level so the 4 cards add up to exactly 100.0
+    tenths = {lv: int(1000 * n / total + 0.5) for lv, n in counts.items()}
+    largest = max(LEVELS, key=lambda x: (counts[x], -LEVELS.index(x)))
+    tenths[largest] += 1000 - sum(tenths.values())
+    return [{"level": lv, "count": counts[lv], "share_pct": tenths[lv] / 10} for lv in LEVELS]
 
 
 @router.get("")
@@ -76,19 +79,19 @@ def list_anomalies(start: date | None = None, end: date | None = None,
     """Return the episodes overlapping the period, filtered, sorted and paginated."""
     s, e = resolve_period(db, start, end)
     cond = [Episode.start_date <= e, Episode.end_date >= s]
-    for col, val in ((Episode.merchant_id, merchant_id), (Episode.category, category), (Episode.criticality, criticality)):
+    for col, val in ((Episode.merchant_id, merchant_id), (Episode.category, category), (Episode.anomaly_type, anomaly_type)):
         if val:
             cond.append(col == val)
-    by_type = type_shares(db, cond, lang)      # every type, whatever type is selected: the cards above the list
-    if anomaly_type:
-        cond.append(Episode.anomaly_type == anomaly_type)
+    by_level = level_shares(db, cond)          # every level, whatever level is selected: the cards above the list
+    if criticality:
+        cond.append(Episode.criticality == criticality)
     total = db.scalar(select(func.count()).select_from(Episode).where(*cond)) or 0
     order = ((Episode.priority_rank, Episode.id) if sort == "severity"  # the priority queue's order (pipeline.py)
              else (Episode.end_date.desc(), Episode.priority_rank))
     items = db.scalars(select(Episode).where(*cond).order_by(*order)
                        .offset((page - 1) * page_size).limit(page_size)).all()
     return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
-            "by_type": by_type, "items": [episode_out(x, lang) for x in items]}
+            "by_level": by_level, "items": [episode_out(x, lang) for x in items]}
 
 
 @router.get("/{episode_id}")

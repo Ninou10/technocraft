@@ -723,8 +723,8 @@ export const FR: Record<string, string> = {
   "Too little history to forecast: {m}": "Trop peu d'historique pour prévoir : {m}",
   "{m}: last 4 weeks and next 7 days": "{m} : 4 dernières semaines et 7 prochains jours",
   "Short history: the range is wide on purpose.": "Historique court : la fourchette est volontairement large.",
-  "Share of each anomaly type": "Part de chaque type d'anomalie",
-  "Show every type again": "Afficher à nouveau tous les types",
-  "Show only this type": "Afficher seulement ce type",
+  "Share of each criticality level": "Part de chaque niveau de criticité",
+  "Show every level again": "Afficher à nouveau tous les niveaux",
+  "Show only this level": "Afficher seulement ce niveau",
   "{n} of {total} anomalies": "{n} sur {total} anomalies",
 };
