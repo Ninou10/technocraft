@@ -151,14 +151,15 @@ class DiagnosisModel:
     def _x(self, df: pd.DataFrame) -> np.ndarray:
         x = df.reindex(columns=self.features).astype(float)
         x = x.replace([np.inf, -np.inf], np.nan)
-        return x.fillna(self.fill_).to_numpy() if hasattr(self, "fill_") else x
+        return x.fillna(self.fill_).to_numpy()
 
     def fit(self, df: pd.DataFrame, cause: pd.Series) -> "DiagnosisModel":
         x = df.reindex(columns=self.features).astype(float).replace([np.inf, -np.inf], np.nan)
         self.fill_ = x.median()
-        self.scaler_ = StandardScaler().fit(x.fillna(self.fill_))
+        filled = x.fillna(self.fill_).to_numpy()              # plain arrays: same numbers, no feature-name warnings
+        self.scaler_ = StandardScaler().fit(filled)
         self.clf_ = LogisticRegression(C=self.C, max_iter=3000, class_weight="balanced")
-        self.clf_.fit(self.scaler_.transform(x.fillna(self.fill_)), cause.to_numpy())
+        self.clf_.fit(self.scaler_.transform(filled), cause.to_numpy())
         self.classes_ = list(self.clf_.classes_)
         return self
 

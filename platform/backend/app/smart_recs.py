@@ -15,7 +15,7 @@ Never changes flags, scores, priority or raw data.
 import json
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -32,18 +32,31 @@ FAMILY = {**{t: "drop" for t in rec.DROP_FAMILY}, **{t: "decline" for t in rec.D
 PRIOR_FIRST, PRIOR_OTHER = (4.0, 1.0), (3.0, 1.5)   # two 'not useful' in a row switch the action
 CONTINUE_DAYS = 2
 UNCERTAIN = 0.5      # below: the cause is shown as a possibility, check before acting
+# business side (E3 / B3): money at stake decides how far a card rises. The thresholds are multiples of the MEASURED
+# median value of a merchant-day; the fee rates are ASSUMED (to confirm with SATIM) and only split the amount by party.
+HIGH_AT_DAYS, CRITICAL_AT_DAYS = 0.5, 2.0        # money at stake >= x median merchant-days -> at least HIGH / CRITICAL
+NETWORK_FEE, MERCHANT_FEE = 0.005, 0.010         # ASSUMED: network fee and merchant service charge, share of value
+MAX_CATCH_UP = 0.9
 TXT = {"en": {"continues": "Continues {prev} (same merchant, same kind of problem, still not fixed).",
               "network": "network rule: the same channel failed at {n} merchants the same day",
               "learned": "learned from {n} injected training episodes (held-out accuracy {acc:.0%})",
               "feedback": "action chosen from {n} operator outcome(s) for this cause",
               "rule": "network rule (scope), not a model guess",
-              "uncertain": "Cause unclear: check the day's payments before acting on it."},
+              "uncertain": "Cause unclear: check the day's payments before acting on it.",
+              "money": "Money at stake if nothing is done: about {v} over the next {d} day(s){cu}. For SATIM and the "
+                       "bank: about {net} of network fees and {msc} of merchant service charges (assumed rates).",
+              "catch_up": " ({p}% of missing payments usually come back later, learned from past outages)",
+              "raised": "Raised to {lvl}: the money at stake is {x} times a typical merchant-day ({day})."},
        "fr": {"continues": "Suite de {prev} (même commerçant, même type de problème, toujours pas réglé).",
               "network": "règle réseau : le même canal a échoué chez {n} commerçants le même jour",
               "learned": "appris sur {n} épisodes d'entraînement injectés (précision hors échantillon {acc:.0%})",
               "feedback": "action choisie d'après {n} retour(s) d'opérateurs pour cette cause",
               "rule": "règle réseau (périmètre), pas une estimation du modèle",
-              "uncertain": "Cause incertaine : vérifier les paiements du jour avant d'agir."}}
+              "uncertain": "Cause incertaine : vérifier les paiements du jour avant d'agir.",
+              "money": "Montant en jeu si rien n'est fait : environ {v} sur les {d} prochain(s) jour(s){cu}. Pour la "
+                       "SATIM et la banque : environ {net} de frais réseau et {msc} de commissions commerçant (taux supposés).",
+              "catch_up": " ({p} % des paiements manquants reviennent d'habitude plus tard, appris sur les pannes passées)",
+              "raised": "Relevé à {lvl} : le montant en jeu vaut {x} fois une journée type d'un commerçant ({day})."}}
 
 
 def _engine():
@@ -104,6 +117,25 @@ class Learned:
             self.durations[worst.diag_cause if worst is not None and worst.diag_cause else ""].append(e.n_days)
             self.durations["*"].append(e.n_days)
         self.stats = action_stats(db)
+        # business side, learned from the stored days: value of a typical merchant-day, and how much of the payments
+        # missing during a past outage came back in the 2 days after it (customers who paid later)
+        every = db.execute(select(MerchantDay.merchant_id, MerchantDay.date, MerchantDay.tx_count,
+                                  MerchantDay.expected_count, MerchantDay.value_accepted)).all()
+        values = sorted(v for _, _, n, _, v in every if n and v)
+        self.median_day_value = values[len(values) // 2] if values else 0.0
+        by_day = {(m, d): (n or 0, e) for m, d, n, e, _ in every}
+        missing = back = 0.0
+        for eid, e in self.episodes.items():
+            if FAMILY.get(e.anomaly_type) != "drop":
+                continue
+            ep_days = self.days_by_episode.get(eid, [])
+            missing += sum(max(0.0, (d.expected_count or 0) - d.tx_count) for d in ep_days)
+            end = date.fromisoformat(e.end_date)
+            for k in (1, 2):
+                n, exp = by_day.get((e.merchant_id, (end + timedelta(days=k)).isoformat()), (0, None))
+                if exp:
+                    back += max(0.0, n - exp)
+        self.catch_up = round(min(MAX_CATCH_UP, back / missing), 3) if missing else 0.0
 
     @staticmethod
     def worst(days: list[MerchantDay]):
@@ -176,10 +208,55 @@ def attach(db: Session, recs: list[dict], lang: str, data_end: str | None) -> li
         r["continues"] = None
         if r["item_id"].startswith("MER-") and len(r.get("merchant_ids") or []) == 1:
             by_merchant[r["merchant_ids"][0]].append(r)
-    types = {k: L.worst(days).anomaly_type for k, days in L.days_by_incident.items() if days}
+    for r in recs:
+        r["business"] = business(r, L, lang, types_of(L).get(r["item_id"], ""))
+    types = types_of(L)
     for cards in by_merchant.values():
         link_continuations(cards, types, lang)
     return recs
+
+
+def types_of(L: Learned) -> dict[str, str]:
+    return {k: L.worst(days).anomaly_type for k, days in L.days_by_incident.items() if days}
+
+
+def business(r: dict, L: Learned, lang: str, anomaly_type: str) -> dict:
+    """Money at stake if nothing is done (open cards): P(real problem) x money at risk per hour x expected hours left x
+    share really lost (missing payments that do not come back later). A large amount raises the card's level."""
+    T = TXT[lang]
+    out = {"at_stake_dzd": 0, "p_real": 1.0, "lost_share": 1.0, "catch_up_learned": L.catch_up, "hours": 0.0,
+           "network_fees_dzd": 0, "merchant_fees_dzd": 0, "median_day_dzd": round(L.median_day_value),
+           "level_raised": False, "assumed": {"network_fee": NETWORK_FEE, "merchant_service_charge": MERCHANT_FEE}}
+    diag = r.get("diagnosis")
+    if r["status"] not in FAILING or not diag or not r.get("dzd_per_hour"):
+        return out
+    if diag["cause"] == "normal_variation":
+        p_real = 1 - diag["confidence"]
+    else:
+        p_real = 1 - next((a["confidence"] for a in diag["alternatives"] if a["cause"] == "normal_variation"), 0.0)
+    drop = FAMILY.get(anomaly_type) == "drop" or diag["cause"] in ("merchant_offline", "stopped_midday", "partial_loss")
+    lost = 1 - (L.catch_up if drop else 0.0)
+    hours = 24 * float(r.get("expected_days") or 0)
+    at_stake = p_real * float(r["dzd_per_hour"]) * hours * lost
+    out.update(at_stake_dzd=round(at_stake), p_real=round(p_real, 2), lost_share=round(lost, 2), hours=round(hours, 1),
+               network_fees_dzd=round(at_stake * NETWORK_FEE), merchant_fees_dzd=round(at_stake * MERCHANT_FEE))
+    if at_stake <= 0:
+        return out
+    fmt = lambda x: rec._fmt_dzd(x, lang) + " DZD"  # noqa: E731
+    days = str(r["expected_days"]).replace(".", ",") if lang == "fr" else str(r["expected_days"])
+    cu = T["catch_up"].format(p=round(L.catch_up * 100)) if drop and L.catch_up else ""
+    line = T["money"].format(v=fmt(round(at_stake, -2)), d=days, cu=cu,
+                             net=fmt(round(at_stake * NETWORK_FEE)), msc=fmt(round(at_stake * MERCHANT_FEE)))
+    reasons = [line]
+    day = L.median_day_value
+    target = ("CRITICAL" if at_stake >= CRITICAL_AT_DAYS * day else "HIGH" if at_stake >= HIGH_AT_DAYS * day else None) if day else None
+    if target and LEVEL_ORDER[target] < LEVEL_ORDER.get(r["level"], 9):
+        r["level"], out["level_raised"] = target, True
+        reasons.append(T["raised"].format(lvl=rec.LEVEL_LABEL[lang][target], x=round(at_stake / day, 1), day=fmt(round(day))))
+    rec.check_wording(reasons)
+    head = list(r["reasons"])[:1]                        # money right after the priority line
+    r["reasons"] = head + reasons + list(r["reasons"])[1:]
+    return out
 
 
 def link_continuations(cards: list[dict], types: dict[str, str], lang: str) -> None:
@@ -199,6 +276,6 @@ def link_continuations(cards: list[dict], types: dict[str, str], lang: str) -> N
 
 
 def sort_key(r: dict) -> tuple:
-    """recommend.sort_key, with open cards of the same urgency group ordered by the cost of waiting."""
+    """recommend.sort_key, with open cards of the same urgency group ordered by the money at stake."""
     base = rec.sort_key(r)
-    return base[:3] + (-(r.get("wait_cost_dzd") or 0),) + base[3:]
+    return base[:3] + (-((r.get("business") or {}).get("at_stake_dzd") or 0),) + base[3:]
