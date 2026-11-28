@@ -6,6 +6,7 @@ import LiveIndicator from "./LiveIndicator";
 
 const NAV = [
   { to: "/", label: "Overview", end: true },
+  { to: "/queue", label: "What first" },
   { to: "/anomalies", label: "Anomalies" },
   { to: "/reports", label: "Reports" },
   { to: "/merchants", label: "Merchants" },

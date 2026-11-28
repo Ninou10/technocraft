@@ -492,4 +492,18 @@ export const FR: Record<string, string> = {
   "Copy message": "Copier le message",
   "Recommended actions": "Actions recommandées",
   "Deadline": "Échéance",
+  // priority queue (pages/Queue.tsx)
+  "What first": "Priorités",
+  "What first: priority queue": "Priorités : file de traitement",
+  "Every anomaly of every type in one order: priority score (0-100), then merchants affected, then payments at risk, then the most recent.":
+    "Toutes les anomalies de tous les types dans un seul ordre : score de priorité (0-100), puis commerçants touchés, puis paiements à risque, puis les plus récentes.",
+  "Level": "Niveau",
+  "Priority": "Priorité",
+  "Next action": "Prochaine action",
+  "{n} merchants, one shared cause": "{n} commerçants, une cause commune",
+  "rule": "règle",
+  "Do first:": "À faire d'abord :",
+  "Rule:": "Règle :",
+  "Root cause:": "Cause racine :",
+  "Sub-type": "Sous-type",
 };

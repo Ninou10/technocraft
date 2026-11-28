@@ -48,6 +48,31 @@ export type Episode = {
   incident_id?: string;
 };
 
+/** One item of the priority queue (GET /api/queue): a network incident, a merchant episode or a rule anomaly. */
+export type QueueItem = {
+  id: string;
+  rank: number;
+  start_date: string;
+  end_date: string;
+  merchants: number;
+  days: number;
+  anomaly_type: string;
+  type_label: string;
+  criticality: string;
+  severity: number;
+  impact_dzd: number;
+  root_cause: string;
+  first_action: string;
+  shared: boolean;
+  rule: boolean;               // contactless cap / food limit: ranked here, never in the submission
+  catalog_id: string;
+  merchant_ids: string[];
+};
+export type QueueItemDetail = QueueItem & {
+  members: { merchant_id: string; date: string; category: string; episode_id: string; anomaly_subtype: string;
+    criticality: string; severity: number; explanation: string }[];
+};
+
 /** Next best action for a queue item (GET /api/recommendations, contract frozen 28 Nov 2026). */
 export type RecStatus = "OPEN" | "RECOVERING" | "RESOLVED" | "STILL_FAILING";
 export type Rec = {
@@ -75,6 +100,7 @@ export type Rec = {
   merchant_ids?: string[];
   start_date?: string;
   end_date?: string;
+  covers?: string[];           // grouped card (e.g. contactless per merchant): the queue item ids it stands for
 };
 
 export type Overview = {
