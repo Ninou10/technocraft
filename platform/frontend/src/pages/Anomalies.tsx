@@ -49,18 +49,18 @@ export default function Anomalies() {
             <table className="table table-hover">
               <thead>
                 <tr><th>{t("Criticality")}</th><th>{t("Anomaly")}</th><th>{t("Merchant")}</th><th>{t("Category")}</th><th>{t("Period")}</th>
-                  <th className="num">{t("Days")}</th><th className="num">{t("Score")}</th><th className="num">{t("Payments at risk")}</th></tr>
+                  <th className="num">{t("Days")}</th><th className="num">{t("Priority")}</th><th className="num">{t("Payments at risk")}</th></tr>
               </thead>
               <tbody>
                 {data.items.map((e) => (
                   <tr key={e.id} onClick={() => nav(`/anomalies/${e.id}`)}>
                     <td><Badge level={e.criticality} /></td>
-                    <td>{e.type_label}{e.network_merchants >= 3 && <span className="muted"> · {t("{n} merchants", { n: e.network_merchants })}</span>}</td>
+                    <td>{e.catalog_id && <span className="muted">{e.catalog_id} · </span>}{e.type_label}{e.network_merchants >= 3 && <span className="muted"> · {t("{n} merchants", { n: e.network_merchants })}</span>}</td>
                     <td><strong>{e.merchant_id}</strong></td>
                     <td className="muted">{t(e.category)}</td>
                     <td>{fmtPeriod(e.start_date, e.end_date)}</td>
                     <td className="num">{e.n_days}</td>
-                    <td className="num">{fmtNum(e.score)}</td>
+                    <td className="num">{e.severity ?? fmtNum(e.score)}</td>
                     <td className="num">{e.impact_dzd > 0 ? fmtDzd(e.impact_dzd) : "–"}</td>
                   </tr>
                 ))}

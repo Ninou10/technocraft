@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { query } from "../api";
 import { MerchantActivity } from "../components/charts";
+import { RecommendationCard } from "../components/Recommendation";
 import { Badge, Card, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { fmtDate, fmtDzd, fmtIndicator, fmtNum, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
@@ -10,6 +11,20 @@ import { AnomalyDetail as Detail } from "../types";
 const MODEL_LABELS: [keyof Detail["model"], string][] = [
   ["statistical", "Statistical engine"], ["logistic", "Logistic regression"], ["autoencoder", "Autoencoder"],
 ];
+
+// why the priority score has its value (ai_engine/models/priority.py); translated with t()
+const PRIORITY_REASON: Record<string, string> = {
+  channel_outage: "always critical: one channel failing at several merchants",
+  contactless_cap: "always critical: accepted contactless (NFC) payment above 2,500 DZD",
+  food_limit: "food payment above 25,000 DZD",
+  network_member: "part of a network incident (the incident is always critical)",
+  floor: "minimum for a detected anomaly",
+};
+const PRIORITY_DRIVER: Record<string, string> = {
+  p_strength: "how unusual the day is", p_size: "size of the problem", p_money: "money involved",
+  p_duration: "duration", p_recurrence: "came back recently", p_merchant_size: "merchant size",
+  p_spread: "merchants affected",
+};
 
 export default function AnomalyDetail() {
   const { id } = useParams();
@@ -27,7 +42,8 @@ export default function AnomalyDetail() {
         title={<>{d.type_label} <Badge level={d.criticality} /></>}
         subtitle={<>
           <Link to={`/merchants/${d.merchant_id}`}><strong>{d.merchant_id}</strong></Link> · {t(d.category)} ·{" "}
-          {fmtPeriod(d.start_date, d.end_date)} ({t(d.n_days > 1 ? "{n} days" : "{n} day", { n: d.n_days })}) · {t("score")} {fmtNum(d.score)}
+          {fmtPeriod(d.start_date, d.end_date)} ({t(d.n_days > 1 ? "{n} days" : "{n} day", { n: d.n_days })}) · {d.severity !== undefined ? t("priority {s} / 100 (rank {n})", { s: d.severity, n: d.priority_rank ?? "–" }) : <>{t("score")} {fmtNum(d.score)}</>}
+          {d.subtype && <> · {d.subtype.replace(/_/g, " ").toLowerCase()}</>}
           {d.impact_dzd > 0 && <> · {t("{v} of payments at risk", { v: fmtDzd(d.impact_dzd) })}</>}
         </>}
         actions={<>
@@ -35,6 +51,9 @@ export default function AnomalyDetail() {
           <button className="btn" onClick={() => nav(txLink)}>{t("Transactions")}</button>
         </>}
       />
+
+      {/* next best action: a network member shows its incident's recommendation (one ticket, not 29) */}
+      <RecommendationCard itemId={d.incident_id || d.id} />
 
       <div className="grid-2-1">
         <Card title={t("What happened")}>
@@ -63,6 +82,18 @@ export default function AnomalyDetail() {
         </Card>
 
         <Card title={t("Why it was flagged")}>
+          {d.severity !== undefined && (<>
+            <h3>{t("Priority")}{d.catalog_id && <span className="tag">{d.catalog_id} {d.catalog_type}</span>}</h3>
+            <p className="small"><strong>{d.severity} / 100</strong>
+              {PRIORITY_REASON[d.priority_reason ?? ""] && <> · {t(PRIORITY_REASON[d.priority_reason ?? ""])}</>}</p>
+            {(d.priority_drivers ?? []).length > 0 && (
+              <p className="small"><span className="muted">{t("Main factors:")} </span>
+                {(d.priority_drivers ?? []).map((p) => t(PRIORITY_DRIVER[p] ?? p)).join(", ")}</p>)}
+          </>)}
+          {(d.checks ?? []).length > 0 && (<>
+            <h3>{t("Checked before alerting")}</h3>
+            <ul className="factors">{(d.checks ?? []).map((c) => <li key={c}>{c}</li>)}</ul>
+          </>)}
           <h3>{t("Contributing factors")}</h3>
           <ul className="factors">{d.contributing_factors.map((f) => <li key={f}>{f}</li>)}</ul>
           <h3>{t("Model evidence")}</h3>
@@ -99,7 +130,7 @@ export default function AnomalyDetail() {
             <tbody>
               {d.days.map((x) => (
                 <tr key={x.date}><td>{fmtDate(x.date)}</td><td>{x.type_label}</td><td className="small">{x.explanation}</td>
-                  <td className="num">{fmtNum(x.score)}</td></tr>
+                  <td className="num">{x.severity ?? fmtNum(x.score)}{x.criticality && <> <Badge level={x.criticality} /></>}</td></tr>
               ))}
             </tbody>
           </table>

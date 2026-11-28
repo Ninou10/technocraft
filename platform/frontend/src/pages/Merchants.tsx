@@ -8,6 +8,12 @@ import { useApi } from "../hooks";
 import { t } from "../i18n";
 import { MerchantRow, Period } from "../types";
 
+// life cycle watch (ai_engine/models/lifecycle.py): information, never an alert
+const LIFECYCLE: Record<string, string> = {
+  WATCH: "N11 churn risk: watch", AT_RISK: "N11 churn risk: at risk", STOPPED: "N11 churn risk: stopped",
+  NEW: "N3 new merchant, unusual profile",
+};
+
 export default function Merchants() {
   const { filters } = useFilters();
   const nav = useNavigate();
@@ -30,7 +36,7 @@ export default function Merchants() {
             <table className="table table-hover">
               <thead>
                 <tr><th>{t("Status")}</th><th>{t("Merchant")}</th><th>{t("Category")}</th><th className="num">{t("Transactions")}</th>
-                  <th className="num">{t("Accepted value")}</th><th className="num">{t("Rejection")}</th><th className="num">{t("Episodes")}</th><th>{t("Last anomaly")}</th></tr>
+                  <th className="num">{t("Accepted value")}</th><th className="num">{t("Rejection")}</th><th className="num">{t("Episodes")}</th><th>{t("Last anomaly")}</th><th>{t("Life cycle")}</th></tr>
               </thead>
               <tbody>
                 {items.map((m) => (
@@ -43,6 +49,7 @@ export default function Merchants() {
                     <td className="num">{fmtPct(m.rejection_rate)}</td>
                     <td className="num">{m.episodes || "–"}</td>
                     <td>{m.last_anomaly ? fmtDate(m.last_anomaly) : "–"}</td>
+                    <td title={m.lifecycle_detail}>{m.lifecycle_status ? <span className="tag">{t(LIFECYCLE[m.lifecycle_status] ?? m.lifecycle_status)}</span> : "–"}</td>
                   </tr>
                 ))}
               </tbody>
