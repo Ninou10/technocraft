@@ -1,0 +1,561 @@
+{
+  "summary": {
+    "anomalies": 38,
+    "merchant_days": 711,
+    "anomalous_merchant_days": 61,
+    "clustered": 28,
+    "single": 10,
+    "clusters": 1,
+    "params": {
+      "weights": {
+        "family": 3.0,
+        "type": 1.0,
+        "channel": 2.0,
+        "category": 1.5,
+        "time": 2.5,
+        "size": 0.5
+      },
+      "time_scale_days": 7,
+      "distance_cut": 0.3,
+      "min_merchants": 3,
+      "shared_share": 0.8,
+      "max_chance": 0.001,
+      "min_lift": 2.0,
+      "channel_use_share": 0.05
+    }
+  },
+  "clusters": [
+    {
+      "id": "CL-20261105-declines-ecom",
+      "family": "declines",
+      "shared": [
+        {
+          "feature": "family",
+          "value": "declines",
+          "share": 1.0,
+          "count": 28
+        },
+        {
+          "feature": "type",
+          "value": "CHANNEL_OUTAGE",
+          "share": 1.0,
+          "count": 28
+        },
+        {
+          "feature": "channel",
+          "value": "ecom",
+          "share": 0.893,
+          "count": 25
+        },
+        {
+          "feature": "day",
+          "value": "2026-11-05",
+          "share": 1.0,
+          "count": 28
+        },
+        {
+          "feature": "weekday",
+          "value": "Thursday",
+          "share": 1.0,
+          "count": 28
+        }
+      ],
+      "start": "2026-11-05",
+      "end": "2026-11-05",
+      "window_days": 1,
+      "dates": [
+        "2026-11-05"
+      ],
+      "items": [
+        "MER-1000|MER-1000-E001",
+        "MER-1494|MER-1494-E003",
+        "MER-1741|MER-1741-E006",
+        "MER-2235|MER-2235-E007",
+        "MER-2482|MER-2482-E008",
+        "MER-2976|MER-2976-E010",
+        "MER-3223|MER-3223-E011",
+        "MER-3470|MER-3470-E013",
+        "MER-3964|MER-3964-E015",
+        "MER-4211|MER-4211-E016",
+        "MER-4458|MER-4458-E017",
+        "MER-5199|MER-5199-E019",
+        "MER-5446|MER-5446-E020",
+        "MER-5693|MER-5693-E021",
+        "MER-6060|MER-6060-E023",
+        "MER-6187|MER-6187-E024",
+        "MER-6681|MER-6681-E026",
+        "MER-6928|MER-6928-E027",
+        "MER-7175|MER-7175-E029",
+        "MER-7422|MER-7422-E030",
+        "MER-7669|MER-7669-E032",
+        "MER-7916|MER-7916-E034",
+        "MER-8163|MER-8163-E035",
+        "MER-8410|MER-8410-E037",
+        "MER-8657|MER-8657-E038",
+        "MER-8904|MER-8904-E040",
+        "MER-9151|MER-9151-E043",
+        "MER-9398|MER-9398-E045"
+      ],
+      "n_anomalies": 28,
+      "n_merchants": 28,
+      "n_merchant_days": 28,
+      "types": {
+        "CHANNEL_OUTAGE": 28
+      },
+      "categories": {
+        "Food & Dining": 8,
+        "Retail & Apparel": 4,
+        "Electronics & Tech": 4,
+        "Digital Services & Telecom": 4,
+        "Healthcare & Pharmacy": 4,
+        "Groceries & Supermarkets": 2,
+        "Travel & Hospitality": 2
+      },
+      "channel": "ecom",
+      "mode": "declines",
+      "payments_at_risk": 656351,
+      "unusual_value": 0,
+      "criticality": "CRITICAL",
+      "longest_days": 1,
+      "metrics": {
+        "declined_rate": 0.2046,
+        "usual_declined_rate": 0.0288,
+        "payments": 12.5357,
+        "usual_payments": 12.4811,
+        "mean_size": 0.1758
+      },
+      "test": {
+        "exposed_merchants": 36,
+        "affected_merchants": 28,
+        "family_rate_per_day": 0.04782,
+        "chance_per_merchant": 0.04782,
+        "chance": 2.2168327994871156e-30,
+        "lift": 16.3,
+        "cohesion": 0.853
+      },
+      "merchants": [
+        {
+          "merchant_id": "MER-7422",
+          "category": "Travel & Hospitality",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 111850,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-7422 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 4 of 7 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (4 of 7); 4 of 18 payments declined (22% vs 3% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-3964",
+          "category": "Electronics & Tech",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 97397,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-3964 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 2 E-commerce (CIB / Edahabia) payments were declined. Also: 4 of 16 payments declined (25% vs 1% usually); declines concentrated on E-commerce (CIB / Edahabia) (2 of 2). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 23 Oct."
+        },
+        {
+          "merchant_id": "MER-6681",
+          "category": "Electronics & Tech",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 53172,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-6681 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 2 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (2 of 2); 2 of 10 payments declined (20% vs 0% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-8657",
+          "category": "Travel & Hospitality",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 48648,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-8657 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 4 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (2 of 4). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-5446",
+          "category": "Retail & Apparel",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 46806,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-5446 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 4 E-commerce (CIB / Edahabia) payments were declined. Also: 3 of 11 payments declined (27% vs 2% usually); declines concentrated on E-commerce (CIB / Edahabia) (2 of 4). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-6928",
+          "category": "Healthcare & Pharmacy",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 44237,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-6928 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 1 E-commerce (CIB / Edahabia) payments were declined. Also: 5 transactions instead of about 14 (-63%). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-6060",
+          "category": "Healthcare & Pharmacy",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 30297,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-6060 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 1 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with similar merchants in the same category (not enough history yet)). Checked: new merchant checked: compared with similar merchants."
+        },
+        {
+          "merchant_id": "MER-1741",
+          "category": "Groceries & Supermarkets",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 29377,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-1741 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 6 of 11 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (6 of 11); 6 of 20 payments declined (30% vs 4% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 22 Oct."
+        },
+        {
+          "merchant_id": "MER-2235",
+          "category": "Electronics & Tech",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 22034,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-2235 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 3 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-1000",
+          "category": "Electronics & Tech",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "",
+          "payments_at_risk": 20296,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-1000 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 4 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-3470",
+          "category": "Retail & Apparel",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 16594,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-3470 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 3 of 6 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 28 Oct."
+        },
+        {
+          "merchant_id": "MER-4458",
+          "category": "Groceries & Supermarkets",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 15744,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-4458 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 2 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (2 of 2); 3 of 6 payments declined (50% vs 3% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-9398",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 13057,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-9398 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 4 E-commerce (CIB / Edahabia) payments were declined. Also: 3 of 8 payments declined (38% vs 3% usually); declines concentrated on E-commerce (CIB / Edahabia) (2 of 4). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 31 Oct."
+        },
+        {
+          "merchant_id": "MER-1494",
+          "category": "Retail & Apparel",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 12319,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-1494 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 2 of 8 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-2976",
+          "category": "Healthcare & Pharmacy",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 12317,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-2976 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 2 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (2 of 2); 3 of 11 payments declined (27% vs 3% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-7669",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 10740,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-7669 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 3 of 4 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (3 of 4); 4 of 12 payments declined (33% vs 4% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-5693",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 9714,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-5693 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 2 of 5 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (2 of 5); 2 of 8 payments declined (25% vs 1% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-7916",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 9701,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-7916 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 3 of 3 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (3 of 3); 3 of 11 payments declined (27% vs 3% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 29 Oct."
+        },
+        {
+          "merchant_id": "MER-8904",
+          "category": "Digital Services & Telecom",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 9047,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-8904 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 4 of 7 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (4 of 7); 4 of 14 payments declined (29% vs 3% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-5199",
+          "category": "Digital Services & Telecom",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 8990,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-5199 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 2 of 7 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-8163",
+          "category": "Digital Services & Telecom",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 7107,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-8163 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 15 merchants on the same day; here 3 of 8 E-commerce (CIB / Edahabia) payments were declined. Also: declines concentrated on E-commerce (CIB / Edahabia) (3 of 8); 3 of 24 payments declined (12% vs 1% usually). A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-2482",
+          "category": "Retail & Apparel",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 5924,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-2482 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 3 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-7175",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 4679,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-7175 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 2 of 8 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 29 Oct."
+        },
+        {
+          "merchant_id": "MER-8410",
+          "category": "Digital Services & Telecom",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 4329,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-8410 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 5 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 29 Oct."
+        },
+        {
+          "merchant_id": "MER-6187",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 4206,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-6187 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 2 of 5 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-3223",
+          "category": "Healthcare & Pharmacy",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "",
+          "payments_at_risk": 3442,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-3223 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 5 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        },
+        {
+          "merchant_id": "MER-9151",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "ecom",
+          "payments_at_risk": 2682,
+          "unusual_value": 0,
+          "criticality": "CRITICAL",
+          "explanation": "Channel outage (several merchants) at MER-9151 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 4 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week). Checked: usual level still includes the incident of 24 Oct."
+        },
+        {
+          "merchant_id": "MER-4211",
+          "category": "Food & Dining",
+          "dates": [
+            "2026-11-05"
+          ],
+          "types": [
+            "CHANNEL_OUTAGE"
+          ],
+          "channel": "",
+          "payments_at_risk": 1645,
+          "unusual_value": 0,
+          "criticality": "HIGH",
+          "explanation": "Channel outage (several merchants) at MER-4211 on Thursday 05 Nov: E-commerce (CIB / Edahabia) problems at 29 merchants on the same day; here 1 of 4 E-commerce (CIB / Edahabia) payments were declined. A day like this would happen by chance less than once in 10,000 normal days for this merchant (compared with its own previous 28 days, adjusted for the day of the week)."
+        }
+      ],
+      "rank": 1
+    }
+  ]
+}

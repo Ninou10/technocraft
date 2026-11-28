@@ -294,8 +294,8 @@ the like-for-like comparison across rounds is the real labelled test (Oct 14-24)
 - **Evidence:** the team rule (accepted Contactless / NFC payment above 2,500 DZD) fires on 1,914 accepted payments in
   the training file (2,046 with every status) and on 358 of 711 test merchant-days. On the real labelled days it
   catches 12 anomaly days for 189 false ones (episode precision 0.07, the cap is 0.40).
-- **Decision:** `run.py --apply-contactless-rule` writes the variant; `y_pred_anomalies_with_contactless_rule.csv`
-  (399 flags) is kept next to the default (61 flags). The rule always appears as CRITICAL operator alerts.
+- **Decision:** `run.py --apply-contactless-rule --submission outputs/y_pred_anomalies_with_contactless_rule.csv` writes
+  the variant; it is kept in `outputs/` (399 flags), apart from the submitted `y_pred_anomalies.csv` (61 flags). The rule always appears as CRITICAL operator alerts.
 - **Would change our mind:** the client confirming the cap applies to this data.
 
 ### D-42 · Team category amount rule, widened

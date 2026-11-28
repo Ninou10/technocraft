@@ -1,6 +1,13 @@
-﻿# official files and the spec are never committed (masked card numbers / organizers' document)
+# official files and the spec are never committed (masked card numbers / organizers' document)
 *.pdf
 X_*.csv
 y_pred_template.csv
 __pycache__/
 .ipynb_checkpoints/
+# local Python environments and editor files
+.venv/
+venv/
+*.pyc
+.vscode/
+.idea/
+.DS_Store

@@ -1,68 +1,80 @@
-# SATIM Payment Anomaly Intelligence – platform (MVP)
+# Platform: developer notes
 
-Full-stack monitoring platform around the AI engine (`../ai_engine`): FastAPI backend that runs the engine and
-serves the data, React dashboard for SATIM analysts. Operational anomalies only – never fraud.
+The platform is the FastAPI backend and the React frontend that run the AI engine (`../ai_engine`) and serve the
+dashboard. Installation, usage, configuration and troubleshooting are in the main guide, `../README.md`. This file
+is for developers who change the platform's code.
 
-```
-React (Vite, TS)  ──/api──►  FastAPI  ──►  SQLite (transactions, merchant-days, anomaly episodes, users, audit)
-                                 │
-                                 └── pipeline: official CSVs → ai_engine (clean → daily features → model) → database
-```
+## Backend (`backend/app/`)
 
-## Run it
-
-```bash
-# 1. backend (Python 3.13)
-cd platform/backend
-pip install -r requirements.txt -r ../../ai_engine/requirements.txt
-cp .env.example .env            # then set SECRET_KEY (32+ chars), ADMIN_USERNAME, ADMIN_PASSWORD
-python -m app.cli init          # creates the database, the admin account, loads + scores the data (~10 s)
-
-# 2a. production-like: one server for API + dashboard
-cd ../frontend && npm install && npm run build
-cd ../backend && uvicorn app.main:create_app --factory --port 8000      # open http://localhost:8000
-
-# 2b. development: hot reload
-uvicorn app.main:create_app --factory --reload --port 8000              # terminal 1 (backend)
-cd ../frontend && npm run dev                                           # terminal 2 → http://localhost:5173
-```
-
-The official files are read from `ai_engine/data/raw/` (`X_train_transactions.csv`, `X_test_transactions.csv`,
-`y_pred_template.csv`). Other commands: `python -m app.cli run` (re-score), `python -m app.cli create-user <name> <admin|analyst>`.
-
-## Tests
-```bash
-cd platform/backend && python -m pytest -q      # 60 tests: security, roles, privacy, wording, filters, predictions,
-                                                # datasets, incidents, reports, language, history never shown
-cd platform/frontend && npm run build           # French translation check + type-check + production build
-```
-
-## Pages
-| Page | Purpose |
+| Module | Role |
 |---|---|
-| Overview (landing) | KPIs, daily activity + anomalies, "needs attention" list, channel / category breakdowns; change vs previous period only inside the loaded data |
-| Anomalies | Episodes filtered by criticality, type, merchant, period, category |
-| Anomaly | Plain-language explanation, observed vs usual values, contributing factors, model evidence, context chart |
-| Merchants / Merchant | Status and indicators per merchant; daily activity vs usual level, rejection rate, channels, anomaly history |
-| Reports | Incidents of the period (anomalies grouped by shared cause, ranked, owner + first step), download the report as Excel or PDF, saved report snapshots, incident detail |
-| Transactions | Records filtered by merchant, period, category, channel, status (no card data) |
-| Look ahead | 7-day forecast (spec E1) for the network, each category and each merchant, with 80% ranges, days to prepare for (holidays, busy / quiet days) and the backtest against two simple methods (`/api/forecast`, `app/forecast.py`) |
-| Payment channels | Radar of the last 14 days, one line per channel, for all merchants or one category: which channel carries the value, grows, declines or has the lowest acceptance; a channel that moves against the others reaches the red 0.9 ring (the engine's alert level), a holiday stays inside (`/api/channels/radar`, `app/channels.py`) |
-| Load data | Upload a new transactions file, CSV or Excel .xlsx (official columns) → validated → scored by the model → dashboard updated; switch between datasets (admin). On a switch the previous data's reports and acknowledgement clocks are removed and the operator statuses are **archived** (not shown, kept for the audit trail and the learned action choice) |
-| Parameters | **Real-time analysis** (admin): connect the bank's transaction database, test it, choose the auto-refresh period; live status, *Fetch now*, *Analyse the day in progress now*, *Remove fetched data*, refresh history. New rows are cleaned, appended and scored; only the screens concerned re-render ([docs/REALTIME.md](docs/REALTIME.md)). Demo: `python platform/tools/live_feed.py --db platform/backend/var/bank.db --source platform/test_data/live_demo.xlsx` |
-| Administration | Run the pipeline, download `y_pred_anomalies.csv`, manage accounts, audit trail (admin only) |
+| `main.py` | Application factory: security headers, error translation, routers, first administrator, first data load, built frontend. |
+| `config.py` | Settings from `backend/.env` or environment variables. |
+| `db.py`, `models.py` | Database engine, sessions, tables. New columns are added automatically to an existing database at start-up. |
+| `security.py` | Password hashing, JWT access and refresh tokens, sign-in rate limit, role checks. |
+| `pipeline.py` | The only module that calls the AI engine: clean, daily features, detection, priority, episodes, incidents, rules, clusters, then storage. Also the incremental update used by live analysis. |
+| `live.py` | Real-time analysis: reads new rows from the bank database, then calls the pipeline. |
+| `recommend.py` | Recommendation for every queue item: action, owner, deadline, reasons, message, recovery status. |
+| `smart_recs.py` | Learned cause (diagnosis model), action choice learned from operator feedback, cost of waiting. |
+| `ops_loop.py` | Operator actions (acknowledge, done, not relevant) and escalation clocks. |
+| `incidents.py` | Groups anomalous merchant-days that share a statistically significant pattern. |
+| `cluster_report.py`, `report_templates.py`, `reports.py` | Root-cause clusters and reports (fixed templates filled with numbers, Excel export, snapshots). |
+| `forecast.py` | 7-day forecast with calibrated ranges and a rolling backtest. |
+| `channels.py` | Payment channels radar. |
+| `i18n.py` | English and French wording, translation of the engine's explanations and of API errors. |
+| `cli.py` | `python -m app.cli init`, `run`, `create-user`. |
+| `routers/` | One module per API area; `common.py` holds the shared period and filter helpers. |
+
+## Frontend (`frontend/src/`)
+
+| Path | Role |
+|---|---|
+| `main.tsx`, `App.tsx` | Entry point and routes. |
+| `components/Layout.tsx` | Menu, top bar with filters, live status and language switch. |
+| `components/Recommendation.tsx` | Recommendation card, status chips, operator buttons. |
+| `components/charts.tsx`, `components/ui.tsx` | Shared charts and interface elements (cards, badges, KPI tiles). |
+| `pages/` | One file per screen. |
+| `api.ts`, `hooks.ts`, `context.tsx` | API calls with token refresh, data loading hook, signed-in user and filters. |
+| `live.ts` | Polls the live status and reloads only the screens concerned by a change. |
+| `i18n.tsx`, `fr.ts` | Translation function `t()` and the French texts. |
+| `types.ts`, `format.ts`, `styles.css` | Shared types, number and date formats, styles (SATIM design tokens at the top). |
+
+## Rules to keep
+
+1. The engine is called only from `pipeline.py`. Screens read stored results; they never recompute detection.
+2. The platform shows only the loaded data. The training history is the merchants' reference and is never displayed.
+3. Card numbers never reach the database, the API or the logs.
+4. No text says or suggests fraud. Explanations, recommendations and reports are templates filled with numbers; a
+   check rejects forbidden words.
+5. Every interface text goes through `t("English text")` with its French version in `fr.ts`. `npm run build` fails
+   when a translation is missing.
+6. No transaction data is sent to an external service.
+
+## Adding a feature
+
+- A new API endpoint: add a router in `backend/app/routers/`, register it in `main.py`, protect it with
+  `get_current_user` (or `require_admin`), and add tests in `backend/tests/`.
+- A new screen: add a page in `frontend/src/pages/`, its route in `App.tsx`, its menu entry in
+  `components/Layout.tsx`, and its French texts in `fr.ts`.
+- A new anomaly type from the engine: add it to `incidents.py` (family), `i18n.py` (English and French label) and
+  `routers/anomalies.py` (primary indicator).
 
 ## Security design
-* Passwords: bcrypt. Login rate limit: 5 failures / 15 min per username. Generic error messages.
-* Access token: JWT (HS256), 15 min, kept in memory by the browser (never in storage).
-* Refresh token: JWT, 7 days, httpOnly + SameSite=Strict cookie limited to `/api/auth`, rotated on every use;
-  re-using an old refresh token revokes the whole session family. Logout and account deactivation revoke sessions.
-* Cookie endpoints require `X-Requested-With`; CORS limited to the configured origin; CSP and security headers;
-  roles checked server-side on every admin route; inputs validated (dates, ids, enums, page sizes); audit log.
-* Card numbers / tokens are dropped by the pipeline and never stored or returned.
 
-* The platform shows only the loaded data: history is the engine's reference, never displayed.
-* EN / FR: switch at the top right; the whole platform, reports and API errors follow it.
+- Passwords hashed with bcrypt; 5 failed sign-ins per username within 15 minutes are blocked; generic error messages.
+- Access token: JWT (HS256), 15 minutes, kept in memory by the browser.
+- Refresh token: JWT, 7 days, httpOnly and SameSite=Strict cookie limited to `/api/auth`, rotated on every use;
+  reusing an old one revokes the whole session. Sign-out and account deactivation revoke sessions.
+- Cookie endpoints require the `X-Requested-With` header; CORS limited to the configured origins;
+  Content-Security-Policy and other security headers; roles checked on every administrator route; inputs validated;
+  audit trail of sensitive actions.
 
-Requirements: `docs/REQUIREMENTS.md` · verification matrix: `docs/VERIFICATION.md` · bank reporting: `docs/BANK_REPORTING.md`
-· merge / handoff guide: `../README.md`.
+## Tests
+
+```bash
+cd backend && python -m pytest -q     # backend test suite (needs the official data files)
+cd frontend && npm run build          # translations, type check, production build
+```
+
+Further reading: `docs/REQUIREMENTS.md` (requirements), `docs/VERIFICATION.md` (requirement to code to test),
+`docs/BANK_REPORTING.md` (incidents and reports), `docs/REALTIME.md` (real-time analysis).
