@@ -12,7 +12,7 @@ from sqlalchemy import func, select, update
 from app import live, pipeline
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import Dataset, Episode, LiveSource, MerchantDay, Transaction
+from app.models import Dataset, Episode, Incident, LiveSource, MerchantDay, RuleAlert, Transaction
 from conftest import login
 
 PLATFORM = Path(__file__).resolve().parents[2]
@@ -131,6 +131,11 @@ def test_feed_appends_and_rescores_only_what_changed(client, admin_headers, bank
     assert (before["flag"] == before["flag_now"]).all() and (before["score"] - before["score_now"]).abs().max() < 1e-3
     assert (before["episode"] == before["episode_now"]).all()  # episode ids are stable
     assert set(eps0["id"]) <= set(eps1["id"])
+    with SessionLocal() as db:  # the queue follows the refresh: every episode is a queue item, live days included
+        queue = set(db.scalars(select(Incident.id)))
+        assert set(db.scalars(select(Episode.incident_id))) <= queue
+        last_rule = db.scalar(select(func.max(RuleAlert.date)))
+        assert last_rule >= "2026-11-14" and db.scalar(select(func.max(Incident.end_date))) >= "2026-11-14"
 
     st = client.get("/api/live/status", headers=admin_headers).json()
     assert st["open_day"] == "2026-11-16" and st["open_day_transactions"] == len(day(src, "2026-11-16"))

@@ -447,6 +447,12 @@ def apply_changes(db, out: dict, stored_seq: int) -> dict:
     _write(db, Episode, e_add, e_chg, e_del, list(eps.columns) or ["id"])
     m_add, m_chg, m_del = _diff(db, Merchant, out["merchants"], ["id"])
     _write(db, Merchant, m_add, m_chg, m_del.iloc[0:0], list(out["merchants"].columns))  # merchants are never removed
+    # the queue tables are derived from the days and episodes above, small, with ids that do not depend on the run:
+    # rebuilt so the queue, rule anomalies and recommendations follow every live refresh
+    for key, table in (("incidents", Incident), ("rule_alerts", RuleAlert), ("findings", NetworkFinding)):
+        db.execute(delete(table))
+        if len(out[key]):
+            db.execute(insert(table), _records(out[key]))
     db.flush()
 
     where = ["merchant_id", "date", "category"]
