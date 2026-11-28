@@ -609,3 +609,8 @@ h3 { margin: 20px 0 8px; }
 .radar-tip > div { display: grid; gap: 1px; padding-top: 6px; border-top: 1px solid #f0f1f5; }
 .radar-tip-name { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .radar-tip-hot .radar-tip-name { color: var(--critical); }
+
+/* payment channels: period choice (disabled = more weeks than the loaded data) */
+.period-switch { margin-right: 10px; flex-wrap: nowrap; }
+.period-switch button { white-space: nowrap; }
+.period-switch button:disabled { opacity: .4; cursor: not-allowed; }

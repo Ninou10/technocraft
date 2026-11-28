@@ -40,3 +40,40 @@ def test_radar_for_the_network_and_each_category(client, admin_headers):
     assert fr["insights"][0] != d["insights"][0]
     assert client.get("/api/channels/radar?category=nope", headers=h).status_code == 404
     assert client.get("/api/channels/radar").status_code == 401
+
+
+def test_a_category_channel_shift_is_judged_against_its_own_day_to_day_variation():
+    steady = [(30, 100)] * 20                                            # 30% every day: little natural variation
+    assert channels.rarity(channels.shift_z(0.31, 0.30, 1000, steady)) < 1          # one point more: normal
+    assert channels.rarity(channels.shift_z(0.45, 0.30, 1000, steady)) >= channels.ALERT  # 45% vs 30%: unusual
+    noisy = [(10, 100), (50, 100)] * 10                                  # same 30% on average, swinging 10-50%
+    assert channels.shift_z(0.45, 0.30, 1000, noisy) < channels.shift_z(0.45, 0.30, 1000, steady)
+    assert channels.shift_z(0.5, 0.0, 1000, steady) == 0                 # no usual share: no judgement
+
+
+def test_period_choice_shows_loaded_days_only(client, admin_headers):
+    h = admin_headers
+    loaded = client.get("/api/channels/radar?days=0", headers=h).json()["window"]
+    assert loaded["shown"] == loaded["available"] >= 14            # whole period = every loaded day
+    for d in (14, 21, 28):
+        w = client.get(f"/api/channels/radar?days={d}", headers=h).json()
+        assert w["window"]["shown"] == min(d, loaded["available"]) == len(w["days"])
+        assert all(len(c["points"]) == len(w["days"]) for c in w["channels"])
+        assert w["window"]["end"] == loaded["end"]                 # always ends on the last loaded day
+    assert client.get("/api/channels/radar?days=3", headers=h).status_code == 422
+
+
+def test_categories_by_channel(client, admin_headers):
+    h = admin_headers
+    d = client.get("/api/channels/categories?days=14", headers=h)
+    assert d.status_code == 200, d.text
+    d = d.json()
+    cats = [c["key"] for c in d["categories"]]
+    assert cats and d["channels"] and d["insights"] and d["window"]["shown"] == 14
+    for c in d["channels"]:
+        assert [p["category"] for p in c["points"]] == cats       # one point per category, same order
+    for cat in cats:                                                # each category's channel shares add up to 100%
+        assert abs(sum(p["share"] for c in d["channels"] for p in c["points"] if p["category"] == cat) - 1) < 0.002
+    fr = client.get("/api/channels/categories?days=0", headers={**h, "Accept-Language": "fr"}).json()
+    assert fr["window"]["shown"] == fr["window"]["available"] and fr["insights"][0] != d["insights"][0]
+    assert client.get("/api/channels/categories").status_code == 401

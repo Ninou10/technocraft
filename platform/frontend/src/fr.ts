@@ -749,4 +749,18 @@ export const FR: Record<string, string> = {
   "share {s} vs {u} usually": "part {s} contre {u} d'habitude",
   "about 1 in {n} days": "environ 1 jour sur {n}",
   "Other": "Autre",
+  // payment channels: period choice, categories x channels radar
+  "One line per channel. A channel that moves against the others reaches the red ring (the engine's alert level); a day when every channel moves together, like a public holiday, stays inside.": "Une ligne par canal. Un canal qui évolue à contre-courant des autres atteint l'anneau rouge (le seuil d'alerte du moteur) ; un jour où tous les canaux bougent ensemble, comme un jour férié, reste à l'intérieur.",
+  "2 weeks": "2 semaines",
+  "3 weeks": "3 semaines",
+  "4 weeks": "4 semaines",
+  "Whole period": "Toute la période",
+  "Only {n} days of data are loaded": "Seulement {n} jours de données sont chargés",
+  "Channels over the period shown": "Canaux sur la période affichée",
+  "Merchant categories and payment channels": "Catégories de commerçants et canaux de paiement",
+  "share of each category's accepted payments": "part des paiements acceptés de chaque catégorie",
+  "unusual vs the category's usual share": "inhabituel par rapport à la part habituelle de la catégorie",
+  "What stands out": "Ce qui ressort",
+  "Usual = the same category's share on each channel before the period shown.": "Habituel = la part de la même catégorie sur chaque canal avant la période affichée.",
+  "network {v}": "réseau {v}",
 };

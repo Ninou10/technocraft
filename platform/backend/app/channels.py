@@ -19,6 +19,7 @@ from statistics import median
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
+from . import i18n
 from .models import Incident, MerchantDay, Transaction
 
 CHANNELS = ("ecom", "pos", "app", "nfc", "transfer")
@@ -36,7 +37,11 @@ TXT = {"en": {"value": "{ch} carries the most value: {pct}% of accepted payments
               "accept": "{ch} has the lowest acceptance rate: {pct}% of its payments accepted (network {net}%).",
               "unusual": "{ch} on {day}: {share}% of the day's accepted payments vs {usual}% usually ({dir}, about 1 in {odds} days).",
               "incident": "{ch} on {day}: network incident {inc}, {share}% of the day's accepted payments vs {usual}% usually.",
-              "above": "above usual", "below": "below usual", "none": "No channel moved against the others in this period."},
+              "above": "above usual", "below": "below usual", "none": "No channel moved against the others in this period.",
+              "relies": "{cat} relies on {ch} more than the rest of the network: {pct}% of its accepted payments vs {net}% overall.",
+              "shift": "{cat}: {ch} at {share}% of its accepted payments vs {usual}% usually ({dir}, about 1 in {odds}).",
+              "mix_none": "No merchant category changed its channel mix against its usual in this period.",
+              "no_ref": "Not enough earlier days to compare with: only the mix of the period is shown."},
        "fr": {"value": "{ch} porte le plus de valeur : {pct} % des paiements acceptés ({v} DZD sur la période).",
               "growth": "{ch} progresse le plus vite : {sign}{pct} % de paiements sur les 7 derniers jours par rapport aux 7 d'avant.",
               "decline": "{ch} recule : {pct} % de paiements sur les 7 derniers jours par rapport aux 7 d'avant.",
@@ -44,7 +49,11 @@ TXT = {"en": {"value": "{ch} carries the most value: {pct}% of accepted payments
               "unusual": "{ch} le {day} : {share} % des paiements acceptés du jour contre {usual} % d'habitude ({dir}, environ 1 jour sur {odds}).",
               "incident": "{ch} le {day} : incident réseau {inc}, {share} % des paiements acceptés du jour contre {usual} % d'habitude.",
               "above": "au-dessus de l'habitude", "below": "en dessous de l'habitude",
-              "none": "Aucun canal n'a évolué à contre-courant des autres sur cette période."}}
+              "none": "Aucun canal n'a évolué à contre-courant des autres sur cette période.",
+              "relies": "{cat} utilise {ch} plus que le reste du réseau : {pct} % de ses paiements acceptés contre {net} % en tout.",
+              "shift": "{cat} : {ch} à {share} % de ses paiements acceptés contre {usual} % d'habitude ({dir}, environ 1 sur {odds}).",
+              "mix_none": "Aucune catégorie de commerçants n'a changé sa répartition par canal par rapport à d'habitude sur cette période.",
+              "no_ref": "Pas assez de jours antérieurs pour comparer : seule la répartition de la période est affichée."}}
 
 
 def channel_key(label: str) -> str:
@@ -107,8 +116,26 @@ def daily(db: Session, merchants: list[str] | None) -> dict:
     return out
 
 
+def loaded_days(db: Session) -> list[str]:
+    """The days of the loaded data (file + live rows). The earlier history is only the reference for "usual": like
+    every screen of the platform, the radars never display it."""
+    days = [d for (d,) in db.execute(select(Transaction.date).where(Transaction.period == "monitoring").distinct())]
+    if not days:                                     # nothing marked as monitoring: every day is loaded data
+        days = [d for (d,) in db.execute(select(Transaction.date).distinct())]
+    return sorted(days)
+
+
+def window(db: Session, days: int) -> tuple[list[str], dict]:
+    """The days shown: the last `days` loaded days, or every loaded day when days = 0 (whole period)."""
+    loaded = loaded_days(db)
+    shown = loaded if days == 0 else loaded[-days:]
+    return shown, {"requested": days, "shown": len(shown), "available": len(loaded),
+                   "start": shown[0] if shown else None, "end": shown[-1] if shown else None}
+
+
 def radar(db: Session, days: int = 14, category: str | None = None, lang: str = "en") -> dict:
-    """The radar of the last `days` days for the network or one category, with the plain-language conclusions."""
+    """The radar of the last `days` loaded days (0 = the whole period) for the network or one category, with the
+    plain-language conclusions."""
     lang = "fr" if lang == "fr" else "en"
     cats = scopes(db)
     merchants = cats.get(category) if category else None
@@ -116,7 +143,8 @@ def radar(db: Session, days: int = 14, category: str | None = None, lang: str = 
         raise KeyError(category)
     data = daily(db, merchants)
     all_days = sorted(data)
-    shown = all_days[-days:]
+    shown, win = window(db, days)
+    shown = [d for d in shown if d in data]
     totals = {d: sum(c[0] for k, c in data[d].items() if k in CHANNELS) for d in all_days}
     accepted = {d: sum(c[1] for k, c in data[d].items() if k in CHANNELS) for d in all_days}
     share = {d: {ch: (data[d][ch][1] / accepted[d] if accepted[d] else 0.0) for ch in CHANNELS} for d in all_days}
@@ -146,7 +174,8 @@ def radar(db: Session, days: int = 14, category: str | None = None, lang: str = 
                         "unusual": s >= ALERT or bool(inc), "incident": inc})
         series.append({"channel": ch, "label": LABELS[lang][ch], "points": pts})
     unknown = [{"date": d, "payments": data[d]["unknown"][0]} for d in shown if data[d]["unknown"][0]]
-    return {"scope": category or "all", "categories": [{"key": c, "merchants": len(ms)} for c, ms in cats.items()],
+    return {"scope": category or "all", "window": win,
+            "categories": [{"key": c, "merchants": len(ms)} for c, ms in cats.items()],
             "days": [{"date": d, "payments": totals[d], "holiday": d in holidays, "incidents": incidents.get(d, [])}
                      for d in shown],
             "alert_radius": radius(ALERT), "channels": series, "unknown_channel": unknown,
@@ -190,13 +219,118 @@ def insights(series: list[dict], data: dict, all_days: list[str], lang: str) -> 
     hits = sorted(((p["rarity"], s, p) for s in series for p in s["points"] if p["unusual"]), key=lambda x: -x[0])
     for s_, s, p in hits[:3]:
         if p.get("incident"):
-            out.append(T["incident"].format(ch=s["label"], day=p["date"], inc=p["incident"],
+            out.append(T["incident"].format(ch=s["label"], day=i18n.day(p["date"], lang), inc=p["incident"],
                                             share=round(100 * p["share"]), usual=round(100 * (p["usual_share"] or 0))))
             continue
-        out.append(T["unusual"].format(ch=s["label"], day=p["date"], share=round(100 * p["share"]),
+        out.append(T["unusual"].format(ch=s["label"], day=i18n.day(p["date"], lang), share=round(100 * p["share"]),
                                        usual=round(100 * (p["usual_share"] or 0)),
                                        dir=T["above"] if p["direction"] == "up" else T["below"],
                                        odds=fmt(round(10 ** s_))))
     if not hits:
         out.append(T["none"])
+    return out
+
+
+MIX_MIN_ACCEPTED = 100     # a category needs at least this many accepted payments in the reference to be compared
+MIX_MIN_SHIFT = 0.03       # and a shift of at least 3 points of share to be called unusual (practical size)
+
+
+def shift_z(share: float, usual: float, accepted_now: int, ref_days: list[tuple[int, int]]) -> float:
+    """z of a category's channel share now vs its usual share, widened by the day-to-day over-dispersion phi >= 1
+    measured on the reference days [(accepted on the channel, accepted in total) per day]."""
+    if not 0 < usual < 1 or accepted_now <= 0:
+        return 0.0
+    pearson = [((k / tot - usual) ** 2) / (usual * (1 - usual) / tot) for k, tot in ref_days if tot >= 5]
+    phi = max(1.0, sum(pearson) / len(pearson)) if pearson else 1.0
+    return (share - usual) / sqrt(phi * usual * (1 - usual) / accepted_now)
+
+
+def category_mix(db: Session, days: int = 14, lang: str = "en") -> dict:
+    """Merchant categories x payment channels over the shown days: for each category, each channel's share of the
+    category's ACCEPTED payments, compared with the same category's share before the shown days.
+
+    Unusual: z = (share now - usual share) / sqrt(phi * usual (1 - usual) / accepted now), where phi >= 1 is the
+    day-to-day over-dispersion of that share measured on the reference days (a binomial alone would call every small
+    move unusual); rarity = -log10 two-sided p, the engine's scale, unusual at the alert level (3.5) with a shift of at
+    least 3 points."""
+    lang = "fr" if lang == "fr" else "en"
+    cats = scopes(db)
+    scope_of = {}
+    for c, ms in cats.items():
+        for m in ms:
+            scope_of[m] = c
+    shown, win = window(db, days)
+    shown_set = set(shown)
+    q = select(Transaction.merchant_id, Transaction.date, Transaction.channel, func.count(),
+               func.sum(case((Transaction.status == "Accepted", 1), else_=0)),
+               func.sum(case((Transaction.status == "Accepted", func.coalesce(Transaction.amount, 0.0)), else_=0.0)))
+    now: dict = defaultdict(lambda: defaultdict(lambda: [0, 0, 0.0]))       # scope -> channel -> [n, accepted, value]
+    ref: dict = defaultdict(lambda: defaultdict(int))                       # scope -> channel -> accepted (reference)
+    ref_day: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))  # scope -> day -> channel -> accepted
+    for m, d, ch, n, acc, val in db.execute(q.group_by(Transaction.merchant_id, Transaction.date, Transaction.channel)):
+        sc, k = scope_of.get(m, "Other"), channel_key(ch)
+        if k not in CHANNELS:
+            continue
+        if d in shown_set:
+            cell = now[sc][k]
+            cell[0] += int(n); cell[1] += int(acc or 0); cell[2] += float(val or 0)
+        elif d < (win["start"] or ""):                 # the reference: the days before the shown ones
+            ref[sc][k] += int(acc or 0)
+            ref_day[sc][d][k] += int(acc or 0)
+    used = [ch for ch in CHANNELS if any(now[sc][ch][0] for sc in now)]
+    net_acc = {ch: sum(now[sc][ch][1] for sc in now) for ch in used}
+    net_total = sum(net_acc.values()) or 1
+    series = {ch: [] for ch in used}
+    has_ref = False
+    for sc in cats:
+        a_now = sum(now[sc][ch][1] for ch in used)
+        a_ref = sum(ref[sc].values())
+        compare = a_now > 0 and a_ref >= MIX_MIN_ACCEPTED
+        has_ref |= compare
+        for ch in used:
+            n, acc, val = now[sc][ch]
+            share = acc / a_now if a_now else 0.0
+            usual = ref[sc][ch] / a_ref if a_ref else None
+            z = 0.0
+            if compare and usual is not None:
+                z = shift_z(share, usual, a_now, [(ref_day[sc][d][ch], sum(ref_day[sc][d].values())) for d in ref_day[sc]])
+            s_ = rarity(z)
+            series[ch].append({"category": sc, "payments": n, "accepted": acc, "value_dzd": round(val),
+                               "acceptance": round(acc / n, 3) if n else None, "share": round(share, 4),
+                               "usual_share": round(usual, 4) if usual is not None and compare else None,
+                               "rarity": s_, "direction": "up" if z > 0 else "down" if z < 0 else "",
+                               "unusual": s_ >= ALERT and usual is not None and abs(share - usual) >= MIX_MIN_SHIFT})
+    channels = [{"channel": ch, "label": LABELS[lang][ch], "network_share": round(net_acc[ch] / net_total, 4),
+                 "points": series[ch]} for ch in used]
+    return {"window": win, "alert": ALERT, "compared": has_ref,
+            "categories": [{"key": c, "merchants": len(ms), "accepted": sum(now[c][ch][1] for ch in used)}
+                           for c, ms in cats.items()],
+            "channels": channels, "insights": mix_insights(channels, has_ref, lang)}
+
+
+def mix_insights(channels: list[dict], has_ref: bool, lang: str) -> list[str]:
+    """Which category depends most on which channel, and which category's channel mix moved, in plain words."""
+    T, out = TXT[lang], []
+    cat = (lambda c: i18n.category(c, lang)) if lang == "fr" else (lambda c: c)
+    lifts = []
+    for c in channels:
+        net = c["network_share"]
+        for p in c["points"]:
+            if net >= 0.05 and p["accepted"] >= 30:
+                lifts.append((p["share"] - net, c, p))
+    for _, c, p in sorted(lifts, key=lambda x: -x[0])[:2]:
+        if p["share"] - c["network_share"] >= 0.05:
+            out.append(T["relies"].format(cat=cat(p["category"]), ch=c["label"], pct=round(100 * p["share"]),
+                                          net=round(100 * c["network_share"])))
+    if not has_ref:
+        out.append(T["no_ref"])
+        return out
+    hits = sorted(((p["rarity"], c, p) for c in channels for p in c["points"] if p["unusual"]), key=lambda x: -x[0])
+    fmt = lambda x: f"{x:,.0f}".replace(",", " ")  # noqa: E731
+    for r, c, p in hits[:3]:
+        out.append(T["shift"].format(cat=cat(p["category"]), ch=c["label"], share=round(100 * p["share"]),
+                                     usual=round(100 * (p["usual_share"] or 0)),
+                                     dir=T["above"] if p["direction"] == "up" else T["below"], odds=fmt(round(10 ** r))))
+    if not hits:
+        out.append(T["mix_none"])
     return out
