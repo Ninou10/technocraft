@@ -140,6 +140,8 @@ const L = {
     f: { transactions: "Payments", accepted_value: "Accepted value", rejection_rate: "Rejection rate", active_merchants: "Active merchants",
       merchant_days: "Merchant-days monitored", anomalous_merchant_days: "Anomalous merchant-days", incidents: "Incidents",
       payments_at_risk: "Payments at risk" },
+    cf: { merchants: "Merchants affected", anomalies: "Anomalies", merchant_days: "Merchant-days",
+      payments_at_risk: "Payments at risk", unusual_value: "Unusual value" },
   },
   fr: {
     brand: "SATIM · Intelligence des anomalies de paiement", period: "Période", category: "Catégorie", data: "Données",
@@ -152,25 +154,22 @@ const L = {
     f: { transactions: "Paiements", accepted_value: "Valeur acceptée", rejection_rate: "Taux de refus", active_merchants: "Commerçants actifs",
       merchant_days: "Jours-commerçant surveillés", anomalous_merchant_days: "Jours-commerçant anormaux", incidents: "Incidents",
       payments_at_risk: "Paiements à risque" },
+    cf: { merchants: "Commerçants touchés", anomalies: "Anomalies", merchant_days: "Jours-commerçant",
+      payments_at_risk: "Paiements à risque", unusual_value: "Valeur inhabituelle" },
   },
 };
 const FIGURE_KIND: Record<string, "int" | "dzd" | "pct"> = {
   transactions: "int", accepted_value: "dzd", rejection_rate: "pct", active_merchants: "int", merchant_days: "int",
   anomalous_merchant_days: "int", incidents: "int", payments_at_risk: "dzd",
 };
-// root-cause (cluster) reports carry other figures (backend report_templates.py): own list and labels
+// a cluster report has its own key figures (backend cluster_report.report)
 const CLUSTER_FIGURE_KIND: Record<string, "int" | "dzd" | "pct"> = {
   merchants: "int", anomalies: "int", merchant_days: "int", payments_at_risk: "dzd", unusual_value: "dzd",
-};
-const CLUSTER_FIGURE_LABEL: Record<ReportLang, Record<string, string>> = {
-  en: { merchants: "Merchants", anomalies: "Anomalies", merchant_days: "Merchant-days", payments_at_risk: "Payments at risk",
-    unusual_value: "Unusual value" },
-  fr: { merchants: "Commerçants", anomalies: "Anomalies", merchant_days: "Jours-commerçant", payments_at_risk: "Paiements à risque",
-    unusual_value: "Valeur inhabituelle" },
 };
 
 function fmt(lang: ReportLang) {
   const n = (v: number, d = 0) => {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "–";
     const s = v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, lang === "fr" ? " " : ",");
     return lang === "fr" ? s.replace(".", ",") : s;
   };
@@ -180,8 +179,10 @@ function fmt(lang: ReportLang) {
   };
   return {
     int: (v: number) => n(v),
-    dzd: (v: number) => `${v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} DZD`,
-    pct: (v: number) => (lang === "fr" ? `${n(v * 100, 2)} %` : `${n(v * 100, 2)}%`),
+    dzd: (v: number) => (v === null || v === undefined || !Number.isFinite(v) ? "–"
+      : `${v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} DZD`),
+    pct: (v: number) => (v === null || v === undefined || !Number.isFinite(v) ? "–"
+      : lang === "fr" ? `${n(v * 100, 2)} %` : `${n(v * 100, 2)}%`),
     date,
     span: (a: string, b: string) => (a === b ? date(a) : `${date(a)} – ${date(b)}`),
   };
@@ -272,22 +273,23 @@ export function ReportView() {
           </div>
         </header>
 
+        {data.key_figures && (() => {
+          const cluster = data.kind === "cluster";
+          const kinds = cluster ? CLUSTER_FIGURE_KIND : FIGURE_KIND;
+          const labels: Record<string, string> = cluster ? l.cf : l.f;
+          return (
+            <section>
+              <h2>{l.figures}</h2>
+              <div className="doc-figures">
+                {Object.entries(kinds).filter(([k]) => data.key_figures![k] !== undefined && !(cluster && !data.key_figures![k])).map(([k, kind]) => (
+                  <div key={k}><div className="muted small">{labels[k]}</div><strong>{f[kind](data.key_figures![k])}</strong></div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
         {data.kind === "cluster" && (data.sections ?? []).map((sec) => <ClusterSection key={sec.key} s={sec} />)}
         {data.kind !== "cluster" && data.summary && <section><h2>{l.summary}</h2><ul>{data.summary.map((s) => <li key={s}>{s}</li>)}</ul></section>}
-        {data.key_figures && (
-          <section>
-            <h2>{l.figures}</h2>
-            <div className="doc-figures">
-              {Object.entries(data.kind === "cluster" ? CLUSTER_FIGURE_KIND : FIGURE_KIND)
-                .filter(([k]) => Number.isFinite(data.key_figures![k]))   // a missing figure is skipped, never a crash
-                .map(([k, kind]) => (
-                  <div key={k}><div className="muted small">
-                    {data.kind === "cluster" ? CLUSTER_FIGURE_LABEL[lang][k] : l.f[k as keyof typeof l.f]}</div>
-                    <strong>{f[kind](data.key_figures![k])}</strong></div>
-                ))}
-            </div>
-          </section>
-        )}
         {data.kind !== "cluster" && <section>
           <h2>{data.kind === "period" ? l.multi : l.incident}</h2>
           {incidents.length === 0 ? <p className="muted">{l.none}</p> :
