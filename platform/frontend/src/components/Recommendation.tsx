@@ -2,8 +2,7 @@
 // Texts (action, reasons, message, ...) arrive already translated (Accept-Language); only labels are translated here.
 // Every component hides itself while the backend has no recommendation for the item, so a page never breaks.
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { api, query } from "../api";
+import { api } from "../api";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
 import { OperatorAction, OperatorState, Rec, RecStatus } from "../types";
@@ -85,16 +84,14 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
   return (
     <section className={`card rec-card rec-level-${r.level.toLowerCase()}`}>
       <header className="card-head">
-        <h2>{t("What to do")} <span className="muted small">{r.action_id}</span></h2>
-        <div className="card-actions"><OperatorChip state={r.operator_state} /> <RecStatusChip status={r.status} /> <Badge level={r.level} /></div>
+        <h2>{t("What to do")}</h2>
+        <div className="card-actions"><RecStatusChip status={r.status} /> <Badge level={r.level} /></div>
       </header>
       {r.escalate?.needed && <p className="note"><strong>{t("Escalate:")} </strong>{r.escalate.reason}</p>}
       {r.verify_first && <p className="note">{t("Verify first: check the day's transactions before contacting anyone (reason below).")}</p>}
       <p className="rec-action"><strong>{r.action}</strong></p>
       <dl className="rec-facts">
         <div><dt>{t("Owner")}</dt><dd>{r.owner_label}</dd></div>
-        <div><dt>{t("Contact")}</dt><dd>{t(CONTACT_LABEL[r.contact] ?? r.contact)}</dd></div>
-        <div><dt>{t("Acknowledge within")}</dt><dd>{minutes(r.ack_minutes)}</dd></div>
         <div><dt>{t("Act within")}</dt><dd>{r.deadline_label || minutes(r.act_minutes)}</dd></div>
         {r.dzd_per_hour > 0 && <div><dt>{t("Payments at risk per hour")}</dt>
           <dd>{t("{v} DZD", { v: Math.round(r.dzd_per_hour).toLocaleString() })}</dd></div>}
@@ -103,23 +100,14 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
         <h3>{t("Why")}</h3>
         <ul className="factors">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
       </>)}
-      {r.diagnosis && <SuggestedCause d={r.diagnosis} />}
-      {r.escalation && <p className="small"><span className="muted">{t("If nothing changes:")} </span>{r.escalation}</p>}
-      <p className="small"><span className="muted">{t("Resolved when:")} </span>{r.resolved_when}</p>
-      {r.status !== "OPEN" && (
-        <p className="small muted">{t("Normal days since the alert: {n}", { n: r.normal_days_after })}</p>
-      )}
-      {r.similar && r.similar.n > 0 && (
-        <p className="small muted">{t("{n} similar past cases, which lasted {d} days (median)", { n: r.similar.n, d: r.similar.median_days })}</p>
-      )}
       {r.operator_state && (
         <div className="rec-operator">
-          <h3>{t("Handling")}</h3>
+          <h3>{t("Status")} <OperatorChip state={r.operator_state} /></h3>
           {r.operator && <p className="small muted">{t("{s} by {u} on {d}", {
             s: t(OPERATOR_LABEL[r.operator_state] ?? r.operator_state), u: r.operator, d: (r.operator_at ?? "").replace("T", " ").slice(0, 16),
           })}{r.operator_note ? ` · ${r.operator_note}` : ""}</p>}
           <div className="toolbar">
-            <input aria-label={t("Note (optional)")} placeholder={t("Note (required for Not relevant: not a real problem / wrong team / already known)")} value={note} maxLength={500}
+            <input aria-label={t("Note (optional)")} placeholder={t("Note (required for Not relevant)")} value={note} maxLength={500}
               onChange={(e) => setNote(e.target.value)} />
             {NEXT[r.operator_state].map((a, k) => (
               <button key={a} type="button" className={`btn ${k === 0 ? "btn-primary" : "btn-outline"}`} disabled={busy} onClick={() => act(a)}>
@@ -129,20 +117,36 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
           </div>
           {actError && <p className="small bad">{actError}</p>}
           <p className="small muted">{t("Marking as done does not close the alert: it is resolved only when the data shows normal activity again.")}</p>
-          {(r.history ?? []).length > 0 && (
-            <details className="small"><summary>{t("History ({n})", { n: (r.history ?? []).length })}</summary>
-              <ul>{(r.history ?? []).map((h, k) => (
-                <li key={k}>{(h.at ?? "").replace("T", " ").slice(0, 16)} · {h.user} · {t(OPERATOR_LABEL[h.state as OperatorState] ?? h.state)}{h.note ? ` · ${h.note}` : ""}</li>
-              ))}</ul>
-            </details>
-          )}
         </div>
       )}
-      {r.message && (<>
-        <h3>{t("Message to send")}</h3>
-        <pre className="rec-message">{r.message}</pre>
-        <button type="button" className="btn" onClick={copy}>{copied ? t("Copied") : t("Copy message")}</button>
-      </>)}
+      <details className="rec-more">
+        <summary>{t("More details")}</summary>
+        <dl className="rec-facts">
+          <div><dt>{t("Action")}</dt><dd>{r.action_id}</dd></div>
+          <div><dt>{t("Contact")}</dt><dd>{t(CONTACT_LABEL[r.contact] ?? r.contact)}</dd></div>
+          <div><dt>{t("Acknowledge within")}</dt><dd>{minutes(r.ack_minutes)}</dd></div>
+        </dl>
+        {r.diagnosis && <SuggestedCause d={r.diagnosis} />}
+        {r.escalation && <p className="small"><span className="muted">{t("If nothing changes:")} </span>{r.escalation}</p>}
+        <p className="small"><span className="muted">{t("Resolved when:")} </span>{r.resolved_when}</p>
+        {r.status !== "OPEN" && (
+          <p className="small muted">{t("Normal days since the alert: {n}", { n: r.normal_days_after })}</p>
+        )}
+        {r.similar && r.similar.n > 0 && (
+          <p className="small muted">{t("{n} similar past cases, which lasted {d} days (median)", { n: r.similar.n, d: r.similar.median_days })}</p>
+        )}
+        {(r.history ?? []).length > 0 && (<>
+          <h3>{t("History ({n})", { n: (r.history ?? []).length })}</h3>
+          <ul className="small">{(r.history ?? []).map((h, k) => (
+            <li key={k}>{(h.at ?? "").replace("T", " ").slice(0, 16)} · {h.user} · {t(OPERATOR_LABEL[h.state as OperatorState] ?? h.state)}{h.note ? ` · ${h.note}` : ""}</li>
+          ))}</ul>
+        </>)}
+        {r.message && (<>
+          <h3>{t("Message to send")}</h3>
+          <pre className="rec-message">{r.message}</pre>
+          <button type="button" className="btn" onClick={copy}>{copied ? t("Copied") : t("Copy message")}</button>
+        </>)}
+      </details>
     </section>
   );
 }
@@ -171,31 +175,5 @@ function SuggestedCause({ d }: { d: NonNullable<Rec["diagnosis"]> }) {
         </div>
       )}
     </div>
-  );
-}
-
-/** Every open recommendation for one merchant (queue items + its LIFE-… item), for the merchant page. */
-export function MerchantRecommendations({ merchantId }: { merchantId: string }) {
-  const { data, error } = useApi<{ items: Rec[] }>(`/recommendations${query({ merchant_id: merchantId })}`,
-    { topics: ["scores"], merchant: merchantId });
-  if (error || !data || data.items.length === 0) return null;
-  return (
-    <section className="card">
-      <header className="card-head"><h2>{t("Recommended actions")}</h2></header>
-      <table className="table">
-        <thead><tr><th>{t("Status")}</th><th>{t("Action")}</th><th>{t("Owner")}</th><th>{t("Deadline")}</th></tr></thead>
-        <tbody>
-          {data.items.map((r) => (
-            <tr key={r.item_id}>
-              <td><RecStatusChip status={r.status} /> <Badge level={r.level} /></td>
-              <td>{r.item_id.startsWith("MER-") && r.item_id.includes("-E")
-                ? <Link to={`/anomalies/${r.item_id}`}>{r.action}</Link> : r.action}</td>
-              <td>{r.owner_label}</td>
-              <td>{r.deadline_label || "–"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }

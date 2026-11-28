@@ -42,8 +42,7 @@ export default function AnomalyDetail() {
         title={<>{d.type_label} <Badge level={d.criticality} /></>}
         subtitle={<>
           <Link to={`/merchants/${d.merchant_id}`}><strong>{d.merchant_id}</strong></Link> · {t(d.category)} ·{" "}
-          {fmtPeriod(d.start_date, d.end_date)} ({t(d.n_days > 1 ? "{n} days" : "{n} day", { n: d.n_days })}) · {d.severity !== undefined ? t("priority {s} / 100 (rank {n})", { s: d.severity, n: d.priority_rank ?? "–" }) : <>{t("score")} {fmtNum(d.score)}</>}
-          {d.subtype && <> · {d.subtype.replace(/_/g, " ").toLowerCase()}</>}
+          {fmtPeriod(d.start_date, d.end_date)} ({t(d.n_days > 1 ? "{n} days" : "{n} day", { n: d.n_days })})
           {d.impact_dzd > 0 && <> · {t("{v} of payments at risk", { v: fmtDzd(d.impact_dzd) })}</>}
         </>}
         actions={<>
@@ -51,9 +50,6 @@ export default function AnomalyDetail() {
           <button className="btn" onClick={() => nav(txLink)}>{t("Transactions")}</button>
         </>}
       />
-
-      {/* next best action: a network member shows its incident's recommendation (one ticket, not 29) */}
-      <RecommendationCard itemId={d.incident_id || d.id} />
 
       <div className="grid-2-1">
         <Card title={t("What happened")}>
@@ -83,7 +79,7 @@ export default function AnomalyDetail() {
 
         <Card title={t("Why it was flagged")}>
           {d.severity !== undefined && (<>
-            <h3>{t("Priority")}{d.catalog_id && <span className="tag">{d.catalog_id} {d.catalog_type}</span>}</h3>
+            <h3>{t("Priority")}</h3>
             <p className="small"><strong>{d.severity} / 100</strong>
               {PRIORITY_REASON[d.priority_reason ?? ""] && <> · {t(PRIORITY_REASON[d.priority_reason ?? ""])}</>}</p>
             {(d.priority_drivers ?? []).length > 0 && (
@@ -96,21 +92,24 @@ export default function AnomalyDetail() {
           </>)}
           <h3>{t("Contributing factors")}</h3>
           <ul className="factors">{d.contributing_factors.map((f) => <li key={f}>{f}</li>)}</ul>
+          <details className="tech-details">
+            <summary>{t("Technical details (models)")}</summary>
           <h3>{t("Model evidence")}</h3>
-          {MODEL_LABELS.map(([k, label]) => {
-            const v = d.model[k] as number;
-            return (
-              <div key={k} className="evidence">
-                <span>{t(label)}</span>
-                <div className="bar"><div className="bar-fill" style={{ width: `${v * 100}%` }} /></div>
-                <span className="num">{t("{n}th pct.", { n: Math.round(v * 100) })}</span>
-              </div>
-            );
-          })}
-          <p className="muted small">{t("How unusual the peak day is for each model, compared with all training days.")}</p>
-          {d.model.unusual_features.length > 0 && (
-            <p className="small"><span className="muted">{t("Most unusual indicators:")} </span><span className="mono">{d.model.unusual_features.join(", ")}</span></p>
-          )}
+            {MODEL_LABELS.map(([k, label]) => {
+              const v = d.model[k] as number;
+              return (
+                <div key={k} className="evidence">
+                  <span>{t(label)}</span>
+                  <div className="bar"><div className="bar-fill" style={{ width: `${v * 100}%` }} /></div>
+                  <span className="num">{t("{n}th pct.", { n: Math.round(v * 100) })}</span>
+                </div>
+              );
+            })}
+            <p className="muted small">{t("How unusual the peak day is for each model, compared with all training days.")}</p>
+            {d.model.unusual_features.length > 0 && (
+              <p className="small"><span className="muted">{t("Most unusual indicators:")} </span><span className="mono">{d.model.unusual_features.join(", ")}</span></p>
+            )}
+          </details>
         </Card>
       </div>
 
@@ -136,6 +135,10 @@ export default function AnomalyDetail() {
           </table>
         </Card>
       )}
+
+      {/* last, once the problem is understood: what to do and who handles it (a network member shows its incident's
+          recommendation: one ticket, not 29) */}
+      <RecommendationCard itemId={d.incident_id || d.id} />
     </div>
   );
 }

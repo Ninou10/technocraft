@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { api } from "../api";
+import { api, query } from "../api";
 import { Badge, Card, Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { useAuth, useFilters } from "../context";
-import { fmtDateTime, fmtPeriod } from "../format";
+import { fmtDateTime, fmtDzd, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { Incident, ReportContent, ReportSummary } from "../types";
-import { IncidentsPanel } from "./Incidents";
+import { Incident, IncidentList, ReportContent, ReportSummary } from "../types";
 
 type ReportLang = "en" | "fr";
 
@@ -18,20 +17,31 @@ async function downloadExcel(id: number) {
   URL.revokeObjectURL(url);
 }
 
+const KIND_LABEL: Record<string, string> = {
+  channel: "Shared payment channel", category: "Shared merchant category", network: "Network-wide", isolated: "Single merchant",
+};
+const PERIOD = "__period__";   // "every cause of the period" in the cause picker
+
 export default function Reports() {
   const { filters } = useFilters();
   const { user } = useAuth();
   const nav = useNavigate();
   const archive = useApi<ReportSummary[]>("/reports");
+  const causes = useApi<IncidentList>(`/incidents${query({ start: filters.start, end: filters.end, category: filters.category })}`,
+    { topics: ["scores"], start: filters.start, end: filters.end, category: filters.category });
+  const [picked, setPicked] = useState<string>("");
   const [busy, setBusy] = useState<"" | "excel" | "pdf">("");
   const [error, setError] = useState<string | null>(null);
+  const items = causes.data?.items ?? [];
+  const selected = picked || items[0]?.id || PERIOD;
 
   async function download(format: "excel" | "pdf") {
     setBusy(format);
     setError(null);
     try {
-      const { id } = await api<{ id: number }>("/reports", { method: "POST", body: JSON.stringify({
-        kind: "period", start: filters.start || undefined, end: filters.end || undefined, category: filters.category || undefined }) });
+      const scope = { start: filters.start || undefined, end: filters.end || undefined, category: filters.category || undefined };
+      const body = selected === PERIOD ? { kind: "period", ...scope } : { kind: "incident", incident_id: selected, ...scope };
+      const { id } = await api<{ id: number }>("/reports", { method: "POST", body: JSON.stringify(body) });
       if (format === "excel") {
         await downloadExcel(id);
         archive.reload();
@@ -54,28 +64,56 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title={t("Reports")}
-        subtitle={t("Incidents of the selected period: anomalies grouped by a shared cause. Download the report for banks and management; every download is saved below as a snapshot that never changes.")}
-        actions={<>
-          <button className="btn" disabled={!!busy} onClick={() => download("excel")}>{busy === "excel" ? t("Generating…") : t("Download report (Excel)")}</button>
-          <button className="btn btn-primary" disabled={!!busy} onClick={() => download("pdf")}>{busy === "pdf" ? t("Generating…") : t("Download report (PDF)")}</button>
-        </>} />
-      {error && <div className="form-error">{error}</div>}
+        subtitle={t("Pick a root cause, read its summary, then download its report for the bank or management.")} />
 
-      <IncidentsPanel />
+      <Card title={t("Root causes in this period")}>
+        {causes.error ? <ErrorBox message={causes.error} onRetry={causes.reload} /> : !causes.data ? <Loading /> : (<>
+          {items.length === 0 && <Empty text={t("No anomaly in this period.")} />}
+          <div className="cause-list" role="radiogroup" aria-label={t("Root causes in this period")}>
+            {items.map((i) => (
+              <label key={i.id} className={`cause-row ${selected === i.id ? "picked" : ""}`}>
+                <input type="radio" name="cause" checked={selected === i.id} onChange={() => setPicked(i.id)} />
+                <div className="cause-body">
+                  <div className="cause-title"><Badge level={i.criticality} /> <strong>{i.title}</strong></div>
+                  <div className="small muted">
+                    {t(KIND_LABEL[i.kind] ?? i.kind)} · {fmtPeriod(i.start, i.end)} · {t("{m} merchant(s), {d} merchant-day(s)", { m: i.n_merchants, d: i.n_merchant_days })}
+                    {i.payments_at_risk > 0 && <> · {t("{v} at risk", { v: fmtDzd(i.payments_at_risk) })}</>}
+                  </div>
+                  {i.first_step && <div className="small"><span className="muted">{i.owner}: </span>{i.first_step}</div>}
+                </div>
+              </label>
+            ))}
+            {items.length > 0 && (
+              <label className={`cause-row ${selected === PERIOD ? "picked" : ""}`}>
+                <input type="radio" name="cause" checked={selected === PERIOD} onChange={() => setPicked(PERIOD)} />
+                <div className="cause-body">
+                  <div className="cause-title"><strong>{t("Whole period: every cause in one report")}</strong></div>
+                  <div className="small muted">{t("{n} root causes", { n: items.length })} · {fmtPeriod(causes.data.period.start, causes.data.period.end)}</div>
+                </div>
+              </label>
+            )}
+          </div>
+          {items.length > 0 && (
+            <div className="download-bar">
+              <button className="btn btn-primary" disabled={!!busy} onClick={() => download("pdf")}>{busy === "pdf" ? t("Generating…") : t("Download report (PDF)")}</button>
+              <button className="btn" disabled={!!busy} onClick={() => download("excel")}>{busy === "excel" ? t("Generating…") : t("Download report (Excel)")}</button>
+            </div>
+          )}
+          {error && <div className="form-error">{error}</div>}
+        </>)}
+      </Card>
 
-      <Card title={t("Saved reports")}>
+      <details className="card saved-reports">
+        <summary>{t("Saved reports ({n})", { n: archive.data?.length ?? 0 })}</summary>
         {archive.error ? <ErrorBox message={archive.error} onRetry={archive.reload} /> : !archive.data ? <Loading /> : archive.data.length === 0 ?
-          <Empty text={t("No report yet. Download one with the buttons above, or from an incident.")} /> : (
+          <Empty text={t("No report yet. Download one above.")} /> : (
           <table className="table table-hover">
-            <thead><tr><th>{t("Report")}</th><th>{t("Type")}</th><th>{t("Language")}</th><th>{t("Period")}</th><th>{t("Data")}</th><th>{t("Generated")}</th><th /></tr></thead>
+            <thead><tr><th>{t("Report")}</th><th>{t("Period")}</th><th>{t("Generated")}</th><th /></tr></thead>
             <tbody>
               {archive.data.map((r) => (
                 <tr key={r.id} onClick={() => nav(`/reports/${r.id}`)}>
-                  <td><strong>{r.title}</strong></td>
-                  <td><span className="tag">{r.kind === "period" ? t("Period") : t("Incident")}</span></td>
-                  <td>{r.lang === "fr" ? "Français" : "English"}</td>
+                  <td><strong>{r.title}</strong> <span className="muted small">{r.lang === "fr" ? "FR" : "EN"}</span></td>
                   <td>{fmtPeriod(r.scope.start, r.scope.end)}{r.scope.category && <span className="muted"> · {t(r.scope.category)}</span>}</td>
-                  <td className="muted">{r.dataset}</td>
                   <td className="muted">{fmtDateTime(r.created_at)} · {r.created_by}</td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <button className="btn btn-ghost" onClick={() => downloadExcel(r.id)}>Excel</button>
@@ -87,7 +125,7 @@ export default function Reports() {
             </tbody>
           </table>
         )}
-      </Card>
+      </details>
     </div>
   );
 }

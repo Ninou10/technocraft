@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, query } from "../api";
-import { Badge, Card, Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
+import { Badge, Card, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { useFilters } from "../context";
 import { fmtDate, fmtDzd, fmtInt, fmtNum, fmtPct, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { Evidence, Incident, IncidentList } from "../types";
+import { Evidence, Incident } from "../types";
 
 const KIND_LABEL: Record<string, string> = {
   channel: "Shared payment channel", category: "Shared merchant category", network: "Network-wide", isolated: "Single merchant",
@@ -50,80 +50,6 @@ export function EvidenceBars({ e }: { e: Evidence }) {
         </div>
       ))}
       <p className="small muted">{t("Chance of such a concentration without a common cause:")} <strong>{e.chance_text}</strong> · {t("{x}× the usual rate.", { x: fmtNum(e.lift, 1) })}</p>
-    </div>
-  );
-}
-
-/** Incidents of the selected period (anomalies grouped by shared cause), shown on the Reports page. */
-export function IncidentsPanel() {
-  const { filters } = useFilters();
-  const nav = useNavigate();
-  const { data, error, reload } = useApi<IncidentList>(`/incidents${query({ start: filters.start, end: filters.end, category: filters.category })}`,
-    { topics: ["scores"], start: filters.start, end: filters.end, category: filters.category });
-  if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (!data) return <Loading />;
-  const grouped = data.items.filter((i) => i.grouped);
-  const isolated = data.items.filter((i) => !i.grouped);
-  const risk = data.items.reduce((s, i) => s + i.payments_at_risk, 0);
-  const days = data.items.reduce((s, i) => s + i.n_merchant_days, 0);
-  const open = (i: Incident) => nav(`/reports/incidents/${i.id}${query({ start: filters.start, end: filters.end })}`);
-  return (
-    <div>
-      <div className="kpi-grid kpi-grid-4">
-        <div className="kpi"><div className="kpi-label">{t("Incidents")}</div><div className="kpi-value">{data.items.length}</div>
-          <div className="kpi-foot muted">{fmtPeriod(data.period.start, data.period.end)}</div></div>
-        <div className="kpi"><div className="kpi-label">{t("Multi-merchant incidents")}</div><div className="kpi-value">{grouped.length}</div>
-          <div className="kpi-foot muted">{t("{n} merchants involved", { n: grouped.reduce((s, i) => s + i.n_merchants, 0) })}</div></div>
-        <div className="kpi"><div className="kpi-label">{t("Merchant-specific")}</div><div className="kpi-value">{isolated.length}</div>
-          <div className="kpi-foot muted">{t("{n} anomalous merchant-days in total", { n: days })}</div></div>
-        <div className="kpi"><div className="kpi-label">{t("Payments at risk")}</div><div className="kpi-value kpi-small">{fmtDzd(risk)}</div>
-          <div className="kpi-foot muted">{t("missing or rejected vs usual")}</div></div>
-      </div>
-
-      <Card title={t("Multi-merchant incidents")}>
-        {grouped.length === 0 ? <Empty text={t("No shared pattern in this period: every anomaly is specific to one merchant.")} /> : (
-          <div className="incident-list">
-            {grouped.map((i) => (
-              <div key={i.id} className="incident" onClick={() => open(i)}>
-                <div className="incident-head">
-                  <Badge level={i.criticality} />
-                  <strong>{i.title}</strong>
-                  <span className="muted">{fmtPeriod(i.start, i.end)}</span>
-                  <span className="tag">{t(KIND_LABEL[i.kind])}</span>
-                </div>
-                {i.evidence && <EvidenceBars e={i.evidence} />}
-                <div className="incident-foot">
-                  <span><span className="muted">{t("Owner")}</span> <strong>{i.owner}</strong></span>
-                  <span><span className="muted">{t("At risk")}</span> <strong>{fmtDzd(i.payments_at_risk)}</strong></span>
-                  <span className="muted small">{i.merchant_ids?.join(", ")}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      <Card title={t("Merchant-specific incidents")}>
-        {isolated.length === 0 ? <Empty text={t("None in this period.")} /> : (
-          <table className="table table-hover">
-            <thead><tr><th>{t("Criticality")}</th><th>{t("Incident")}</th><th>{t("Period")}</th><th className="num">{t("Days")}</th>
-              <th className="num">{t("Payments at risk")}</th><th>{t("Owner")}</th></tr></thead>
-            <tbody>
-              {isolated.map((i) => (
-                <tr key={i.id} onClick={() => open(i)}>
-                  <td><Badge level={i.criticality} /></td>
-                  <td>{i.title}</td>
-                  <td>{fmtPeriod(i.start, i.end)}</td>
-                  <td className="num">{i.n_merchant_days}</td>
-                  <td className="num">{i.payments_at_risk ? fmtDzd(i.payments_at_risk) : i.unusual_value ?
-                    <span className="muted">{t("{v} unusual", { v: fmtDzd(i.unusual_value) })}</span> : "–"}</td>
-                  <td className="muted">{i.owner}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Card>
     </div>
   );
 }

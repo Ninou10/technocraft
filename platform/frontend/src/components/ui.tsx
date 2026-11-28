@@ -17,7 +17,8 @@ export function Card({ title, actions, children, className = "" }: { title?: Rea
 }
 
 // Severity is shown as icon + text + colour, never colour alone (colour-blind operators; SATIM red is also the brand).
-const LEVEL_ICON: Record<string, string> = { CRITICAL: "!", HIGH: "▲", MEDIUM: "●", LOW: "○" };
+// CRITICAL has no icon: its solid fill and its text already make it unmistakable.
+const LEVEL_ICON: Record<string, string> = { HIGH: "▲", MEDIUM: "●", LOW: "○" };
 
 export function Badge({ level, label }: { level: string | null | undefined; label?: string }) {
   if (!level) return <span className="badge badge-normal">{label || t("Normal")}</span>;

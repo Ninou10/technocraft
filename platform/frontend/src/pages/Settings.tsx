@@ -31,8 +31,9 @@ function period(s: number) {
 export default function Settings() {
   return (
     <div>
-      <PageHeader title={t("Parameters")}
-        subtitle={t("Real-time analysis: connect the bank's transaction database. At the period you choose, the platform reads the new transactions, cleans them, analyses them and adds them to the data shown; only the screens concerned are updated.")} />
+      <PageHeader title={t("Live monitoring")}
+        subtitle={t("Read the bank's new transactions automatically and analyse them as they arrive.")} />
+      <LiveBanner />
       <div className="grid-2-1">
         <SourceForm />
         <StatusCard />
@@ -184,18 +185,6 @@ function StatusCard() {
   const labels = { none: t("Not configured"), off: t("Off"), error: t("Connection problem"), on: s.busy ? t("Reading…") : t("On") };
   return (
     <Card title={t("Live status")} actions={<span className={`live-pill live-${state === "none" ? "off" : state}`}><i className="live-dot" />{labels[state]}</span>}>
-      {s.configured && (
-        <div className="live-mode">
-          <div>
-            <strong>{t("Live analysis")}</strong>
-            <p className="hint">{s.enabled
-              ? t("On: the platform shows {base} plus the bank's new transactions, read every {p}.",
-                  { base: t(s.base_dataset || "official test file"), p: period(s.interval_seconds) })
-              : t("Off: the bank is not read and the screen stays as it is. A file you load now is analysed on its own; switch on to return to the live view.")}</p>
-          </div>
-          <LiveSwitch withLabel />
-        </div>
-      )}
       <dl className="facts">
         <Row k={t("Refresh period")} v={s.configured ? period(s.interval_seconds) : "–"} />
         <Row k={t("Last check")} v={fmtDateTime(s.last_check_at)} />
@@ -219,6 +208,33 @@ function StatusCard() {
         )}
       </div>
     </Card>
+  );
+}
+
+/** The one control most people need: live monitoring On / Off, always visible at the top of the page. */
+function LiveBanner() {
+  const s = useLive((x) => x);
+  if (!s) return null;
+  const state = !s.configured ? "none" : !s.enabled ? "off" : s.last_error ? "error" : "on";
+  const text = state === "none"
+    ? t("Not connected yet: fill in the bank database below and save, then switch live monitoring on.")
+    : state === "off"
+      ? t("Off: the bank is not read and the screens stay as they are.")
+      : state === "error"
+        ? t("On, but the last read failed: see the error below.")
+        : t("On: the platform shows {base} plus the bank's new transactions, read every {p}.",
+            { base: t(s.base_dataset || "official test file"), p: period(s.interval_seconds) });
+  return (
+    <section className={`card live-banner live-banner-${state}`}>
+      <div>
+        <div className="live-banner-title">{t("Live monitoring")}
+          <span className={`live-pill live-${state === "none" ? "off" : state}`}><i className="live-dot" />
+            {state === "none" ? t("Not configured") : state === "off" ? t("Off") : state === "error" ? t("Connection problem") : t("On")}</span>
+        </div>
+        <p className="hint">{text}</p>
+      </div>
+      <LiveSwitch withLabel disabled={!s.configured} />
+    </section>
   );
 }
 

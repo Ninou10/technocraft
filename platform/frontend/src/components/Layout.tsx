@@ -7,24 +7,21 @@ import LiveIndicator from "./LiveIndicator";
 // Navigation grouped as in the Stitch design (docs/ui/SATIM_UI_BRIEF.md): Monitor / Act / Data.
 type NavItem = { to: string; label: string; icon: keyof typeof ICONS; end?: boolean };
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+// One page per job: "What first" and "Action list" were merged into Anomalies (same order, status handled there).
   { title: "Monitor", items: [
     { to: "/", label: "Overview", icon: "grid", end: true },
-    { to: "/queue", label: "What first", icon: "flag" },
     { to: "/anomalies", label: "Anomalies", icon: "pulse" },
-  ] },
-  { title: "Act", items: [
-    { to: "/actions", label: "Action list", icon: "check" },
     { to: "/merchants", label: "Merchants", icon: "store" },
-    { to: "/rules", label: "Business rules", icon: "shield" },
   ] },
   { title: "Data", items: [
     { to: "/reports", label: "Reports", icon: "doc" },
     { to: "/transactions", label: "Transactions", icon: "list" },
+    { to: "/rules", label: "Anomaly types", icon: "shield" },
   ] },
 ];
 const ADMIN_ITEMS: NavItem[] = [
   { to: "/data", label: "Load data", icon: "upload" },
-  { to: "/settings", label: "Parameters", icon: "gear" },
+  { to: "/settings", label: "Live monitoring", icon: "gear" },
   { to: "/admin", label: "Administration", icon: "users" },
 ];
 

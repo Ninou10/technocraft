@@ -148,6 +148,8 @@ input:focus, select:focus, .btn:focus-visible { outline: 2px solid var(--accent-
 .attention li:hover { background: var(--bg); }
 .attention-top { display: flex; align-items: center; gap: 8px; }
 .attention-type { font-weight: 600; }
+.attention-rank { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 26px; }
+.attention-score { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .attention-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -545,3 +547,33 @@ h3 { margin: 20px 0 8px; }
 .filterbar { flex-wrap: wrap; row-gap: 8px; }
 .crumb-bar { white-space: nowrap; min-width: 0; }
 .main { min-width: 0; overflow-x: hidden; }
+
+/* collapsed secondary content (anomaly page, What to do card) */
+.tech-details, .rec-more { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+.tech-details > summary, .rec-more > summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600; }
+.tech-details[open] > summary, .rec-more[open] > summary { margin-bottom: 8px; }
+
+/* handling status, inline in the Anomalies list */
+.status-select { font-size: 12px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+.status-select.st-new { border-color: #f7c48a; }
+.status-select.st-acknowledged { background: #eef4ff; }
+.status-select.st-done { background: #eaf7ee; }
+.status-select.st-not_useful { color: var(--muted); }
+
+/* Reports: root-cause picker and centred download */
+.cause-list { display: flex; flex-direction: column; gap: 6px; }
+.cause-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.cause-row:hover { background: var(--bg); }
+.cause-row.picked { border-color: var(--accent, #1f4e9c); background: #f3f7ff; }
+.cause-row input { margin-top: 4px; }
+.cause-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cause-title { display: flex; align-items: center; gap: 6px; }
+.download-bar { display: flex; justify-content: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.saved-reports > summary { cursor: pointer; font-weight: 600; }
+.saved-reports[open] > summary { margin-bottom: 10px; }
+
+/* Live monitoring: On / Off banner */
+.live-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.live-banner-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.live-banner .hint { margin: 6px 0 0; }
+.live-banner .switch { transform: scale(1.25); }
