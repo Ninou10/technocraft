@@ -22,7 +22,11 @@ export default function Queue() {
   for (const r of recs?.items ?? []) for (const id of [r.item_id, ...(r.covers ?? [])]) byItem.set(id, r);
   // not anomalies, so no rank in the queue: network decisions (NET-...) and the life cycle watch list (LIFE-...)
   const decisions = (recs?.items ?? []).filter((r) => r.item_id.startsWith("NET-"));
-  const watch = (recs?.items ?? []).filter((r) => r.item_id.startsWith("LIFE-"));
+  const LEVEL_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+  const watch = (recs?.items ?? []).filter((r) => r.item_id.startsWith("LIFE-"))
+    .sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
+  // merchant cards waiting for a network decision: NET-CONTACTLESS <- RULE-CONTACTLESS-MER-...
+  const waiting = (net: Rec) => (recs?.items ?? []).filter((r) => r.item_id.startsWith(net.item_id.replace(/^NET-/, "RULE-") + "-")).length;
 
   return (
     <div>
@@ -31,7 +35,12 @@ export default function Queue() {
       {decisions.length > 0 && (
         <Card title={t("Decisions for SATIM")} className="rec-strip">
           <p className="muted small">{t("Network-level decisions, not anomalies: they have no rank in the queue below.")}</p>
-          {decisions.map((r) => <RecommendationCard key={r.item_id} itemId={r.item_id} />)}
+          {decisions.map((r) => (
+            <div key={r.item_id}>
+              {waiting(r) > 0 && <p className="small"><strong>{t("{n} merchant checks wait for this decision", { n: waiting(r) })}</strong></p>}
+              <RecommendationCard itemId={r.item_id} />
+            </div>
+          ))}
         </Card>
       )}
       {watch.length > 0 && (

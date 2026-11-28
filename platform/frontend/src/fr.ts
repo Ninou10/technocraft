@@ -533,4 +533,5 @@ export const FR: Record<string, string> = {
   "Network-level decisions, not anomalies: they have no rank in the queue below.": "Décisions au niveau du réseau, pas des anomalies : elles n'ont pas de rang dans la file ci-dessous.",
   "Watch list": "Liste de surveillance",
   "Anomalies to handle, in order": "Anomalies à traiter, dans l'ordre",
+  "{n} merchant checks wait for this decision": "{n} vérifications de commerçants attendent cette décision",
 };
