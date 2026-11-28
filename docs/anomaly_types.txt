@@ -1,0 +1,15 @@
+Activity interruption
+Channel outage (several merchants)
+Rise in declined payments
+Drop in activity
+Unusual surge in activity
+Unusually high payment amounts
+Activity stopped during the day
+Declines on one channel
+One channel stopped
+Rise in cancellations
+Rise in refunds
+Unusually low payment amounts
+Payments at unusual hours
+Contactless payment above 2,500 DZD
+Food payment above 25,000 DZD
