@@ -139,6 +139,8 @@ export type Overview = {
 };
 
 export type Page<T> = { period: Period; total: number; page: number; page_size: number; items: T[] };
+/** Anomalies per type under the list's filters, share in whole percents adding up to 100 (GET /api/anomalies). */
+export type TypeShare = { anomaly_type: string; type_label: string; count: number; share_pct: number };
 
 export type Indicator = { key: string; label: string; observed: number | null; reference: number | null; unit: string; primary: boolean };
 

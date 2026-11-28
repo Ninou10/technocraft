@@ -6,7 +6,7 @@ import { useFilters } from "../context";
 import { fmtDzd, fmtNum, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { Episode, OperatorState, Page, Rec } from "../types";
+import { Episode, OperatorState, Page, Rec, TypeShare } from "../types";
 
 // Handling status (who handled it), the same record as the anomaly page's "What to do" card. A network incident
 // is one item: changing it on one member changes it for every merchant of the incident (one ticket, not 29).
@@ -44,6 +44,29 @@ function StatusSelect({ rec, onChanged }: { rec?: Rec; onChanged: () => void }) 
   );
 }
 
+// one decimal, in the platform's number style (73.7% / 73,7 %)
+const fmtShare = (v: number) => (document.documentElement.lang === "fr" ? `${v.toFixed(1).replace(".", ",")} %` : `${v.toFixed(1)}%`);
+
+/** One card per anomaly type: its share of all anomalies (the cards add up to 100%). Click = filter the list. */
+function TypeCards({ shares, selected, onPick }: { shares: TypeShare[]; selected: string; onPick: (type: string) => void }) {
+  const total = shares.reduce((n, s) => n + s.count, 0);
+  return (
+    <div className="type-cards" role="list" aria-label={t("Share of each anomaly type")}>
+      {shares.map((s) => (
+        <button key={s.anomaly_type} type="button" role="listitem"
+          className={`type-card ${selected === s.anomaly_type ? "active" : ""}`}
+          aria-pressed={selected === s.anomaly_type} onClick={() => onPick(s.anomaly_type)}
+          title={selected === s.anomaly_type ? t("Show every type again") : t("Show only this type")}>
+          <span className="type-card-label">{s.type_label}</span>
+          <span className="type-card-pct">{fmtShare(s.share_pct)}</span>
+          <span className="type-card-bar"><span style={{ width: `${s.share_pct}%` }} /></span>
+          <span className="type-card-count">{t("{n} of {total} anomalies", { n: s.count, total })}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Anomalies() {
   const { filters, meta } = useFilters();
   const nav = useNavigate();
@@ -53,7 +76,7 @@ export default function Anomalies() {
   const [sort, setSort] = useState("severity");
   const [page, setPage] = useState(1);
   const [state, setState] = useState("");
-  const { data, error, loading, reload } = useApi<Page<Episode>>(`/anomalies${query({
+  const { data, error, loading, reload } = useApi<Page<Episode> & { by_type?: TypeShare[] }>(`/anomalies${query({
     start: filters.start, end: filters.end, category: filters.category, criticality, anomaly_type: type,
     merchant_id: merchant, sort, page: state ? 1 : page, page_size: state ? 200 : 25,
   })}`, { topics: ["scores"], start: filters.start, end: filters.end, category: filters.category });
@@ -68,6 +91,9 @@ export default function Anomalies() {
   return (
     <div>
       <PageHeader title={t("Detected anomalies")} subtitle={t("Every anomaly in priority order (most urgent first). Open one to see what happened and what to do; set its status here or on its page.")} />
+      {(data?.by_type ?? []).length > 0 && (
+        <TypeCards shares={data!.by_type!} selected={type} onPick={(k) => reset(setType)(k === type ? "" : k)} />
+      )}
       <Card>
         <div className="toolbar">
           <select aria-label={t("Criticality")} value={criticality} onChange={(e) => reset(setCriticality)(e.target.value)}>

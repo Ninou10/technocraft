@@ -48,6 +48,23 @@ def indicators(d: MerchantDay, anomaly_type: str, lang: str = "en") -> list[dict
             for k, label, obs, ref, unit in rows]
 
 
+def type_shares(db: Session, cond: list, lang: str) -> list[dict]:
+    """Anomalies (episodes) per type under the list's filters, with each type's share of the total to one decimal,
+    adding up to exactly 100.0 (largest remainder on tenths of a percent), most frequent type first."""
+    rows = db.execute(select(Episode.anomaly_type, func.count()).where(*cond).group_by(Episode.anomaly_type)).all()
+    total = sum(n for _, n in rows)
+    if not total:
+        return []
+    exact = {t: 1000 * n / total for t, n in rows}          # in tenths of a percent
+    tenths = {t: int(v) for t, v in exact.items()}
+    counts = dict(rows)
+    left = 1000 - sum(tenths.values())
+    for t in sorted(exact, key=lambda t: (-(exact[t] - tenths[t]), -counts[t], t))[:left]:
+        tenths[t] += 1
+    return sorted(({"anomaly_type": t, "type_label": i18n.type_name(t, lang), "count": n, "share_pct": tenths[t] / 10}
+                   for t, n in rows), key=lambda r: (-r["count"], r["anomaly_type"]))
+
+
 @router.get("")
 def list_anomalies(start: date | None = None, end: date | None = None,
                    merchant_id: str | None = Query(None, pattern=MERCHANT_ID),
@@ -59,17 +76,19 @@ def list_anomalies(start: date | None = None, end: date | None = None,
     """Return the episodes overlapping the period, filtered, sorted and paginated."""
     s, e = resolve_period(db, start, end)
     cond = [Episode.start_date <= e, Episode.end_date >= s]
-    for col, val in ((Episode.merchant_id, merchant_id), (Episode.category, category),
-                     (Episode.anomaly_type, anomaly_type), (Episode.criticality, criticality)):
+    for col, val in ((Episode.merchant_id, merchant_id), (Episode.category, category), (Episode.criticality, criticality)):
         if val:
             cond.append(col == val)
+    by_type = type_shares(db, cond, lang)      # every type, whatever type is selected: the cards above the list
+    if anomaly_type:
+        cond.append(Episode.anomaly_type == anomaly_type)
     total = db.scalar(select(func.count()).select_from(Episode).where(*cond)) or 0
     order = ((Episode.priority_rank, Episode.id) if sort == "severity"  # the priority queue's order (pipeline.py)
              else (Episode.end_date.desc(), Episode.priority_rank))
     items = db.scalars(select(Episode).where(*cond).order_by(*order)
                        .offset((page - 1) * page_size).limit(page_size)).all()
     return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
-            "items": [episode_out(x, lang) for x in items]}
+            "by_type": by_type, "items": [episode_out(x, lang) for x in items]}
 
 
 @router.get("/{episode_id}")
