@@ -45,11 +45,12 @@ export default function Rules() {
         {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
           <div className={loading ? "dim" : ""}>
             <table className="table">
-              <thead><tr><th>Level</th><th>Rule</th><th>Merchant</th><th>Date</th><th className="num">Payments</th><th>Detail</th></tr></thead>
+              <thead><tr><th>Level</th><th>Type</th><th>Rule</th><th>Merchant</th><th>Date</th><th className="num">Payments</th><th>Detail</th></tr></thead>
               <tbody>
                 {data.items.map((a) => (
                   <tr key={`${a.rule}-${a.merchant_id}-${a.date}`}>
                     <td><Badge level={a.criticality} /></td>
+                    <td className="muted">{a.catalog_id}</td>
                     <td>{RULE_LABEL[a.rule] || a.rule}</td>
                     <td><Link to={`/merchants/${a.merchant_id}`}><strong>{a.merchant_id}</strong></Link></td>
                     <td>{fmtDate(a.date)}</td>

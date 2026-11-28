@@ -2,6 +2,7 @@
 y_pred_anomalies.csv: a rule says "this breaks a policy", an anomaly says "this merchant behaves unlike itself".
 
     CONTACTLESS_CAP  accepted contactless payment above the cap (team rule: any amount above it is CRITICAL)
+    FOOD_AMOUNT_LIMIT  accepted Food & Dining payment above 25,000 DZD (team rule: the further above, the more critical)
     DOUBLE_RECORD    one payment recorded twice a few seconds apart (merged by cleaning): possible duplicate charge
     RETRY_DECLINED   a declined payment retried by the same card at the same merchant within 10 minutes
     ZERO_OR_TINY_AMOUNT  accepted payment of 0 DZD or implausibly small for this merchant (flagged, never dropped)
@@ -15,6 +16,9 @@ import pandas as pd
 
 RULES = {
     "CONTACTLESS_CAP": {"enabled": True, "cap_dzd": 2500, "criticality": "CRITICAL"},
+    # team rule ("ta3 lfood"): nobody pays 50,000 DZD for food. Level from how far above the limit (models/priority.py
+    # food_limit_score: x1 LOW 20, x3 MEDIUM 40, x9 HIGH 60, x27 CRITICAL 80). Measured: 1 payment in X_train, 0 in X_test.
+    "FOOD_AMOUNT_LIMIT": {"enabled": True, "category": "Food & Dining", "limit_dzd": 25000},
     "DOUBLE_RECORD": {"enabled": True, "criticality": "MEDIUM"},
     "RETRY_DECLINED": {"enabled": True, "criticality": "LOW"},
     "ZERO_OR_TINY_AMOUNT": {"enabled": True, "criticality": "LOW"},
@@ -68,7 +72,8 @@ def rule_alerts(tx: pd.DataFrame, history: pd.DataFrame | None = None) -> tuple[
         nfc = tx["payment_channel"].astype(str).str.startswith("Contactless") & tx["transaction_status"].eq("Accepted")
         over = nfc & tx["amount"].gt(cap)
         share = float(over.sum() / max(nfc.sum(), 1))
-        g = tx[over].groupby(key).agg(n=("amount", "size"), max_amount=("amount", "max")).reset_index()
+        g = tx[over].groupby(key).agg(n=("amount", "size"), max_amount=("amount", "max"),
+                                      over_amount=("amount", "sum")).reset_index()
         g["rule"], g["criticality"] = "CONTACTLESS_CAP", RULES["CONTACTLESS_CAP"]["criticality"]
         g["detail"] = g.apply(lambda r: f"{int(r['n'])} accepted contactless payment(s) above {cap:,} DZD "
                                         f"(largest {r['max_amount']:,.0f} DZD)".replace(",", " "), axis=1)
@@ -80,6 +85,18 @@ def rule_alerts(tx: pd.DataFrame, history: pd.DataFrame | None = None) -> tuple[
                                      f"{tx.loc[over, 'merchant_id'].nunique()} merchants: the cap is not applied in "
                                      f"this data or its value is different. Check the cap before alerting merchants."
                                      .replace(",", " ")})
+    if RULES["FOOD_AMOUNT_LIMIT"]["enabled"]:
+        cfg_f = RULES["FOOD_AMOUNT_LIMIT"]
+        over = (tx["merchant_category"].eq(cfg_f["category"]) & tx["transaction_status"].eq("Accepted")
+                & tx["amount"].gt(cfg_f["limit_dzd"]))
+        g = tx[over].groupby(key).agg(n=("amount", "size"), max_amount=("amount", "max"),
+                                      over_amount=("amount", "sum")).reset_index()
+        g["rule"] = "FOOD_AMOUNT_LIMIT"
+        g["criticality"] = ""   # set from the distance above the limit (models/priority.py rule_anomalies)
+        g["detail"] = [f"{int(r.n)} accepted Food & Dining payment(s) above {cfg_f['limit_dzd']:,} DZD (largest "
+                       f"{r.max_amount:,.0f} DZD, x{r.max_amount / cfg_f['limit_dzd']:.1f} the limit)".replace(",", " ")
+                       for r in g.itertuples()]
+        rows.append(g)
     if RULES["DOUBLE_RECORD"]["enabled"] and "dup_count" in tx:
         d = tx[tx["dup_count"].fillna(1).astype(int) > 1]
         g = d.groupby(key).agg(n=("dup_count", lambda s: int((s - 1).sum())), max_amount=("amount", "max")).reset_index()
@@ -112,5 +129,8 @@ def rule_alerts(tx: pd.DataFrame, history: pd.DataFrame | None = None) -> tuple[
         hit["detail"] = [f"refunds and cancellations worth {r['sum']:,.0f} DZD vs {r['sales']:,.0f} DZD of accepted sales"
                          .replace(",", " ") for _, r in hit.iterrows()]
         rows.append(hit[key + ["n", "max_amount", "rule", "criticality", "detail"]])
-    out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=key + ["rule", "n", "criticality", "detail"])
-    return out[key + ["rule", "n", "max_amount", "criticality", "detail"]], findings
+    cols = key + ["rule", "n", "max_amount", "over_amount", "criticality", "detail"]
+    out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=cols)
+    out = out.reindex(columns=cols)
+    out["over_amount"] = out["over_amount"].fillna(0.0)
+    return out, findings

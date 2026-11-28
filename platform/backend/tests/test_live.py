@@ -137,11 +137,7 @@ def test_feed_appends_and_rescores_only_what_changed(client, admin_headers, bank
     assert set(days1.loc[days1["date"] >= "2026-11-14", "date"]) == {"2026-11-14", "2026-11-15"}  # the open day is not scored
     assert client.get("/api/meta", headers=admin_headers).json()["date_max"] == "2026-11-16"
     change = st["changes"][-1]
-    # round-3 severity is per episode: an episode still open on 13 Nov is re-rated when 14 Nov arrives (flags and
-    # scores of shown days do not move, checked above), so the change range starts at that episode's first day
-    reopened = eps1.loc[eps1["end"] >= "2026-11-13", "start"].min()
-    assert {"tx", "scores", "meta"} <= set(change["topics"])
-    assert change["dates"] == [min(reopened, "2026-11-14"), "2026-11-16"]
+    assert {"tx", "scores", "meta"} <= set(change["topics"]) and change["dates"] == ["2026-11-14", "2026-11-16"]
 
     version = st["version"]
     assert live.refresh("timer")["status"] == "no-change"

@@ -1,402 +1,402 @@
-merchant_id,date,rule,n,max_amount,criticality,detail
-MER-1247,2026-10-25,CATEGORY_AMOUNT_SPIKE,1,356853.36,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 356 853 DZD  +704% over Q3; ISOLATED (1 day(s) in 7)
-MER-1247,2026-10-26,CATEGORY_AMOUNT_SPIKE,2,228389.38,MEDIUM,2 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 228 389 DZD  +414% over Q3; REPEATED_WARNING (2 day(s) in 7)
-MER-1247,2026-10-28,CATEGORY_AMOUNT_SPIKE,1,353359.77,HIGH,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 353 360 DZD  +696% over Q3; RECURRING (3 day(s) in 7)
-MER-1247,2026-11-04,CATEGORY_AMOUNT_SPIKE,1,224603.39,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 224 603 DZD  +406% over Q3; ISOLATED (1 day(s) in 7)
-MER-1247,2026-11-05,CATEGORY_AMOUNT_SPIKE,1,234241.55,MEDIUM,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 234 242 DZD  +428% over Q3; REPEATED_WARNING (2 day(s) in 7)
-MER-1247,2026-11-13,CATEGORY_AMOUNT_SPIKE,1,314403.5,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 314 404 DZD  +608% over Q3; ISOLATED (1 day(s) in 7)
-MER-1988,2026-11-08,CATEGORY_AMOUNT_SPIKE,1,40370.81,LOW,1 payment(s) above the category limit 39 411 DZD (Q3 8 598); largest 40 371 DZD  +370% over Q3; ISOLATED (1 day(s) in 7)
-MER-2235,2026-11-10,CATEGORY_AMOUNT_SPIKE,1,604607.42,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 604 607 DZD  +1262% over Q3; ISOLATED (1 day(s) in 7)
-MER-2482,2026-10-29,CATEGORY_AMOUNT_SPIKE,1,70905.89,LOW,1 payment(s) above the category limit 65 334 DZD (Q3 14 255); largest 70 906 DZD  +397% over Q3; ISOLATED (1 day(s) in 7)
-MER-3717,2026-11-07,CATEGORY_AMOUNT_SPIKE,1,39534.52,LOW,1 payment(s) above the category limit 39 411 DZD (Q3 8 598); largest 39 535 DZD  +360% over Q3; ISOLATED (1 day(s) in 7)
-MER-5199,2026-11-08,CATEGORY_AMOUNT_SPIKE,1,33895.53,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 33 896 DZD  +837% over Q3; ISOLATED (1 day(s) in 7)
-MER-5446,2026-10-27,CATEGORY_AMOUNT_SPIKE,1,77576.69,LOW,1 payment(s) above the category limit 65 334 DZD (Q3 14 255); largest 77 577 DZD  +444% over Q3; ISOLATED (1 day(s) in 7)
-MER-6928,2026-11-12,CATEGORY_AMOUNT_SPIKE,1,37884.74,LOW,1 payment(s) above the category limit 32 590 DZD (Q3 7 299); largest 37 885 DZD  +419% over Q3; ISOLATED (1 day(s) in 7)
-MER-7422,2026-11-01,CATEGORY_AMOUNT_SPIKE,1,358220.86,LOW,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 358 221 DZD  +565% over Q3; ISOLATED (1 day(s) in 7)
-MER-7422,2026-11-03,CATEGORY_AMOUNT_SPIKE,1,313247.28,MEDIUM,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 313 247 DZD  +482% over Q3; REPEATED_WARNING (2 day(s) in 7)
-MER-8410,2026-11-04,CATEGORY_AMOUNT_SPIKE,1,17774.68,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 17 775 DZD  +391% over Q3; ISOLATED (1 day(s) in 7)
-MER-8657,2026-11-02,CATEGORY_AMOUNT_SPIKE,1,447787.72,LOW,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 447 788 DZD  +731% over Q3; ISOLATED (1 day(s) in 7)
-MER-8657,2026-11-09,CATEGORY_AMOUNT_SPIKE,2,332226.73,LOW,2 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 332 227 DZD  +517% over Q3; ISOLATED (1 day(s) in 7)
-MER-8657,2026-11-10,CATEGORY_AMOUNT_SPIKE,1,331210.29,MEDIUM,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 331 210 DZD  +515% over Q3; REPEATED_WARNING (2 day(s) in 7)
-MER-8657,2026-11-11,CATEGORY_AMOUNT_SPIKE,1,282526.84,HIGH,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 282 527 DZD  +425% over Q3; RECURRING (3 day(s) in 7)
-MER-8657,2026-11-13,CATEGORY_AMOUNT_SPIKE,1,396632.73,HIGH,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 396 633 DZD  +636% over Q3; RECURRING (4 day(s) in 7)
-MER-8904,2026-11-01,CATEGORY_AMOUNT_SPIKE,1,16869.69,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 16 870 DZD  +366% over Q3; ISOLATED (1 day(s) in 7)
-MER-1000,2026-10-25,CONTACTLESS_CAP,1,20912.45,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 20 912 DZD)
-MER-1000,2026-10-26,CONTACTLESS_CAP,3,123433.93,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 123 434 DZD)
-MER-1000,2026-10-28,CONTACTLESS_CAP,1,19724.29,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 19 724 DZD)
-MER-1000,2026-10-29,CONTACTLESS_CAP,1,30982.31,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 30 982 DZD)
-MER-1000,2026-10-31,CONTACTLESS_CAP,2,25283.94,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 25 284 DZD)
-MER-1000,2026-11-01,CONTACTLESS_CAP,1,40998.67,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 40 999 DZD)
-MER-1000,2026-11-07,CONTACTLESS_CAP,2,13781.92,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 13 782 DZD)
-MER-1000,2026-11-08,CONTACTLESS_CAP,2,51344.15,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 51 344 DZD)
-MER-1000,2026-11-09,CONTACTLESS_CAP,2,46835.12,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 46 835 DZD)
-MER-1000,2026-11-11,CONTACTLESS_CAP,1,55101.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 55 102 DZD)
-MER-1247,2026-10-30,CONTACTLESS_CAP,1,48538.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 48 538 DZD)
-MER-1247,2026-11-02,CONTACTLESS_CAP,2,27365.89,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 27 366 DZD)
-MER-1247,2026-11-03,CONTACTLESS_CAP,1,73967.42,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 73 967 DZD)
-MER-1247,2026-11-05,CONTACTLESS_CAP,3,38391.51,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 38 392 DZD)
-MER-1247,2026-11-06,CONTACTLESS_CAP,1,24077.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 077 DZD)
-MER-1247,2026-11-11,CONTACTLESS_CAP,1,54189.38,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 54 189 DZD)
-MER-1247,2026-11-13,CONTACTLESS_CAP,1,35540.39,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 35 540 DZD)
-MER-1494,2026-10-28,CONTACTLESS_CAP,3,8650.77,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 8 651 DZD)
-MER-1494,2026-10-29,CONTACTLESS_CAP,2,11580.59,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 11 581 DZD)
-MER-1494,2026-10-30,CONTACTLESS_CAP,2,5915.01,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 915 DZD)
-MER-1494,2026-11-04,CONTACTLESS_CAP,2,6985.86,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 986 DZD)
-MER-1494,2026-11-05,CONTACTLESS_CAP,1,12309.58,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 310 DZD)
-MER-1494,2026-11-06,CONTACTLESS_CAP,2,22380.29,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 22 380 DZD)
-MER-1494,2026-11-09,CONTACTLESS_CAP,1,18567.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 568 DZD)
-MER-1494,2026-11-10,CONTACTLESS_CAP,1,19408.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 19 408 DZD)
-MER-1494,2026-11-11,CONTACTLESS_CAP,1,25160.46,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 25 160 DZD)
-MER-1741,2026-10-25,CONTACTLESS_CAP,1,14406.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 407 DZD)
-MER-1741,2026-10-27,CONTACTLESS_CAP,1,13111.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 112 DZD)
-MER-1741,2026-10-29,CONTACTLESS_CAP,2,11971.09,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 11 971 DZD)
-MER-1741,2026-10-30,CONTACTLESS_CAP,1,3477.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 477 DZD)
-MER-1741,2026-10-31,CONTACTLESS_CAP,1,5063.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 064 DZD)
-MER-1741,2026-11-02,CONTACTLESS_CAP,1,5866.85,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 867 DZD)
-MER-1741,2026-11-03,CONTACTLESS_CAP,1,10773.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 774 DZD)
-MER-1741,2026-11-04,CONTACTLESS_CAP,1,6085.49,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 085 DZD)
-MER-1741,2026-11-06,CONTACTLESS_CAP,1,11716.39,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 716 DZD)
-MER-1741,2026-11-07,CONTACTLESS_CAP,1,11884.09,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 884 DZD)
-MER-1741,2026-11-08,CONTACTLESS_CAP,1,7877.36,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 877 DZD)
-MER-1741,2026-11-09,CONTACTLESS_CAP,1,18038.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 038 DZD)
-MER-1741,2026-11-10,CONTACTLESS_CAP,1,8238.83,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 239 DZD)
-MER-1741,2026-11-11,CONTACTLESS_CAP,1,10112.7,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 113 DZD)
-MER-1988,2026-10-26,CONTACTLESS_CAP,1,5560.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 560 DZD)
-MER-1988,2026-10-28,CONTACTLESS_CAP,1,6317.76,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 318 DZD)
-MER-1988,2026-11-04,CONTACTLESS_CAP,1,6914.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 914 DZD)
-MER-1988,2026-11-05,CONTACTLESS_CAP,2,6175.42,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 175 DZD)
-MER-1988,2026-11-06,CONTACTLESS_CAP,1,7525.14,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 525 DZD)
-MER-1988,2026-11-08,CONTACTLESS_CAP,2,8848.22,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 848 DZD)
-MER-1988,2026-11-10,CONTACTLESS_CAP,1,3190.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 191 DZD)
-MER-1988,2026-11-11,CONTACTLESS_CAP,2,6458.6,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 459 DZD)
-MER-2235,2026-10-30,CONTACTLESS_CAP,1,24653.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 654 DZD)
-MER-2482,2026-10-25,CONTACTLESS_CAP,1,9541.29,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 541 DZD)
-MER-2482,2026-10-27,CONTACTLESS_CAP,1,4723.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 723 DZD)
-MER-2482,2026-10-31,CONTACTLESS_CAP,1,11856.98,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 857 DZD)
-MER-2482,2026-11-06,CONTACTLESS_CAP,1,7009.95,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 010 DZD)
-MER-2482,2026-11-08,CONTACTLESS_CAP,1,4496.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 497 DZD)
-MER-2482,2026-11-09,CONTACTLESS_CAP,1,11264.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 265 DZD)
-MER-2729,2026-10-25,CONTACTLESS_CAP,1,10641.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 641 DZD)
-MER-2729,2026-10-26,CONTACTLESS_CAP,2,7956.81,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 957 DZD)
-MER-2729,2026-10-27,CONTACTLESS_CAP,1,2944.01,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 944 DZD)
-MER-2729,2026-10-28,CONTACTLESS_CAP,6,12579.28,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 12 579 DZD)
-MER-2729,2026-10-29,CONTACTLESS_CAP,5,6549.55,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 550 DZD)
-MER-2729,2026-10-30,CONTACTLESS_CAP,1,15332.46,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 332 DZD)
-MER-2729,2026-11-01,CONTACTLESS_CAP,3,5944.79,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 945 DZD)
-MER-2729,2026-11-05,CONTACTLESS_CAP,2,6824.83,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 825 DZD)
-MER-2729,2026-11-06,CONTACTLESS_CAP,3,3851.87,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 852 DZD)
-MER-2729,2026-11-07,CONTACTLESS_CAP,2,8845.43,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 845 DZD)
-MER-2729,2026-11-08,CONTACTLESS_CAP,2,3406.82,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 407 DZD)
-MER-2729,2026-11-09,CONTACTLESS_CAP,4,16245.41,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 16 245 DZD)
-MER-2729,2026-11-10,CONTACTLESS_CAP,1,4188.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 188 DZD)
-MER-2729,2026-11-11,CONTACTLESS_CAP,3,9738.7,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 9 739 DZD)
-MER-2729,2026-11-12,CONTACTLESS_CAP,2,19752.68,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 19 753 DZD)
-MER-2729,2026-11-13,CONTACTLESS_CAP,2,7726.42,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 726 DZD)
-MER-2976,2026-10-25,CONTACTLESS_CAP,2,8182.85,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 183 DZD)
-MER-2976,2026-10-26,CONTACTLESS_CAP,3,7955.03,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 955 DZD)
-MER-2976,2026-10-28,CONTACTLESS_CAP,1,7816.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 816 DZD)
-MER-2976,2026-10-30,CONTACTLESS_CAP,1,13745.61,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 746 DZD)
-MER-2976,2026-11-05,CONTACTLESS_CAP,2,8719.25,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 719 DZD)
-MER-2976,2026-11-07,CONTACTLESS_CAP,1,3750.32,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 750 DZD)
-MER-2976,2026-11-12,CONTACTLESS_CAP,2,5091.06,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 091 DZD)
-MER-2976,2026-11-13,CONTACTLESS_CAP,2,7124.42,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 124 DZD)
-MER-3223,2026-10-26,CONTACTLESS_CAP,2,5141.58,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 142 DZD)
-MER-3223,2026-10-27,CONTACTLESS_CAP,1,4968.16,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 968 DZD)
-MER-3223,2026-10-28,CONTACTLESS_CAP,2,6912.45,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 912 DZD)
-MER-3223,2026-10-30,CONTACTLESS_CAP,2,9315.38,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 315 DZD)
-MER-3223,2026-10-31,CONTACTLESS_CAP,1,5479.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 480 DZD)
-MER-3223,2026-11-01,CONTACTLESS_CAP,1,7962.51,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 963 DZD)
-MER-3223,2026-11-02,CONTACTLESS_CAP,1,5313.5,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 314 DZD)
-MER-3223,2026-11-03,CONTACTLESS_CAP,1,11457.18,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 457 DZD)
-MER-3223,2026-11-04,CONTACTLESS_CAP,1,4240.84,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 241 DZD)
-MER-3223,2026-11-05,CONTACTLESS_CAP,1,21445.2,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 445 DZD)
-MER-3223,2026-11-07,CONTACTLESS_CAP,3,7915.26,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 915 DZD)
-MER-3223,2026-11-10,CONTACTLESS_CAP,1,6116.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 117 DZD)
-MER-3223,2026-11-12,CONTACTLESS_CAP,3,9951.87,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 9 952 DZD)
-MER-3223,2026-11-13,CONTACTLESS_CAP,2,3703.89,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 704 DZD)
-MER-3470,2026-11-04,CONTACTLESS_CAP,3,10545.98,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 10 546 DZD)
-MER-3470,2026-11-07,CONTACTLESS_CAP,1,4318.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 319 DZD)
-MER-3470,2026-11-09,CONTACTLESS_CAP,1,14731.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 732 DZD)
-MER-3470,2026-11-11,CONTACTLESS_CAP,1,18610.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 610 DZD)
-MER-3470,2026-11-13,CONTACTLESS_CAP,1,6324.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 325 DZD)
-MER-3717,2026-11-10,CONTACTLESS_CAP,1,12530.14,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 530 DZD)
-MER-3964,2026-10-25,CONTACTLESS_CAP,3,34251.21,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 34 251 DZD)
-MER-3964,2026-10-26,CONTACTLESS_CAP,3,46726.5,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 46 726 DZD)
-MER-3964,2026-10-27,CONTACTLESS_CAP,4,49402.3,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 49 402 DZD)
-MER-3964,2026-10-28,CONTACTLESS_CAP,2,24046.25,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 24 046 DZD)
-MER-3964,2026-10-29,CONTACTLESS_CAP,4,32433.93,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 32 434 DZD)
-MER-3964,2026-10-30,CONTACTLESS_CAP,7,60390.61,CRITICAL,7 accepted contactless payment(s) above 2 500 DZD (largest 60 391 DZD)
-MER-3964,2026-10-31,CONTACTLESS_CAP,8,52236.08,CRITICAL,8 accepted contactless payment(s) above 2 500 DZD (largest 52 236 DZD)
-MER-3964,2026-11-01,CONTACTLESS_CAP,2,14786.25,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 14 786 DZD)
-MER-3964,2026-11-02,CONTACTLESS_CAP,6,159529.36,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 159 529 DZD)
-MER-3964,2026-11-03,CONTACTLESS_CAP,4,68091.81,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 68 092 DZD)
-MER-3964,2026-11-04,CONTACTLESS_CAP,6,37464.82,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 37 465 DZD)
-MER-3964,2026-11-05,CONTACTLESS_CAP,4,89363.35,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 89 363 DZD)
-MER-3964,2026-11-06,CONTACTLESS_CAP,11,50476.36,CRITICAL,11 accepted contactless payment(s) above 2 500 DZD (largest 50 476 DZD)
-MER-3964,2026-11-07,CONTACTLESS_CAP,6,49844.88,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 49 845 DZD)
-MER-3964,2026-11-08,CONTACTLESS_CAP,6,67784.46,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 67 784 DZD)
-MER-3964,2026-11-09,CONTACTLESS_CAP,4,76071.2,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 76 071 DZD)
-MER-3964,2026-11-10,CONTACTLESS_CAP,5,79664.25,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 79 664 DZD)
-MER-3964,2026-11-11,CONTACTLESS_CAP,5,66340.47,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 66 340 DZD)
-MER-3964,2026-11-12,CONTACTLESS_CAP,4,34293.65,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 34 294 DZD)
-MER-3964,2026-11-13,CONTACTLESS_CAP,2,124377.91,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 124 378 DZD)
-MER-4458,2026-10-25,CONTACTLESS_CAP,1,3915.38,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 915 DZD)
-MER-4458,2026-10-26,CONTACTLESS_CAP,2,6708.17,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 708 DZD)
-MER-4458,2026-10-27,CONTACTLESS_CAP,2,8082.42,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 082 DZD)
-MER-4458,2026-10-28,CONTACTLESS_CAP,1,4050.34,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 050 DZD)
-MER-4458,2026-10-30,CONTACTLESS_CAP,1,4686.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 686 DZD)
-MER-4458,2026-10-31,CONTACTLESS_CAP,2,12799.07,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 799 DZD)
-MER-4458,2026-11-02,CONTACTLESS_CAP,1,3202.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 202 DZD)
-MER-4458,2026-11-04,CONTACTLESS_CAP,2,17894.21,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 17 894 DZD)
-MER-4458,2026-11-05,CONTACTLESS_CAP,1,10070.12,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 070 DZD)
-MER-4458,2026-11-06,CONTACTLESS_CAP,4,13191.87,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 13 192 DZD)
-MER-4458,2026-11-07,CONTACTLESS_CAP,3,7106.46,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 106 DZD)
-MER-4458,2026-11-08,CONTACTLESS_CAP,3,8643.03,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 8 643 DZD)
-MER-4458,2026-11-09,CONTACTLESS_CAP,2,12308.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 309 DZD)
-MER-4458,2026-11-10,CONTACTLESS_CAP,3,6372.19,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 372 DZD)
-MER-4458,2026-11-11,CONTACTLESS_CAP,2,17359.3,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 17 359 DZD)
-MER-4458,2026-11-12,CONTACTLESS_CAP,1,3847.63,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 848 DZD)
-MER-4458,2026-11-13,CONTACTLESS_CAP,1,10500.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 501 DZD)
-MER-4705,2026-10-26,CONTACTLESS_CAP,1,14278.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 278 DZD)
-MER-4705,2026-10-27,CONTACTLESS_CAP,1,12067.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 067 DZD)
-MER-4705,2026-10-28,CONTACTLESS_CAP,1,14019.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 019 DZD)
-MER-4705,2026-11-04,CONTACTLESS_CAP,1,8210.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 210 DZD)
-MER-4705,2026-11-06,CONTACTLESS_CAP,1,4283.93,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 284 DZD)
-MER-4705,2026-11-08,CONTACTLESS_CAP,1,5499.91,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 500 DZD)
-MER-4705,2026-11-11,CONTACTLESS_CAP,1,7788.19,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 788 DZD)
-MER-4705,2026-11-12,CONTACTLESS_CAP,1,8053.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 053 DZD)
-MER-4952,2026-10-25,CONTACTLESS_CAP,2,12439.2,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 439 DZD)
-MER-4952,2026-10-26,CONTACTLESS_CAP,2,63529.73,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 530 DZD)
-MER-4952,2026-10-27,CONTACTLESS_CAP,3,32078.35,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 32 078 DZD)
-MER-4952,2026-10-28,CONTACTLESS_CAP,2,88438.78,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 88 439 DZD)
-MER-4952,2026-10-29,CONTACTLESS_CAP,3,51456.81,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 51 457 DZD)
-MER-4952,2026-10-30,CONTACTLESS_CAP,2,63669.41,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 669 DZD)
-MER-4952,2026-10-31,CONTACTLESS_CAP,3,29310.27,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 29 310 DZD)
-MER-4952,2026-11-02,CONTACTLESS_CAP,5,51051.7,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 51 052 DZD)
-MER-4952,2026-11-03,CONTACTLESS_CAP,2,20977.15,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 20 977 DZD)
-MER-4952,2026-11-04,CONTACTLESS_CAP,5,34624.58,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 34 625 DZD)
-MER-4952,2026-11-05,CONTACTLESS_CAP,3,62146.47,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 62 146 DZD)
-MER-4952,2026-11-06,CONTACTLESS_CAP,5,132134.82,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 132 135 DZD)
-MER-4952,2026-11-07,CONTACTLESS_CAP,3,37473.97,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 37 474 DZD)
-MER-4952,2026-11-08,CONTACTLESS_CAP,1,46754.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 755 DZD)
-MER-4952,2026-11-09,CONTACTLESS_CAP,5,36581.89,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 36 582 DZD)
-MER-4952,2026-11-10,CONTACTLESS_CAP,2,39395.8,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 39 396 DZD)
-MER-4952,2026-11-11,CONTACTLESS_CAP,2,63950.5,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 950 DZD)
-MER-4952,2026-11-13,CONTACTLESS_CAP,2,24449.42,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 24 449 DZD)
-MER-5199,2026-10-26,CONTACTLESS_CAP,2,2732.59,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 2 733 DZD)
-MER-5199,2026-10-27,CONTACTLESS_CAP,1,5744.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 744 DZD)
-MER-5199,2026-10-28,CONTACTLESS_CAP,1,3558.76,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 559 DZD)
-MER-5199,2026-10-31,CONTACTLESS_CAP,2,3118.51,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 119 DZD)
-MER-5199,2026-11-03,CONTACTLESS_CAP,1,3860.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 860 DZD)
-MER-5199,2026-11-04,CONTACTLESS_CAP,2,6758.02,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 758 DZD)
-MER-5199,2026-11-09,CONTACTLESS_CAP,1,2860.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 861 DZD)
-MER-5199,2026-11-10,CONTACTLESS_CAP,1,5066.07,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 066 DZD)
-MER-5446,2026-10-25,CONTACTLESS_CAP,2,25943.01,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 25 943 DZD)
-MER-5446,2026-10-29,CONTACTLESS_CAP,2,22119.37,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 22 119 DZD)
-MER-5446,2026-10-30,CONTACTLESS_CAP,2,10979.33,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 10 979 DZD)
-MER-5446,2026-10-31,CONTACTLESS_CAP,1,4186.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 186 DZD)
-MER-5446,2026-11-02,CONTACTLESS_CAP,1,4434.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 434 DZD)
-MER-5446,2026-11-06,CONTACTLESS_CAP,1,7301.67,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 302 DZD)
-MER-5446,2026-11-10,CONTACTLESS_CAP,1,14350.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 350 DZD)
-MER-5446,2026-11-11,CONTACTLESS_CAP,1,10985.72,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 986 DZD)
-MER-5446,2026-11-13,CONTACTLESS_CAP,2,7821.95,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 822 DZD)
-MER-5693,2026-10-27,CONTACTLESS_CAP,1,2997.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 998 DZD)
-MER-5693,2026-11-02,CONTACTLESS_CAP,2,4291.94,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 292 DZD)
-MER-5693,2026-11-08,CONTACTLESS_CAP,1,5903.78,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 904 DZD)
-MER-5693,2026-11-11,CONTACTLESS_CAP,1,6783.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 784 DZD)
-MER-5940,2026-10-25,CONTACTLESS_CAP,2,12318.31,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 318 DZD)
-MER-5940,2026-10-26,CONTACTLESS_CAP,3,10986.24,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 10 986 DZD)
-MER-5940,2026-10-28,CONTACTLESS_CAP,1,7122.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 123 DZD)
-MER-5940,2026-10-29,CONTACTLESS_CAP,1,21165.73,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 166 DZD)
-MER-5940,2026-10-30,CONTACTLESS_CAP,1,7966.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 966 DZD)
-MER-5940,2026-10-31,CONTACTLESS_CAP,4,47404.0,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 47 404 DZD)
-MER-5940,2026-11-02,CONTACTLESS_CAP,1,9750.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 750 DZD)
-MER-5940,2026-11-03,CONTACTLESS_CAP,1,13005.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 006 DZD)
-MER-5940,2026-11-04,CONTACTLESS_CAP,2,31656.77,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 31 657 DZD)
-MER-5940,2026-11-05,CONTACTLESS_CAP,2,9255.72,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 256 DZD)
-MER-5940,2026-11-07,CONTACTLESS_CAP,4,14156.22,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 14 156 DZD)
-MER-5940,2026-11-08,CONTACTLESS_CAP,2,9397.95,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 398 DZD)
-MER-5940,2026-11-09,CONTACTLESS_CAP,1,15647.83,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 648 DZD)
-MER-5940,2026-11-10,CONTACTLESS_CAP,3,34069.89,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 34 070 DZD)
-MER-5940,2026-11-12,CONTACTLESS_CAP,1,6862.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 862 DZD)
-MER-6060,2026-11-04,CONTACTLESS_CAP,3,7362.98,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 363 DZD)
-MER-6060,2026-11-06,CONTACTLESS_CAP,1,3762.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 762 DZD)
-MER-6060,2026-11-09,CONTACTLESS_CAP,1,4118.68,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 119 DZD)
-MER-6060,2026-11-10,CONTACTLESS_CAP,2,7992.63,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 993 DZD)
-MER-6060,2026-11-11,CONTACTLESS_CAP,1,6433.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 434 DZD)
-MER-6060,2026-11-12,CONTACTLESS_CAP,2,5439.97,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 440 DZD)
-MER-6187,2026-10-25,CONTACTLESS_CAP,1,3235.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 235 DZD)
-MER-6187,2026-10-26,CONTACTLESS_CAP,5,11180.7,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 11 181 DZD)
-MER-6187,2026-10-27,CONTACTLESS_CAP,3,12399.19,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 12 399 DZD)
-MER-6187,2026-10-28,CONTACTLESS_CAP,3,11220.93,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 11 221 DZD)
-MER-6187,2026-10-29,CONTACTLESS_CAP,1,3748.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 748 DZD)
-MER-6187,2026-10-30,CONTACTLESS_CAP,1,2879.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 879 DZD)
-MER-6187,2026-10-31,CONTACTLESS_CAP,4,4954.66,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 4 955 DZD)
-MER-6187,2026-11-03,CONTACTLESS_CAP,4,5798.1,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 5 798 DZD)
-MER-6187,2026-11-04,CONTACTLESS_CAP,1,3468.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 469 DZD)
-MER-6187,2026-11-05,CONTACTLESS_CAP,3,5176.83,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 177 DZD)
-MER-6187,2026-11-06,CONTACTLESS_CAP,3,7723.14,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 723 DZD)
-MER-6187,2026-11-07,CONTACTLESS_CAP,1,6345.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 345 DZD)
-MER-6187,2026-11-08,CONTACTLESS_CAP,1,10665.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 666 DZD)
-MER-6187,2026-11-09,CONTACTLESS_CAP,1,4337.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 337 DZD)
-MER-6187,2026-11-11,CONTACTLESS_CAP,1,2813.62,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 814 DZD)
-MER-6187,2026-11-12,CONTACTLESS_CAP,3,3645.62,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 646 DZD)
-MER-6187,2026-11-13,CONTACTLESS_CAP,1,5204.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 204 DZD)
-MER-6434,2026-10-25,CONTACTLESS_CAP,1,5730.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 731 DZD)
-MER-6434,2026-10-27,CONTACTLESS_CAP,2,10376.48,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 10 376 DZD)
-MER-6434,2026-10-28,CONTACTLESS_CAP,1,7131.95,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 132 DZD)
-MER-6434,2026-10-30,CONTACTLESS_CAP,2,9671.28,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 671 DZD)
-MER-6434,2026-10-31,CONTACTLESS_CAP,1,24520.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 520 DZD)
-MER-6434,2026-11-04,CONTACTLESS_CAP,1,14318.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 318 DZD)
-MER-6434,2026-11-07,CONTACTLESS_CAP,2,8952.19,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 952 DZD)
-MER-6681,2026-10-25,CONTACTLESS_CAP,2,77769.23,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 77 769 DZD)
-MER-6681,2026-10-26,CONTACTLESS_CAP,1,93396.26,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 93 396 DZD)
-MER-6681,2026-10-27,CONTACTLESS_CAP,2,26614.99,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 26 615 DZD)
-MER-6681,2026-10-28,CONTACTLESS_CAP,1,11806.45,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 806 DZD)
-MER-6681,2026-10-29,CONTACTLESS_CAP,2,100968.33,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 100 968 DZD)
-MER-6681,2026-11-01,CONTACTLESS_CAP,2,20447.83,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 20 448 DZD)
-MER-6681,2026-11-02,CONTACTLESS_CAP,2,90165.13,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 90 165 DZD)
-MER-6681,2026-11-03,CONTACTLESS_CAP,1,77037.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 77 037 DZD)
-MER-6681,2026-11-05,CONTACTLESS_CAP,2,29823.31,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 29 823 DZD)
-MER-6681,2026-11-06,CONTACTLESS_CAP,2,69861.34,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 69 861 DZD)
-MER-6681,2026-11-07,CONTACTLESS_CAP,2,68871.6,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 68 872 DZD)
-MER-6681,2026-11-08,CONTACTLESS_CAP,3,90656.0,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 90 656 DZD)
-MER-6681,2026-11-10,CONTACTLESS_CAP,3,69436.01,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 69 436 DZD)
-MER-6681,2026-11-11,CONTACTLESS_CAP,2,30735.02,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 30 735 DZD)
-MER-6681,2026-11-12,CONTACTLESS_CAP,2,55559.91,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 55 560 DZD)
-MER-6681,2026-11-13,CONTACTLESS_CAP,1,31919.57,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 31 920 DZD)
-MER-6928,2026-10-25,CONTACTLESS_CAP,1,5941.7,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 942 DZD)
-MER-6928,2026-10-26,CONTACTLESS_CAP,2,9335.07,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 335 DZD)
-MER-6928,2026-10-31,CONTACTLESS_CAP,1,15544.96,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 545 DZD)
-MER-6928,2026-11-02,CONTACTLESS_CAP,1,9283.9,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 284 DZD)
-MER-6928,2026-11-05,CONTACTLESS_CAP,1,10461.72,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 462 DZD)
-MER-6928,2026-11-09,CONTACTLESS_CAP,1,2545.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 546 DZD)
-MER-6928,2026-11-11,CONTACTLESS_CAP,2,7478.66,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 479 DZD)
-MER-7175,2026-10-30,CONTACTLESS_CAP,2,6149.13,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 149 DZD)
-MER-7175,2026-11-01,CONTACTLESS_CAP,1,5657.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 658 DZD)
-MER-7175,2026-11-02,CONTACTLESS_CAP,1,4865.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 865 DZD)
-MER-7422,2026-10-25,CONTACTLESS_CAP,1,36179.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 36 179 DZD)
-MER-7422,2026-10-26,CONTACTLESS_CAP,1,5521.36,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 521 DZD)
-MER-7422,2026-10-28,CONTACTLESS_CAP,2,65297.73,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 65 298 DZD)
-MER-7422,2026-10-29,CONTACTLESS_CAP,1,42931.85,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 42 932 DZD)
-MER-7422,2026-10-30,CONTACTLESS_CAP,1,11579.87,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 580 DZD)
-MER-7422,2026-10-31,CONTACTLESS_CAP,2,15750.04,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 15 750 DZD)
-MER-7422,2026-11-02,CONTACTLESS_CAP,2,59104.07,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 59 104 DZD)
-MER-7422,2026-11-03,CONTACTLESS_CAP,1,39692.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 39 692 DZD)
-MER-7422,2026-11-05,CONTACTLESS_CAP,1,18729.77,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 730 DZD)
-MER-7422,2026-11-06,CONTACTLESS_CAP,2,38281.38,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 38 281 DZD)
-MER-7422,2026-11-07,CONTACTLESS_CAP,1,20713.62,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 20 714 DZD)
-MER-7422,2026-11-08,CONTACTLESS_CAP,4,29201.04,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 29 201 DZD)
-MER-7422,2026-11-09,CONTACTLESS_CAP,2,23485.48,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 23 485 DZD)
-MER-7422,2026-11-12,CONTACTLESS_CAP,3,55043.8,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 55 044 DZD)
-MER-7422,2026-11-13,CONTACTLESS_CAP,1,123122.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 123 123 DZD)
-MER-7669,2026-10-25,CONTACTLESS_CAP,1,4824.91,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 825 DZD)
-MER-7669,2026-10-26,CONTACTLESS_CAP,1,6821.98,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 822 DZD)
-MER-7669,2026-10-27,CONTACTLESS_CAP,3,6060.68,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 061 DZD)
-MER-7669,2026-10-28,CONTACTLESS_CAP,1,3700.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 701 DZD)
-MER-7669,2026-10-30,CONTACTLESS_CAP,1,7897.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 897 DZD)
-MER-7669,2026-11-02,CONTACTLESS_CAP,1,5189.64,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 190 DZD)
-MER-7669,2026-11-03,CONTACTLESS_CAP,2,5736.98,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 737 DZD)
-MER-7669,2026-11-04,CONTACTLESS_CAP,2,6281.61,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 282 DZD)
-MER-7669,2026-11-06,CONTACTLESS_CAP,3,4041.04,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 4 041 DZD)
-MER-7669,2026-11-07,CONTACTLESS_CAP,1,4281.54,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 282 DZD)
-MER-7669,2026-11-08,CONTACTLESS_CAP,5,9618.71,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 9 619 DZD)
-MER-7669,2026-11-11,CONTACTLESS_CAP,1,4860.21,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 860 DZD)
-MER-7669,2026-11-13,CONTACTLESS_CAP,3,7297.36,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 297 DZD)
-MER-7916,2026-10-25,CONTACTLESS_CAP,4,6410.35,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 6 410 DZD)
-MER-7916,2026-10-26,CONTACTLESS_CAP,3,4607.21,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 4 607 DZD)
-MER-7916,2026-10-27,CONTACTLESS_CAP,1,3534.31,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 534 DZD)
-MER-7916,2026-10-28,CONTACTLESS_CAP,5,3230.41,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 3 230 DZD)
-MER-7916,2026-10-29,CONTACTLESS_CAP,2,5735.57,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 736 DZD)
-MER-7916,2026-10-31,CONTACTLESS_CAP,1,5583.5,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 584 DZD)
-MER-7916,2026-11-01,CONTACTLESS_CAP,1,2582.93,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 583 DZD)
-MER-7916,2026-11-02,CONTACTLESS_CAP,5,13930.47,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 13 930 DZD)
-MER-7916,2026-11-03,CONTACTLESS_CAP,1,2871.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 871 DZD)
-MER-7916,2026-11-04,CONTACTLESS_CAP,1,2528.88,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 529 DZD)
-MER-7916,2026-11-05,CONTACTLESS_CAP,1,7703.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 704 DZD)
-MER-7916,2026-11-06,CONTACTLESS_CAP,1,4830.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 830 DZD)
-MER-7916,2026-11-07,CONTACTLESS_CAP,2,4023.92,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 024 DZD)
-MER-7916,2026-11-08,CONTACTLESS_CAP,1,3780.0,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 780 DZD)
-MER-7916,2026-11-09,CONTACTLESS_CAP,2,4917.65,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 918 DZD)
-MER-7916,2026-11-10,CONTACTLESS_CAP,1,2796.32,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 796 DZD)
-MER-7916,2026-11-11,CONTACTLESS_CAP,1,3301.89,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 302 DZD)
-MER-7916,2026-11-12,CONTACTLESS_CAP,1,3369.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 370 DZD)
-MER-7916,2026-11-13,CONTACTLESS_CAP,2,5508.02,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 508 DZD)
-MER-8163,2026-10-25,CONTACTLESS_CAP,1,5044.37,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 044 DZD)
-MER-8163,2026-10-26,CONTACTLESS_CAP,3,7765.59,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 766 DZD)
-MER-8163,2026-10-27,CONTACTLESS_CAP,2,4545.69,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 546 DZD)
-MER-8163,2026-10-28,CONTACTLESS_CAP,4,4302.03,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 4 302 DZD)
-MER-8163,2026-10-29,CONTACTLESS_CAP,3,5788.05,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 788 DZD)
-MER-8163,2026-10-30,CONTACTLESS_CAP,5,5985.58,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 5 986 DZD)
-MER-8163,2026-10-31,CONTACTLESS_CAP,2,4642.85,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 643 DZD)
-MER-8163,2026-11-01,CONTACTLESS_CAP,2,4410.35,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 410 DZD)
-MER-8163,2026-11-02,CONTACTLESS_CAP,2,3304.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 305 DZD)
-MER-8163,2026-11-03,CONTACTLESS_CAP,2,4836.44,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 836 DZD)
-MER-8163,2026-11-04,CONTACTLESS_CAP,1,4007.33,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 007 DZD)
-MER-8163,2026-11-05,CONTACTLESS_CAP,5,6086.44,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 086 DZD)
-MER-8163,2026-11-06,CONTACTLESS_CAP,5,6874.74,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 875 DZD)
-MER-8163,2026-11-07,CONTACTLESS_CAP,3,5064.84,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 065 DZD)
-MER-8163,2026-11-08,CONTACTLESS_CAP,3,6772.69,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 773 DZD)
-MER-8163,2026-11-09,CONTACTLESS_CAP,1,3569.2,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 569 DZD)
-MER-8163,2026-11-10,CONTACTLESS_CAP,6,5642.22,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 5 642 DZD)
-MER-8163,2026-11-11,CONTACTLESS_CAP,4,3766.44,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 3 766 DZD)
-MER-8163,2026-11-12,CONTACTLESS_CAP,3,6389.29,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 389 DZD)
-MER-8163,2026-11-13,CONTACTLESS_CAP,3,3536.61,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 537 DZD)
-MER-8410,2026-10-28,CONTACTLESS_CAP,1,2841.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 841 DZD)
-MER-8410,2026-10-30,CONTACTLESS_CAP,1,2628.23,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 628 DZD)
-MER-8410,2026-10-31,CONTACTLESS_CAP,2,3124.65,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 125 DZD)
-MER-8410,2026-11-02,CONTACTLESS_CAP,3,3411.29,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 411 DZD)
-MER-8410,2026-11-07,CONTACTLESS_CAP,2,3737.21,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 737 DZD)
-MER-8410,2026-11-08,CONTACTLESS_CAP,1,3654.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 655 DZD)
-MER-8410,2026-11-11,CONTACTLESS_CAP,2,3873.77,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 874 DZD)
-MER-8410,2026-11-13,CONTACTLESS_CAP,2,5473.71,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 474 DZD)
-MER-8657,2026-10-25,CONTACTLESS_CAP,1,64454.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 64 455 DZD)
-MER-8657,2026-10-26,CONTACTLESS_CAP,1,23667.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 23 668 DZD)
-MER-8657,2026-10-27,CONTACTLESS_CAP,1,9419.61,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 420 DZD)
-MER-8657,2026-10-28,CONTACTLESS_CAP,1,46597.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 598 DZD)
-MER-8657,2026-11-01,CONTACTLESS_CAP,2,111396.93,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 111 397 DZD)
-MER-8657,2026-11-04,CONTACTLESS_CAP,1,46975.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 976 DZD)
-MER-8657,2026-11-05,CONTACTLESS_CAP,1,77618.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 77 618 DZD)
-MER-8657,2026-11-06,CONTACTLESS_CAP,1,134061.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 134 062 DZD)
-MER-8657,2026-11-08,CONTACTLESS_CAP,1,21504.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 505 DZD)
-MER-8657,2026-11-10,CONTACTLESS_CAP,1,136176.8,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 136 177 DZD)
-MER-8657,2026-11-13,CONTACTLESS_CAP,1,17524.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 17 524 DZD)
-MER-8904,2026-11-03,CONTACTLESS_CAP,1,8435.81,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 436 DZD)
-MER-8904,2026-11-05,CONTACTLESS_CAP,1,3411.68,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 412 DZD)
-MER-8904,2026-11-06,CONTACTLESS_CAP,1,3712.47,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 712 DZD)
-MER-8904,2026-11-11,CONTACTLESS_CAP,1,3102.87,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 103 DZD)
-MER-8904,2026-11-13,CONTACTLESS_CAP,1,2566.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 566 DZD)
-MER-9151,2026-10-27,CONTACTLESS_CAP,1,3028.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 028 DZD)
-MER-9151,2026-10-28,CONTACTLESS_CAP,1,4428.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 429 DZD)
-MER-9151,2026-10-29,CONTACTLESS_CAP,1,5857.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 857 DZD)
-MER-9151,2026-10-31,CONTACTLESS_CAP,1,3150.94,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 151 DZD)
-MER-9151,2026-11-08,CONTACTLESS_CAP,1,3257.54,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 258 DZD)
-MER-9151,2026-11-09,CONTACTLESS_CAP,1,2611.51,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 612 DZD)
-MER-9151,2026-11-11,CONTACTLESS_CAP,1,3794.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 795 DZD)
-MER-9398,2026-10-27,CONTACTLESS_CAP,2,7992.01,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 992 DZD)
-MER-9398,2026-10-29,CONTACTLESS_CAP,1,4460.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 460 DZD)
-MER-9398,2026-11-01,CONTACTLESS_CAP,1,3046.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 047 DZD)
-MER-9398,2026-11-02,CONTACTLESS_CAP,1,2681.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 681 DZD)
-MER-9398,2026-11-03,CONTACTLESS_CAP,1,3386.42,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 386 DZD)
-MER-9398,2026-11-07,CONTACTLESS_CAP,1,6219.66,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 220 DZD)
-MER-1741,2026-10-26,DOUBLE_RECORD,1,5012.79,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-2235,2026-10-29,DOUBLE_RECORD,1,48613.63,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-3964,2026-10-27,DOUBLE_RECORD,1,20517.84,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-4211,2026-10-27,DOUBLE_RECORD,1,3945.82,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-7422,2026-10-30,DOUBLE_RECORD,1,23385.7,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-7916,2026-10-25,DOUBLE_RECORD,1,4983.35,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-8163,2026-10-28,DOUBLE_RECORD,1,3047.39,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-9398,2026-10-25,DOUBLE_RECORD,1,5488.83,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once"
-MER-4458,2026-11-09,RETRY_DECLINED,1,11386.79,LOW,1 declined payment(s) tried again by the same card within 10 minutes
-MER-8904,2026-11-01,RETRY_DECLINED,1,1022.73,LOW,1 declined payment(s) tried again by the same card within 10 minutes
-MER-1000,2026-10-31,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-1494,2026-11-04,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-1494,2026-11-07,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-1494,2026-11-13,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-1988,2026-10-25,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-4952,2026-11-09,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-5199,2026-10-28,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-5446,2026-11-09,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-6187,2026-10-29,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-6187,2026-11-03,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
-MER-6681,2026-11-10,ZERO_OR_TINY_AMOUNT,1,,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics"
+merchant_id,date,rule,n,max_amount,over_amount,criticality,detail,catalog_id,catalog_type
+MER-1247,2026-10-25,CATEGORY_AMOUNT_SPIKE,1,356853.36,0.0,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 356 853 DZD  +704% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1247,2026-10-26,CATEGORY_AMOUNT_SPIKE,2,228389.38,0.0,MEDIUM,2 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 228 389 DZD  +414% over Q3; REPEATED_WARNING (2 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1247,2026-10-28,CATEGORY_AMOUNT_SPIKE,1,353359.77,0.0,HIGH,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 353 360 DZD  +696% over Q3; RECURRING (3 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1247,2026-11-04,CATEGORY_AMOUNT_SPIKE,1,224603.39,0.0,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 224 603 DZD  +406% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1247,2026-11-05,CATEGORY_AMOUNT_SPIKE,1,234241.55,0.0,MEDIUM,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 234 242 DZD  +428% over Q3; REPEATED_WARNING (2 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1247,2026-11-13,CATEGORY_AMOUNT_SPIKE,1,314403.5,0.0,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 314 404 DZD  +608% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1988,2026-11-08,CATEGORY_AMOUNT_SPIKE,1,40370.81,0.0,LOW,1 payment(s) above the category limit 39 411 DZD (Q3 8 598); largest 40 371 DZD  +370% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-2235,2026-11-10,CATEGORY_AMOUNT_SPIKE,1,604607.42,0.0,LOW,1 payment(s) above the category limit 212 480 DZD (Q3 44 399); largest 604 607 DZD  +1262% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-2482,2026-10-29,CATEGORY_AMOUNT_SPIKE,1,70905.89,0.0,LOW,1 payment(s) above the category limit 65 334 DZD (Q3 14 255); largest 70 906 DZD  +397% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-3717,2026-11-07,CATEGORY_AMOUNT_SPIKE,1,39534.52,0.0,LOW,1 payment(s) above the category limit 39 411 DZD (Q3 8 598); largest 39 535 DZD  +360% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-5199,2026-11-08,CATEGORY_AMOUNT_SPIKE,1,33895.53,0.0,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 33 896 DZD  +837% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-5446,2026-10-27,CATEGORY_AMOUNT_SPIKE,1,77576.69,0.0,LOW,1 payment(s) above the category limit 65 334 DZD (Q3 14 255); largest 77 577 DZD  +444% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-6928,2026-11-12,CATEGORY_AMOUNT_SPIKE,1,37884.74,0.0,LOW,1 payment(s) above the category limit 32 590 DZD (Q3 7 299); largest 37 885 DZD  +419% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-7422,2026-11-01,CATEGORY_AMOUNT_SPIKE,1,358220.86,0.0,LOW,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 358 221 DZD  +565% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-7422,2026-11-03,CATEGORY_AMOUNT_SPIKE,1,313247.28,0.0,MEDIUM,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 313 247 DZD  +482% over Q3; REPEATED_WARNING (2 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8410,2026-11-04,CATEGORY_AMOUNT_SPIKE,1,17774.68,0.0,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 17 775 DZD  +391% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8657,2026-11-02,CATEGORY_AMOUNT_SPIKE,1,447787.72,0.0,LOW,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 447 788 DZD  +731% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8657,2026-11-09,CATEGORY_AMOUNT_SPIKE,2,332226.73,0.0,LOW,2 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 332 227 DZD  +517% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8657,2026-11-10,CATEGORY_AMOUNT_SPIKE,1,331210.29,0.0,MEDIUM,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 331 210 DZD  +515% over Q3; REPEATED_WARNING (2 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8657,2026-11-11,CATEGORY_AMOUNT_SPIKE,1,282526.84,0.0,HIGH,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 282 527 DZD  +425% over Q3; RECURRING (3 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8657,2026-11-13,CATEGORY_AMOUNT_SPIKE,1,396632.73,0.0,HIGH,1 payment(s) above the category limit 251 421 DZD (Q3 53 861); largest 396 633 DZD  +636% over Q3; RECURRING (4 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-8904,2026-11-01,CATEGORY_AMOUNT_SPIKE,1,16869.69,0.0,LOW,1 payment(s) above the category limit 15 548 DZD (Q3 3 618); largest 16 870 DZD  +366% over Q3; ISOLATED (1 day(s) in 7),R3,CATEGORY_AMOUNT_SPIKE
+MER-1000,2026-10-25,CONTACTLESS_CAP,1,20912.45,20912.45,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 20 912 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-10-26,CONTACTLESS_CAP,3,123433.93,163158.81,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 123 434 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-10-28,CONTACTLESS_CAP,1,19724.29,19724.29,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 19 724 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-10-29,CONTACTLESS_CAP,1,30982.31,30982.31,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 30 982 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-10-31,CONTACTLESS_CAP,2,25283.94,39934.84,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 25 284 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-11-01,CONTACTLESS_CAP,1,40998.67,40998.67,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 40 999 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-11-07,CONTACTLESS_CAP,2,13781.92,23818.04,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 13 782 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-11-08,CONTACTLESS_CAP,2,51344.15,72547.65,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 51 344 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-11-09,CONTACTLESS_CAP,2,46835.12,73288.25,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 46 835 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1000,2026-11-11,CONTACTLESS_CAP,1,55101.74,55101.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 55 102 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-10-30,CONTACTLESS_CAP,1,48538.04,48538.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 48 538 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-02,CONTACTLESS_CAP,2,27365.89,31864.68,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 27 366 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-03,CONTACTLESS_CAP,1,73967.42,73967.42,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 73 967 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-05,CONTACTLESS_CAP,3,38391.51,88994.6,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 38 392 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-06,CONTACTLESS_CAP,1,24077.3,24077.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 077 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-11,CONTACTLESS_CAP,1,54189.38,54189.38,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 54 189 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1247,2026-11-13,CONTACTLESS_CAP,1,35540.39,35540.39,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 35 540 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-10-28,CONTACTLESS_CAP,3,8650.77,17924.2,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 8 651 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-10-29,CONTACTLESS_CAP,2,11580.59,15933.77,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 11 581 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-10-30,CONTACTLESS_CAP,2,5915.01,8802.630000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 915 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-04,CONTACTLESS_CAP,2,6985.86,11272.97,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 986 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-05,CONTACTLESS_CAP,1,12309.58,12309.58,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 310 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-06,CONTACTLESS_CAP,2,22380.29,35901.36,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 22 380 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-09,CONTACTLESS_CAP,1,18567.53,18567.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 568 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-10,CONTACTLESS_CAP,1,19408.44,19408.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 19 408 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1494,2026-11-11,CONTACTLESS_CAP,1,25160.46,25160.46,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 25 160 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-25,CONTACTLESS_CAP,1,14406.69,14406.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 407 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-27,CONTACTLESS_CAP,1,13111.75,13111.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 112 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-29,CONTACTLESS_CAP,2,11971.09,20939.23,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 11 971 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-30,CONTACTLESS_CAP,1,3477.44,3477.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 477 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-31,CONTACTLESS_CAP,1,5063.74,5063.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 064 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-02,CONTACTLESS_CAP,1,5866.85,5866.85,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 867 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-03,CONTACTLESS_CAP,1,10773.56,10773.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 774 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-04,CONTACTLESS_CAP,1,6085.49,6085.49,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 085 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-06,CONTACTLESS_CAP,1,11716.39,11716.39,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 716 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-07,CONTACTLESS_CAP,1,11884.09,11884.09,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 884 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-08,CONTACTLESS_CAP,1,7877.36,7877.36,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 877 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-09,CONTACTLESS_CAP,1,18038.15,18038.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 038 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-10,CONTACTLESS_CAP,1,8238.83,8238.83,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 239 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-11-11,CONTACTLESS_CAP,1,10112.7,10112.7,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 113 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-10-26,CONTACTLESS_CAP,1,5560.28,5560.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 560 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-10-28,CONTACTLESS_CAP,1,6317.76,6317.76,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 318 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-04,CONTACTLESS_CAP,1,6914.24,6914.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 914 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-05,CONTACTLESS_CAP,2,6175.42,9706.54,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 175 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-06,CONTACTLESS_CAP,1,7525.14,7525.14,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 525 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-08,CONTACTLESS_CAP,2,8848.22,11530.31,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 848 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-10,CONTACTLESS_CAP,1,3190.99,3190.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 191 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1988,2026-11-11,CONTACTLESS_CAP,2,6458.6,9249.560000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 459 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2235,2026-10-30,CONTACTLESS_CAP,1,24653.71,24653.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 654 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-10-25,CONTACTLESS_CAP,1,9541.29,9541.29,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 541 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-10-27,CONTACTLESS_CAP,1,4723.03,4723.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 723 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-10-31,CONTACTLESS_CAP,1,11856.98,11856.98,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 857 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-11-06,CONTACTLESS_CAP,1,7009.95,7009.95,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 010 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-11-08,CONTACTLESS_CAP,1,4496.75,4496.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 497 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2482,2026-11-09,CONTACTLESS_CAP,1,11264.53,11264.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 265 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-25,CONTACTLESS_CAP,1,10641.35,10641.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 641 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-26,CONTACTLESS_CAP,2,7956.81,12190.26,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 957 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-27,CONTACTLESS_CAP,1,2944.01,2944.01,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 944 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-28,CONTACTLESS_CAP,6,12579.28,32641.21,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 12 579 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-29,CONTACTLESS_CAP,5,6549.55,27914.47,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 550 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-10-30,CONTACTLESS_CAP,1,15332.46,15332.46,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 332 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-01,CONTACTLESS_CAP,3,5944.79,12057.42,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 945 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-05,CONTACTLESS_CAP,2,6824.83,11128.56,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 825 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-06,CONTACTLESS_CAP,3,3851.87,9520.46,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 852 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-07,CONTACTLESS_CAP,2,8845.43,16018.67,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 845 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-08,CONTACTLESS_CAP,2,3406.82,6345.96,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 407 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-09,CONTACTLESS_CAP,4,16245.41,34426.24,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 16 245 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-10,CONTACTLESS_CAP,1,4188.04,4188.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 188 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-11,CONTACTLESS_CAP,3,9738.7,18629.2,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 9 739 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-12,CONTACTLESS_CAP,2,19752.68,25170.18,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 19 753 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2729,2026-11-13,CONTACTLESS_CAP,2,7726.42,15102.220000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 726 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-10-25,CONTACTLESS_CAP,2,8182.85,11953.400000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 183 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-10-26,CONTACTLESS_CAP,3,7955.03,18164.61,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 955 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-10-28,CONTACTLESS_CAP,1,7816.3,7816.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 816 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-10-30,CONTACTLESS_CAP,1,13745.61,13745.61,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 746 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-11-05,CONTACTLESS_CAP,2,8719.25,13360.4,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 719 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-11-07,CONTACTLESS_CAP,1,3750.32,3750.32,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 750 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-11-12,CONTACTLESS_CAP,2,5091.06,7690.97,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 091 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-2976,2026-11-13,CONTACTLESS_CAP,2,7124.42,11441.6,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 124 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-10-26,CONTACTLESS_CAP,2,5141.58,8509.81,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 142 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-10-27,CONTACTLESS_CAP,1,4968.16,4968.16,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 968 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-10-28,CONTACTLESS_CAP,2,6912.45,10688.119999999999,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 912 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-10-30,CONTACTLESS_CAP,2,9315.38,14464.34,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 315 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-10-31,CONTACTLESS_CAP,1,5479.92,5479.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 480 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-01,CONTACTLESS_CAP,1,7962.51,7962.51,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 963 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-02,CONTACTLESS_CAP,1,5313.5,5313.5,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 314 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-03,CONTACTLESS_CAP,1,11457.18,11457.18,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 457 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-04,CONTACTLESS_CAP,1,4240.84,4240.84,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 241 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-05,CONTACTLESS_CAP,1,21445.2,21445.2,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 445 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-07,CONTACTLESS_CAP,3,7915.26,17698.24,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 915 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-10,CONTACTLESS_CAP,1,6116.92,6116.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 117 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-12,CONTACTLESS_CAP,3,9951.87,21065.54,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 9 952 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3223,2026-11-13,CONTACTLESS_CAP,2,3703.89,7033.719999999999,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 704 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3470,2026-11-04,CONTACTLESS_CAP,3,10545.98,27563.93,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 10 546 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3470,2026-11-07,CONTACTLESS_CAP,1,4318.65,4318.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 319 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3470,2026-11-09,CONTACTLESS_CAP,1,14731.75,14731.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 732 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3470,2026-11-11,CONTACTLESS_CAP,1,18610.04,18610.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 610 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3470,2026-11-13,CONTACTLESS_CAP,1,6324.6,6324.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 325 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3717,2026-11-10,CONTACTLESS_CAP,1,12530.14,12530.14,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 530 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-25,CONTACTLESS_CAP,3,34251.21,62639.549999999996,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 34 251 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-26,CONTACTLESS_CAP,3,46726.5,78937.42,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 46 726 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-27,CONTACTLESS_CAP,4,49402.3,96252.07,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 49 402 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-28,CONTACTLESS_CAP,2,24046.25,36867.09,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 24 046 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-29,CONTACTLESS_CAP,4,32433.93,103415.68,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 32 434 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-30,CONTACTLESS_CAP,7,60390.61,225397.03,CRITICAL,7 accepted contactless payment(s) above 2 500 DZD (largest 60 391 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-10-31,CONTACTLESS_CAP,8,52236.08,246945.25,CRITICAL,8 accepted contactless payment(s) above 2 500 DZD (largest 52 236 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-01,CONTACTLESS_CAP,2,14786.25,21594.13,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 14 786 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-02,CONTACTLESS_CAP,6,159529.36,322409.49,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 159 529 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-03,CONTACTLESS_CAP,4,68091.81,141331.51,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 68 092 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-04,CONTACTLESS_CAP,6,37464.82,92102.87,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 37 465 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-05,CONTACTLESS_CAP,4,89363.35,143271.67,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 89 363 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-06,CONTACTLESS_CAP,11,50476.36,300339.99,CRITICAL,11 accepted contactless payment(s) above 2 500 DZD (largest 50 476 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-07,CONTACTLESS_CAP,6,49844.88,187287.1,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 49 845 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-08,CONTACTLESS_CAP,6,67784.46,216467.35,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 67 784 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-09,CONTACTLESS_CAP,4,76071.2,200115.34,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 76 071 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-10,CONTACTLESS_CAP,5,79664.25,220238.41,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 79 664 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-11,CONTACTLESS_CAP,5,66340.47,177399.59,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 66 340 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-12,CONTACTLESS_CAP,4,34293.65,86172.12,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 34 294 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-3964,2026-11-13,CONTACTLESS_CAP,2,124377.91,159503.53,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 124 378 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-25,CONTACTLESS_CAP,1,3915.38,3915.38,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 915 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-26,CONTACTLESS_CAP,2,6708.17,9817.52,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 708 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-27,CONTACTLESS_CAP,2,8082.42,13308.17,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 082 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-28,CONTACTLESS_CAP,1,4050.34,4050.34,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 050 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-30,CONTACTLESS_CAP,1,4686.02,4686.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 686 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-10-31,CONTACTLESS_CAP,2,12799.07,17946.47,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 799 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-02,CONTACTLESS_CAP,1,3202.44,3202.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 202 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-04,CONTACTLESS_CAP,2,17894.21,21410.41,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 17 894 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-05,CONTACTLESS_CAP,1,10070.12,10070.12,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 070 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-06,CONTACTLESS_CAP,4,13191.87,25157.62,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 13 192 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-07,CONTACTLESS_CAP,3,7106.46,14384.46,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 106 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-08,CONTACTLESS_CAP,3,8643.03,21520.81,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 8 643 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-09,CONTACTLESS_CAP,2,12308.76,23695.550000000003,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 309 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-10,CONTACTLESS_CAP,3,6372.19,14095.75,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 372 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-11,CONTACTLESS_CAP,2,17359.3,20223.78,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 17 359 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-12,CONTACTLESS_CAP,1,3847.63,3847.63,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 848 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4458,2026-11-13,CONTACTLESS_CAP,1,10500.69,10500.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 501 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-10-26,CONTACTLESS_CAP,1,14278.11,14278.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 278 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-10-27,CONTACTLESS_CAP,1,12067.03,12067.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 12 067 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-10-28,CONTACTLESS_CAP,1,14019.05,14019.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 019 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-11-04,CONTACTLESS_CAP,1,8210.4,8210.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 210 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-11-06,CONTACTLESS_CAP,1,4283.93,4283.93,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 284 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-11-08,CONTACTLESS_CAP,1,5499.91,5499.91,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 500 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-11-11,CONTACTLESS_CAP,1,7788.19,7788.19,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 788 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4705,2026-11-12,CONTACTLESS_CAP,1,8053.44,8053.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 053 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-25,CONTACTLESS_CAP,2,12439.2,19440.74,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 439 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-26,CONTACTLESS_CAP,2,63529.73,114506.1,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 530 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-27,CONTACTLESS_CAP,3,32078.35,76440.70999999999,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 32 078 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-28,CONTACTLESS_CAP,2,88438.78,127977.79999999999,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 88 439 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-29,CONTACTLESS_CAP,3,51456.81,80984.73999999999,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 51 457 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-30,CONTACTLESS_CAP,2,63669.41,101364.87,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 669 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-10-31,CONTACTLESS_CAP,3,29310.27,45490.98,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 29 310 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-02,CONTACTLESS_CAP,5,51051.7,155711.78,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 51 052 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-03,CONTACTLESS_CAP,2,20977.15,33247.520000000004,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 20 977 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-04,CONTACTLESS_CAP,5,34624.58,118025.32,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 34 625 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-05,CONTACTLESS_CAP,3,62146.47,96970.72,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 62 146 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-06,CONTACTLESS_CAP,5,132134.82,340430.19,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 132 135 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-07,CONTACTLESS_CAP,3,37473.97,95517.96,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 37 474 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-08,CONTACTLESS_CAP,1,46754.6,46754.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 755 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-09,CONTACTLESS_CAP,5,36581.89,128189.53,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 36 582 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-10,CONTACTLESS_CAP,2,39395.8,63453.5,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 39 396 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-11,CONTACTLESS_CAP,2,63950.5,86164.8,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 63 950 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-4952,2026-11-13,CONTACTLESS_CAP,2,24449.42,44055.229999999996,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 24 449 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-10-26,CONTACTLESS_CAP,2,2732.59,5438.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 2 733 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-10-27,CONTACTLESS_CAP,1,5744.02,5744.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 744 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-10-28,CONTACTLESS_CAP,1,3558.76,3558.76,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 559 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-10-31,CONTACTLESS_CAP,2,3118.51,6102.68,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 119 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-11-03,CONTACTLESS_CAP,1,3860.24,3860.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 860 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-11-04,CONTACTLESS_CAP,2,6758.02,10415.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 758 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-11-09,CONTACTLESS_CAP,1,2860.65,2860.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 861 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5199,2026-11-10,CONTACTLESS_CAP,1,5066.07,5066.07,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 066 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-10-25,CONTACTLESS_CAP,2,25943.01,40078.33,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 25 943 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-10-29,CONTACTLESS_CAP,2,22119.37,25901.32,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 22 119 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-10-30,CONTACTLESS_CAP,2,10979.33,14931.89,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 10 979 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-10-31,CONTACTLESS_CAP,1,4186.24,4186.24,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 186 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-11-02,CONTACTLESS_CAP,1,4434.4,4434.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 434 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-11-06,CONTACTLESS_CAP,1,7301.67,7301.67,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 302 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-11-10,CONTACTLESS_CAP,1,14350.11,14350.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 350 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-11-11,CONTACTLESS_CAP,1,10985.72,10985.72,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 986 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5446,2026-11-13,CONTACTLESS_CAP,2,7821.95,11107.89,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 822 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5693,2026-10-27,CONTACTLESS_CAP,1,2997.6,2997.6,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 998 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5693,2026-11-02,CONTACTLESS_CAP,2,4291.94,6826.389999999999,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 292 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5693,2026-11-08,CONTACTLESS_CAP,1,5903.78,5903.78,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 904 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5693,2026-11-11,CONTACTLESS_CAP,1,6783.82,6783.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 784 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-25,CONTACTLESS_CAP,2,12318.31,20549.46,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 12 318 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-26,CONTACTLESS_CAP,3,10986.24,16991.059999999998,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 10 986 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-28,CONTACTLESS_CAP,1,7122.82,7122.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 123 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-29,CONTACTLESS_CAP,1,21165.73,21165.73,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 166 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-30,CONTACTLESS_CAP,1,7966.17,7966.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 966 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-10-31,CONTACTLESS_CAP,4,47404.0,68079.88,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 47 404 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-02,CONTACTLESS_CAP,1,9750.44,9750.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 750 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-03,CONTACTLESS_CAP,1,13005.65,13005.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 13 006 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-04,CONTACTLESS_CAP,2,31656.77,52425.96,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 31 657 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-05,CONTACTLESS_CAP,2,9255.72,17706.949999999997,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 256 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-07,CONTACTLESS_CAP,4,14156.22,33672.53,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 14 156 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-08,CONTACTLESS_CAP,2,9397.95,17050.45,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 398 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-09,CONTACTLESS_CAP,1,15647.83,15647.83,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 648 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-10,CONTACTLESS_CAP,3,34069.89,48027.130000000005,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 34 070 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-5940,2026-11-12,CONTACTLESS_CAP,1,6862.1,6862.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 862 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-04,CONTACTLESS_CAP,3,7362.98,17200.940000000002,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 363 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-06,CONTACTLESS_CAP,1,3762.08,3762.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 762 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-09,CONTACTLESS_CAP,1,4118.68,4118.68,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 119 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-10,CONTACTLESS_CAP,2,7992.63,15537.16,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 993 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-11,CONTACTLESS_CAP,1,6433.53,6433.53,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 434 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6060,2026-11-12,CONTACTLESS_CAP,2,5439.97,10669.39,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 440 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-25,CONTACTLESS_CAP,1,3235.05,3235.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 235 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-26,CONTACTLESS_CAP,5,11180.7,26000.65,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 11 181 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-27,CONTACTLESS_CAP,3,12399.19,18245.85,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 12 399 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-28,CONTACTLESS_CAP,3,11220.93,20913.510000000002,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 11 221 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-29,CONTACTLESS_CAP,1,3748.15,3748.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 748 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-30,CONTACTLESS_CAP,1,2879.11,2879.11,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 879 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-10-31,CONTACTLESS_CAP,4,4954.66,14768.75,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 4 955 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-03,CONTACTLESS_CAP,4,5798.1,14543.04,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 5 798 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-04,CONTACTLESS_CAP,1,3468.74,3468.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 469 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-05,CONTACTLESS_CAP,3,5176.83,13046.01,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 177 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-06,CONTACTLESS_CAP,3,7723.14,17180.4,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 723 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-07,CONTACTLESS_CAP,1,6345.35,6345.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 345 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-08,CONTACTLESS_CAP,1,10665.74,10665.74,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 666 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-09,CONTACTLESS_CAP,1,4337.15,4337.15,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 337 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-11,CONTACTLESS_CAP,1,2813.62,2813.62,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 814 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-12,CONTACTLESS_CAP,3,3645.62,10338.52,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 646 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6187,2026-11-13,CONTACTLESS_CAP,1,5204.44,5204.44,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 204 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-10-25,CONTACTLESS_CAP,1,5730.65,5730.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 731 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-10-27,CONTACTLESS_CAP,2,10376.48,13056.4,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 10 376 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-10-28,CONTACTLESS_CAP,1,7131.95,7131.95,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 132 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-10-30,CONTACTLESS_CAP,2,9671.28,16661.27,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 671 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-10-31,CONTACTLESS_CAP,1,24520.08,24520.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 24 520 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-11-04,CONTACTLESS_CAP,1,14318.04,14318.04,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 14 318 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6434,2026-11-07,CONTACTLESS_CAP,2,8952.19,13686.970000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 8 952 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-10-25,CONTACTLESS_CAP,2,77769.23,109026.41,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 77 769 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-10-26,CONTACTLESS_CAP,1,93396.26,93396.26,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 93 396 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-10-27,CONTACTLESS_CAP,2,26614.99,35466.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 26 615 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-10-28,CONTACTLESS_CAP,1,11806.45,11806.45,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 806 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-10-29,CONTACTLESS_CAP,2,100968.33,161039.52000000002,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 100 968 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-01,CONTACTLESS_CAP,2,20447.83,34569.06,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 20 448 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-02,CONTACTLESS_CAP,2,90165.13,110273.12000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 90 165 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-03,CONTACTLESS_CAP,1,77037.1,77037.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 77 037 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-05,CONTACTLESS_CAP,2,29823.31,40000.78,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 29 823 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-06,CONTACTLESS_CAP,2,69861.34,98492.06999999999,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 69 861 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-07,CONTACTLESS_CAP,2,68871.6,84261.13,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 68 872 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-08,CONTACTLESS_CAP,3,90656.0,179133.33000000002,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 90 656 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-10,CONTACTLESS_CAP,3,69436.01,126065.41999999998,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 69 436 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-11,CONTACTLESS_CAP,2,30735.02,38329.61,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 30 735 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-12,CONTACTLESS_CAP,2,55559.91,76957.48000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 55 560 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6681,2026-11-13,CONTACTLESS_CAP,1,31919.57,31919.57,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 31 920 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-10-25,CONTACTLESS_CAP,1,5941.7,5941.7,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 942 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-10-26,CONTACTLESS_CAP,2,9335.07,12963.08,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 9 335 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-10-31,CONTACTLESS_CAP,1,15544.96,15544.96,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 15 545 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-11-02,CONTACTLESS_CAP,1,9283.9,9283.9,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 284 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-11-05,CONTACTLESS_CAP,1,10461.72,10461.72,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 10 462 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-11-09,CONTACTLESS_CAP,1,2545.99,2545.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 546 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-6928,2026-11-11,CONTACTLESS_CAP,2,7478.66,14108.18,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 479 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7175,2026-10-30,CONTACTLESS_CAP,2,6149.13,10320.54,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 149 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7175,2026-11-01,CONTACTLESS_CAP,1,5657.82,5657.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 658 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7175,2026-11-02,CONTACTLESS_CAP,1,4865.3,4865.3,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 865 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-25,CONTACTLESS_CAP,1,36179.17,36179.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 36 179 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-26,CONTACTLESS_CAP,1,5521.36,5521.36,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 521 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-28,CONTACTLESS_CAP,2,65297.73,103751.34,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 65 298 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-29,CONTACTLESS_CAP,1,42931.85,42931.85,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 42 932 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-30,CONTACTLESS_CAP,1,11579.87,11579.87,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 11 580 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-10-31,CONTACTLESS_CAP,2,15750.04,29952.43,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 15 750 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-02,CONTACTLESS_CAP,2,59104.07,100061.53,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 59 104 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-03,CONTACTLESS_CAP,1,39692.28,39692.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 39 692 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-05,CONTACTLESS_CAP,1,18729.77,18729.77,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 18 730 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-06,CONTACTLESS_CAP,2,38281.38,65783.51,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 38 281 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-07,CONTACTLESS_CAP,1,20713.62,20713.62,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 20 714 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-08,CONTACTLESS_CAP,4,29201.04,95718.49,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 29 201 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-09,CONTACTLESS_CAP,2,23485.48,37957.17,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 23 485 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-12,CONTACTLESS_CAP,3,55043.8,114841.33,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 55 044 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7422,2026-11-13,CONTACTLESS_CAP,1,123122.56,123122.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 123 123 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-10-25,CONTACTLESS_CAP,1,4824.91,4824.91,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 825 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-10-26,CONTACTLESS_CAP,1,6821.98,6821.98,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 822 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-10-27,CONTACTLESS_CAP,3,6060.68,14403.16,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 061 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-10-28,CONTACTLESS_CAP,1,3700.69,3700.69,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 701 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-10-30,CONTACTLESS_CAP,1,7897.17,7897.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 897 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-02,CONTACTLESS_CAP,1,5189.64,5189.64,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 190 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-03,CONTACTLESS_CAP,2,5736.98,8935.17,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 737 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-04,CONTACTLESS_CAP,2,6281.61,12173.61,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 6 282 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-06,CONTACTLESS_CAP,3,4041.04,9914.61,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 4 041 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-07,CONTACTLESS_CAP,1,4281.54,4281.54,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 282 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-08,CONTACTLESS_CAP,5,9618.71,24649.87,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 9 619 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-11,CONTACTLESS_CAP,1,4860.21,4860.21,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 860 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7669,2026-11-13,CONTACTLESS_CAP,3,7297.36,15086.07,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 297 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-25,CONTACTLESS_CAP,4,6410.35,17205.09,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 6 410 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-26,CONTACTLESS_CAP,3,4607.21,11663.19,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 4 607 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-27,CONTACTLESS_CAP,1,3534.31,3534.31,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 534 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-28,CONTACTLESS_CAP,5,3230.41,14743.11,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 3 230 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-29,CONTACTLESS_CAP,2,5735.57,9338.96,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 736 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-10-31,CONTACTLESS_CAP,1,5583.5,5583.5,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 584 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-01,CONTACTLESS_CAP,1,2582.93,2582.93,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 583 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-02,CONTACTLESS_CAP,5,13930.47,27429.85,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 13 930 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-03,CONTACTLESS_CAP,1,2871.05,2871.05,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 871 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-04,CONTACTLESS_CAP,1,2528.88,2528.88,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 529 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-05,CONTACTLESS_CAP,1,7703.71,7703.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 7 704 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-06,CONTACTLESS_CAP,1,4830.02,4830.02,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 830 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-07,CONTACTLESS_CAP,2,4023.92,6549.51,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 024 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-08,CONTACTLESS_CAP,1,3780.0,3780.0,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 780 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-09,CONTACTLESS_CAP,2,4917.65,7825.48,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 918 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-10,CONTACTLESS_CAP,1,2796.32,2796.32,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 796 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-11,CONTACTLESS_CAP,1,3301.89,3301.89,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 302 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-12,CONTACTLESS_CAP,1,3369.56,3369.56,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 370 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-7916,2026-11-13,CONTACTLESS_CAP,2,5508.02,8326.060000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 508 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-25,CONTACTLESS_CAP,1,5044.37,5044.37,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 044 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-26,CONTACTLESS_CAP,3,7765.59,15364.79,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 7 766 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-27,CONTACTLESS_CAP,2,4545.69,8525.68,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 546 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-28,CONTACTLESS_CAP,4,4302.03,13154.32,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 4 302 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-29,CONTACTLESS_CAP,3,5788.05,12059.24,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 788 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-30,CONTACTLESS_CAP,5,5985.58,19890.15,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 5 986 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-10-31,CONTACTLESS_CAP,2,4642.85,8334.76,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 643 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-01,CONTACTLESS_CAP,2,4410.35,7681.870000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 410 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-02,CONTACTLESS_CAP,2,3304.76,6173.110000000001,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 305 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-03,CONTACTLESS_CAP,2,4836.44,7913.07,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 4 836 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-04,CONTACTLESS_CAP,1,4007.33,4007.33,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 007 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-05,CONTACTLESS_CAP,5,6086.44,21450.79,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 086 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-06,CONTACTLESS_CAP,5,6874.74,22084.21,CRITICAL,5 accepted contactless payment(s) above 2 500 DZD (largest 6 875 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-07,CONTACTLESS_CAP,3,5064.84,12864.02,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 5 065 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-08,CONTACTLESS_CAP,3,6772.69,12348.71,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 773 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-09,CONTACTLESS_CAP,1,3569.2,3569.2,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 569 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-10,CONTACTLESS_CAP,6,5642.22,22073.36,CRITICAL,6 accepted contactless payment(s) above 2 500 DZD (largest 5 642 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-11,CONTACTLESS_CAP,4,3766.44,13416.51,CRITICAL,4 accepted contactless payment(s) above 2 500 DZD (largest 3 766 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-12,CONTACTLESS_CAP,3,6389.29,13604.99,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 6 389 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8163,2026-11-13,CONTACTLESS_CAP,3,3536.61,9783.41,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 537 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-10-28,CONTACTLESS_CAP,1,2841.1,2841.1,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 841 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-10-30,CONTACTLESS_CAP,1,2628.23,2628.23,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 628 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-10-31,CONTACTLESS_CAP,2,3124.65,6019.83,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 125 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-11-02,CONTACTLESS_CAP,3,3411.29,9118.83,CRITICAL,3 accepted contactless payment(s) above 2 500 DZD (largest 3 411 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-11-07,CONTACTLESS_CAP,2,3737.21,6498.48,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 737 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-11-08,CONTACTLESS_CAP,1,3654.75,3654.75,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 655 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-11-11,CONTACTLESS_CAP,2,3873.77,7247.33,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 3 874 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8410,2026-11-13,CONTACTLESS_CAP,2,5473.71,8423.06,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 5 474 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-10-25,CONTACTLESS_CAP,1,64454.65,64454.65,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 64 455 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-10-26,CONTACTLESS_CAP,1,23667.92,23667.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 23 668 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-10-27,CONTACTLESS_CAP,1,9419.61,9419.61,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 9 420 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-10-28,CONTACTLESS_CAP,1,46597.71,46597.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 598 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-01,CONTACTLESS_CAP,2,111396.93,158152.38,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 111 397 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-04,CONTACTLESS_CAP,1,46975.82,46975.82,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 46 976 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-05,CONTACTLESS_CAP,1,77618.17,77618.17,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 77 618 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-06,CONTACTLESS_CAP,1,134061.99,134061.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 134 062 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-08,CONTACTLESS_CAP,1,21504.92,21504.92,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 21 505 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-10,CONTACTLESS_CAP,1,136176.8,136176.8,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 136 177 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8657,2026-11-13,CONTACTLESS_CAP,1,17524.08,17524.08,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 17 524 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8904,2026-11-03,CONTACTLESS_CAP,1,8435.81,8435.81,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 8 436 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8904,2026-11-05,CONTACTLESS_CAP,1,3411.68,3411.68,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 412 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8904,2026-11-06,CONTACTLESS_CAP,1,3712.47,3712.47,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 712 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8904,2026-11-11,CONTACTLESS_CAP,1,3102.87,3102.87,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 103 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-8904,2026-11-13,CONTACTLESS_CAP,1,2566.4,2566.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 566 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-10-27,CONTACTLESS_CAP,1,3028.28,3028.28,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 028 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-10-28,CONTACTLESS_CAP,1,4428.71,4428.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 429 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-10-29,CONTACTLESS_CAP,1,5857.03,5857.03,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 5 857 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-10-31,CONTACTLESS_CAP,1,3150.94,3150.94,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 151 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-11-08,CONTACTLESS_CAP,1,3257.54,3257.54,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 258 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-11-09,CONTACTLESS_CAP,1,2611.51,2611.51,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 612 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9151,2026-11-11,CONTACTLESS_CAP,1,3794.99,3794.99,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 795 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-10-27,CONTACTLESS_CAP,2,7992.01,10536.57,CRITICAL,2 accepted contactless payment(s) above 2 500 DZD (largest 7 992 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-10-29,CONTACTLESS_CAP,1,4460.4,4460.4,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 4 460 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-11-01,CONTACTLESS_CAP,1,3046.71,3046.71,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 047 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-11-02,CONTACTLESS_CAP,1,2681.35,2681.35,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 2 681 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-11-03,CONTACTLESS_CAP,1,3386.42,3386.42,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 3 386 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-9398,2026-11-07,CONTACTLESS_CAP,1,6219.66,6219.66,CRITICAL,1 accepted contactless payment(s) above 2 500 DZD (largest 6 220 DZD),R1,CONTACTLESS_OVER_LIMIT
+MER-1741,2026-10-26,DOUBLE_RECORD,1,5012.79,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-2235,2026-10-29,DOUBLE_RECORD,1,48613.63,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-3964,2026-10-27,DOUBLE_RECORD,1,20517.84,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-4211,2026-10-27,DOUBLE_RECORD,1,3945.82,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-7422,2026-10-30,DOUBLE_RECORD,1,23385.7,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-7916,2026-10-25,DOUBLE_RECORD,1,4983.35,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-8163,2026-10-28,DOUBLE_RECORD,1,3047.39,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-9398,2026-10-25,DOUBLE_RECORD,1,5488.83,0.0,MEDIUM,"1 payment(s) recorded twice within 2 minutes (same card, same amount): check with the acquiring bank that the customer was debited once",N10,DOUBLE_CHARGE
+MER-4458,2026-11-09,RETRY_DECLINED,1,11386.79,0.0,LOW,1 declined payment(s) tried again by the same card within 10 minutes,R4,RETRY_AFTER_DECLINE
+MER-8904,2026-11-01,RETRY_DECLINED,1,1022.73,0.0,LOW,1 declined payment(s) tried again by the same card within 10 minutes,R4,RETRY_AFTER_DECLINE
+MER-1000,2026-10-31,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-1494,2026-11-04,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-1494,2026-11-07,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-1494,2026-11-13,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-1988,2026-10-25,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-4952,2026-11-09,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-5199,2026-10-28,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-5446,2026-11-09,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-6187,2026-10-29,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-6187,2026-11-03,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT
+MER-6681,2026-11-10,ZERO_OR_TINY_AMOUNT,1,,0.0,LOW,"1 accepted payment(s) with a zero or implausibly small amount (card check or entry error): kept for counts, left out of amount statistics",R5,ZERO_OR_TINY_AMOUNT

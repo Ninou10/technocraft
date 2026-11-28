@@ -211,7 +211,7 @@ class RankEnsemble:
 
 OUTPUT_COLUMNS = ["merchant_id", "date", "merchant_category", "anomaly_score", "is_anomaly", "anomaly_type",
                   "anomaly_subtype", "episode_id", "episode_type", "incident_id", "incident_criticality",
-                  "criticality", "severity_score",
+                  "criticality", "severity_score", "priority_reason", "priority_drivers", "catalog_id", "catalog_type",
                   "impact_dzd", "recurrence", "contributing_factors", "explanation", "trap_checks", "trap_veto",
                   "detection_score", "score_statistical", "score_logistic",
                   "score_autoencoder", "rank_statistical", "rank_logistic", "rank_autoencoder",

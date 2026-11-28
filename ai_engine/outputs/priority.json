@@ -1,0 +1,331 @@
+{
+  "parameters": [
+    "p_strength",
+    "p_size",
+    "p_money",
+    "p_duration",
+    "p_recurrence",
+    "p_merchant_size",
+    "p_spread"
+  ],
+  "standardisation": {
+    "mean": [
+      0.5224,
+      0.5486,
+      3.0945,
+      0.0946,
+      0.221,
+      1.4992,
+      0.0311
+    ],
+    "std": [
+      0.5458,
+      0.3799,
+      2.0744,
+      0.312,
+      0.46,
+      1.0017,
+      0.2816
+    ]
+  },
+  "always_100": {
+    "types": [
+      "CHANNEL_OUTAGE"
+    ],
+    "contactless_cap_dzd": 2500.0
+  },
+  "level_quantiles": {
+    "HIGH": [
+      0.1,
+      0.3,
+      0.7
+    ],
+    "MEDIUM": [
+      0.3,
+      0.65,
+      0.9
+    ],
+    "LOW": [
+      0.6,
+      0.9,
+      0.98
+    ]
+  },
+  "models": {
+    "_ALL_TYPES_": {
+      "weights": {
+        "p_strength": 1.189,
+        "p_size": 0.1022,
+        "p_money": 0.6619,
+        "p_duration": 0.6606,
+        "p_recurrence": 0.2531,
+        "p_merchant_size": 0.2238,
+        "p_spread": 0.3
+      },
+      "intercept": -2.1479,
+      "t1": 1.6737,
+      "cv_f1_at_t1": 0.8409,
+      "train_anomalies": 232,
+      "cv_anomalies": 233
+    },
+    "ATYPICAL_SURGE": {
+      "weights": {
+        "p_strength": 1.0896,
+        "p_size": 0.6449,
+        "p_money": 0.0,
+        "p_duration": 0.723,
+        "p_recurrence": 0.894,
+        "p_merchant_size": 0.4603,
+        "p_spread": 0.0001
+      },
+      "intercept": -3.1033,
+      "t1": 2.1211,
+      "cv_f1_at_t1": 0.973,
+      "train_anomalies": 20,
+      "cv_anomalies": 19
+    },
+    "DROP_VOLUME": {
+      "weights": {
+        "p_strength": 1.2192,
+        "p_size": 0.4555,
+        "p_money": 0.1111,
+        "p_duration": 0.7256,
+        "p_recurrence": 0.0,
+        "p_merchant_size": 0.1096,
+        "p_spread": 0.0744
+      },
+      "intercept": -2.658,
+      "t1": 0.4639,
+      "cv_f1_at_t1": 0.8448,
+      "train_anomalies": 58,
+      "cv_anomalies": 65
+    },
+    "PARTIAL_OUTAGE": {
+      "weights": {
+        "p_strength": 1.808,
+        "p_size": 0.3902,
+        "p_money": 0.7148,
+        "p_duration": 0.0,
+        "p_recurrence": 0.3366,
+        "p_merchant_size": 0.0,
+        "p_spread": 0.0
+      },
+      "intercept": -2.2041,
+      "t1": 0.646,
+      "cv_f1_at_t1": 0.6977,
+      "train_anomalies": 20,
+      "cv_anomalies": 22
+    },
+    "SPIKE_AMOUNT": {
+      "weights": {
+        "p_strength": 1.0872,
+        "p_size": 0.4611,
+        "p_money": 0.0,
+        "p_duration": 0.7225,
+        "p_recurrence": 0.323,
+        "p_merchant_size": 0.9642,
+        "p_spread": 0.0
+      },
+      "intercept": -2.1833,
+      "t1": 1.1475,
+      "cv_f1_at_t1": 0.9388,
+      "train_anomalies": 25,
+      "cv_anomalies": 26
+    }
+  },
+  "types": {
+    "AMOUNT_DROP": {
+      "model": "_ALL_TYPES_",
+      "base_level": "LOW",
+      "thresholds": [
+        1.6737,
+        4.9595,
+        6.3627,
+        7.1131
+      ],
+      "always_100": false
+    },
+    "ATYPICAL_SURGE": {
+      "model": "ATYPICAL_SURGE",
+      "base_level": "MEDIUM",
+      "thresholds": [
+        2.1211,
+        3.6542,
+        4.6049,
+        5.5894
+      ],
+      "always_100": false
+    },
+    "CANCELLATION_SPIKE": {
+      "model": "_ALL_TYPES_",
+      "base_level": "LOW",
+      "thresholds": [
+        1.6737,
+        4.9595,
+        6.3627,
+        7.1131
+      ],
+      "always_100": false
+    },
+    "CHANNEL_DECLINED": {
+      "model": "_ALL_TYPES_",
+      "base_level": "MEDIUM",
+      "thresholds": [
+        1.6737,
+        3.6098,
+        5.2777,
+        6.3627
+      ],
+      "always_100": false
+    },
+    "CHANNEL_DROP": {
+      "model": "_ALL_TYPES_",
+      "base_level": "LOW",
+      "thresholds": [
+        1.6737,
+        4.9595,
+        6.3627,
+        7.1131
+      ],
+      "always_100": false
+    },
+    "CHANNEL_OUTAGE": {
+      "model": "_ALL_TYPES_",
+      "base_level": "HIGH",
+      "thresholds": [
+        1.6737,
+        2.5932,
+        3.6098,
+        5.4144
+      ],
+      "always_100": true
+    },
+    "DROP_VOLUME": {
+      "model": "DROP_VOLUME",
+      "base_level": "MEDIUM",
+      "thresholds": [
+        0.4639,
+        2.5931,
+        3.9723,
+        5.4589
+      ],
+      "always_100": false
+    },
+    "INTERRUPTION": {
+      "model": "_ALL_TYPES_",
+      "base_level": "HIGH",
+      "thresholds": [
+        1.6737,
+        2.5932,
+        3.6098,
+        5.4144
+      ],
+      "always_100": false
+    },
+    "PARTIAL_OUTAGE": {
+      "model": "PARTIAL_OUTAGE",
+      "base_level": "MEDIUM",
+      "thresholds": [
+        0.646,
+        1.4241,
+        2.3079,
+        3.4775
+      ],
+      "always_100": false
+    },
+    "REFUND_SPIKE": {
+      "model": "_ALL_TYPES_",
+      "base_level": "LOW",
+      "thresholds": [
+        1.6737,
+        4.9595,
+        6.3627,
+        7.1131
+      ],
+      "always_100": false
+    },
+    "SPIKE_AMOUNT": {
+      "model": "SPIKE_AMOUNT",
+      "base_level": "MEDIUM",
+      "thresholds": [
+        1.1475,
+        3.1124,
+        4.5337,
+        5.2935
+      ],
+      "always_100": false
+    },
+    "SPIKE_DECLINED": {
+      "model": "_ALL_TYPES_",
+      "base_level": "HIGH",
+      "thresholds": [
+        1.6737,
+        2.5932,
+        3.6098,
+        5.4144
+      ],
+      "always_100": false
+    },
+    "UNUSUAL_HOURS": {
+      "model": "_ALL_TYPES_",
+      "base_level": "LOW",
+      "thresholds": [
+        1.6737,
+        4.9595,
+        6.3627,
+        7.1131
+      ],
+      "always_100": false
+    }
+  },
+  "evaluation": {
+    "train": {
+      "days": 3552,
+      "labelled_anomalies": 232,
+      "flagged_days": 179,
+      "levels_of_flagged_days": {
+        "LOW": 22,
+        "MEDIUM": 41,
+        "HIGH": 58,
+        "CRITICAL": 58
+      },
+      "reasons": {
+        "learned": 135,
+        "network_member": 39,
+        "floor": 5
+      }
+    },
+    "cv": {
+      "days": 1210,
+      "labelled_anomalies": 233,
+      "flagged_days": 173,
+      "levels_of_flagged_days": {
+        "LOW": 43,
+        "MEDIUM": 51,
+        "HIGH": 50,
+        "CRITICAL": 29
+      },
+      "reasons": {
+        "learned": 151,
+        "network_member": 21,
+        "floor": 1
+      }
+    },
+    "test": {
+      "days": 1188,
+      "labelled_anomalies": 289,
+      "flagged_days": 229,
+      "levels_of_flagged_days": {
+        "LOW": 48,
+        "MEDIUM": 54,
+        "HIGH": 53,
+        "CRITICAL": 74
+      },
+      "reasons": {
+        "learned": 192,
+        "network_member": 34,
+        "floor": 3
+      }
+    }
+  }
+}

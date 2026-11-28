@@ -331,6 +331,9 @@ def main():
     SAVED.mkdir(parents=True, exist_ok=True)
     joblib.dump(ens, SAVED / "ensemble.joblib")
     (OUT / "results.json").write_text(json.dumps(info, indent=2, default=str))
+    from train_priority import fit_and_save  # after detection is final: learns the priority score, reads no test label
+    fit_and_save(data, ens)
+    print("saved: models/saved/priority.joblib, outputs/priority.json (priority score, models/priority.py)")
     plot_confusions(info["metrics"], OUT / "confusion_matrices.png")
     s = info["selection"]
     print(f"R1 engine: {s['engine']['chosen_model']} (phi_hat {s['engine']['phi_hat']}) | "

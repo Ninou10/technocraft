@@ -14,6 +14,8 @@ pip install -r requirements.txt
 #   data/raw/X_test_transactions.csv    data/raw/y_pred_template.csv
 
 python train.py --force   # clean -> inject -> daily -> CV selection + train + evaluate -> models/saved/ensemble.joblib
+                          #   (+ priority score -> models/saved/priority.joblib)
+python train_priority.py  # only re-learn the priority score for the saved model (detection untouched)
 python run.py             # score X_test_transactions.csv -> y_pred_anomalies.csv + outputs/predictions.csv
 
 python tests/run_checks.py         # leakage, "no test labels used", injection, end-to-end checks
@@ -40,6 +42,10 @@ models/
                            continue episodes) -> final output
   traps.py                 trap layer: vetoes and "Checked: ..." notes (holiday, new merchant, catch-up after an
                            interruption, incomplete last day, shared network cause, recent incident, data quality)
+  priority.py              AFTER detection: priority score 0-100 (learned per type), criticality, priority queue;
+                           replaces the hand-set severity (request: ../docs/business/PRIORITY_SCORE_REQUEST.md)
+  catalog.py               the team's anomaly list (docs/anomaly_types/README.md): ID / name of every anomaly and rule
+  lifecycle.py             merchant life cycle watch, info only: N3 new merchant profile, N11 churn risk
   rules.py                 business rules beside the engine (contactless cap, double records, retries, zero amounts);
                            never used for y_pred_anomalies.csv
   metrics.py               day and episode metrics (incl. PR-AUC, ROC-AUC, FPR, false alarms x4), threshold tuning
@@ -65,8 +71,25 @@ transactions -> cleaning -> daily aggregation -> reference (own history, categor
              -> [1b] logistic regression -----------------------------------> rank fusion (statistical + logistic)
              -> [1c] autoencoder (explains: top unusual features)          |
              -> decision layer (statistical alerts stand; learned layers open with evidence / continue the same problem)
-             -> trap layer (veto or note) -> type, sub-type, severity 0-100, incident -> outputs
+             -> trap layer (veto or note) -> type, sub-type, incident               (detection ends here)
+             -> priority score 0-100 + criticality + priority queue (models/priority.py) -> outputs
 ```
+
+**Priority score (after detection, `models/priority.py`, D-49).** It ranks days the detector has already flagged.
+It never writes `is_anomaly` or `anomaly_score`, and detection never reads it (checks 5a-5e).
+- **Parameters**: the inputs of the repo's severity: signal strength, size of the problem, money involved, duration,
+  recurrence, merchant size and merchants affected.
+- **Weights**: learned from the labels, per anomaly type, all ≥ 0.
+- **Thresholds**: t1 is the best anomaly / normal cut on CV. t2-t4 are quantiles of the type's labelled anomalies;
+  a serious type reaches HIGH sooner.
+- **Mapping**: a smooth, strictly increasing f gives f(t1..t4) = 20 / 40 / 60 / 80.
+- **Scores**: a flagged day scores max(20, f(x)); a normal day stays below 20.
+- **Always 100**: an accepted contactless payment above 2,500 DZD (`rules.py` CONTACTLESS_CAP), and a channel-outage
+  network incident (each member merchant keeps its own score).
+- **Levels**: LOW 20-40 · MEDIUM 40-60 · HIGH 60-80 · CRITICAL 80-100.
+- **Queue**: one priority queue (score, then merchants affected, then money, then most recent) ranks episodes and incidents.
+
+Learned values are in `outputs/priority.json`.
 
 Round 3 (27 Nov, `DECISION_LOG.md` D-26 to D-36): near duplicates merged, negative amounts fixed, zero / missing amounts
 kept for counts, amount spikes tested on the size of the shift, holidays judged per category, network-wide incidents

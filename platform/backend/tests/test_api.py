@@ -62,6 +62,38 @@ def test_incident_queue_groups_the_network_failure(client, admin_headers):
     assert client.get(f"/api/queue/{one['id']}", headers=h).json()["members"]
 
 
+def test_anomalies_come_out_of_the_priority_queue(client, admin_headers):
+    items = client.get("/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", headers=admin_headers).json()["items"]
+    sev, ranks = [e["severity"] for e in items], [e["priority_rank"] for e in items]
+    assert sev == sorted(sev, reverse=True) and ranks == sorted(ranks)
+    level = lambda s: "CRITICAL" if s >= 80 else "HIGH" if s >= 60 else "MEDIUM" if s >= 40 else "LOW"  # noqa: E731
+    assert all(e["criticality"] == level(e["severity"]) for e in items)
+
+
+def test_rule_anomalies_are_ranked_in_the_queue(client, admin_headers):
+    items = client.get("/api/queue?page_size=200", headers=admin_headers).json()["items"]
+    rule = [i for i in items if i["rule"]]
+    assert rule and all(i["anomaly_type"] in ("CONTACTLESS_OVER_LIMIT", "FOOD_AMOUNT_OVER_LIMIT") for i in rule)
+    assert all(i["severity"] == 100 and i["criticality"] == "CRITICAL"
+               for i in rule if i["anomaly_type"] == "CONTACTLESS_OVER_LIMIT")
+    sev = [i["severity"] for i in items]
+    assert sev == sorted(sev, reverse=True)      # one queue, every type
+    d = client.get(f"/api/queue/{rule[0]['id']}", headers=admin_headers).json()
+    assert d["members"] and d["members"][0]["merchant_id"] == rule[0]["merchant_ids"][0]
+
+
+def test_types_carry_their_list_id_and_merchants_their_life_cycle(client, admin_headers):
+    h = admin_headers
+    eps = client.get("/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", headers=h).json()["items"]
+    assert eps and all(e["catalog_id"] for e in eps)
+    assert any(e["catalog_type"] == "NETWORK_CHANNEL_OUTAGE" for e in eps)   # N6, CHANNEL_OUTAGE in the code
+    rules = client.get("/api/rules?page_size=200", headers=h).json()["items"]
+    assert any(a["catalog_id"] == "R1" for a in rules)
+    merchants = client.get("/api/merchants", headers=h).json()["items"]
+    assert all({"lifecycle", "lifecycle_status", "lifecycle_detail"} <= set(m) for m in merchants)
+    assert all(m["lifecycle"] in ("", "CHURN_RISK", "NEW_MERCHANT_PROFILE") for m in merchants)
+
+
 def test_business_rules_are_kept_apart(client, admin_headers):
     r = client.get("/api/rules", headers=admin_headers).json()
     assert r["by_rule"].get("CONTACTLESS_CAP", 0) > 0
@@ -72,7 +104,8 @@ def test_business_rules_are_kept_apart(client, admin_headers):
 def test_anomaly_shows_severity_subtype_and_checks(client, admin_headers):
     h = admin_headers
     for e in client.get("/api/anomalies", headers=h).json()["items"][:10]:
-        assert 25 <= e["severity"] <= 100 and e["subtype"]
+        # priority score: a detected anomaly scores 20-100 (ai_engine/models/priority.py)
+        assert 20 <= e["severity"] <= 100 and e["subtype"] and e["priority_rank"] >= 1
         d = client.get(f"/api/anomalies/{e['id']}", headers=h).json()
         assert isinstance(d["checks"], list)
 

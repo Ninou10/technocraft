@@ -58,6 +58,10 @@ class Merchant(Base):
     category: Mapped[str] = mapped_column(String(64), index=True)
     first_date: Mapped[str] = mapped_column(String(10))
     last_date: Mapped[str] = mapped_column(String(10))
+    # life cycle watch (ai_engine/models/lifecycle.py, info only): CHURN_RISK (N11) / NEW_MERCHANT_PROFILE (N3)
+    lifecycle: Mapped[str] = mapped_column(String(24), default="")
+    lifecycle_status: Mapped[str] = mapped_column(String(12), default="")
+    lifecycle_detail: Mapped[str] = mapped_column(Text, default="")
 
 
 class Transaction(Base):
@@ -119,7 +123,12 @@ class MerchantDay(Base):
     channel_evidence: Mapped[float] = mapped_column(Float, default=0.0)
     channels_used: Mapped[str] = mapped_column(String(48), default="")
     anomaly_subtype: Mapped[str] = mapped_column(String(40), default="")
+    # priority score 0-100, computed AFTER detection (ai_engine/models/priority.py); never used to flag a day
     severity_score: Mapped[float] = mapped_column(Float, default=0.0)
+    priority_reason: Mapped[str] = mapped_column(String(24), default="")
+    priority_drivers: Mapped[str] = mapped_column(String(64), default="")
+    catalog_id: Mapped[str] = mapped_column(String(8), default="")       # ID / name in docs/anomaly_types/README.md
+    catalog_type: Mapped[str] = mapped_column(String(48), default="")
     trap_checks: Mapped[str] = mapped_column(Text, default="")
     incident_id: Mapped[str] = mapped_column(String(48), default="", index=True)
     __table_args__ = (UniqueConstraint("merchant_id", "date"),)
@@ -144,7 +153,12 @@ class Episode(Base):
     network_merchants: Mapped[int] = mapped_column(Integer, default=0)
     period: Mapped[str] = mapped_column(String(16))
     subtype: Mapped[str] = mapped_column(String(40), default="")
-    severity: Mapped[float] = mapped_column(Float, default=0.0)
+    severity: Mapped[float] = mapped_column(Float, default=0.0)        # priority: highest day score (0-100)
+    priority_rank: Mapped[int] = mapped_column(Integer, default=0, index=True)  # position in the priority queue
+    priority_reason: Mapped[str] = mapped_column(String(24), default="")
+    priority_drivers: Mapped[str] = mapped_column(String(64), default="")
+    catalog_id: Mapped[str] = mapped_column(String(8), default="")
+    catalog_type: Mapped[str] = mapped_column(String(48), default="")
     recurrence: Mapped[str] = mapped_column(String(20), default="")
     incident_id: Mapped[str] = mapped_column(String(48), default="", index=True)
     trap_checks: Mapped[str] = mapped_column(Text, default="")
@@ -164,6 +178,7 @@ class Incident(Base):
     severity: Mapped[float] = mapped_column(Float)
     impact_dzd: Mapped[float] = mapped_column(Float)
     root_cause: Mapped[str] = mapped_column(Text, default="")
+    catalog_id: Mapped[str] = mapped_column(String(8), default="")
     first_action: Mapped[str] = mapped_column(Text, default="")
     merchant_ids: Mapped[str] = mapped_column(Text, default="")
     period: Mapped[str] = mapped_column(String(16))
@@ -178,6 +193,9 @@ class RuleAlert(Base):
     rule: Mapped[str] = mapped_column(String(32), index=True)
     n: Mapped[int] = mapped_column(Integer)
     criticality: Mapped[str] = mapped_column(String(16))
+    severity: Mapped[float] = mapped_column(Float, default=0.0)   # contactless / food rule anomalies: 0-100 priority
+    catalog_id: Mapped[str] = mapped_column(String(8), default="")
+    catalog_type: Mapped[str] = mapped_column(String(48), default="")
     detail: Mapped[str] = mapped_column(Text, default="")
 
 
