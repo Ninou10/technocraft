@@ -246,3 +246,12 @@ def test_cards_carry_the_stored_numbers_of_the_worst_day():
     r = rec.recommend(net, days_by_merchant={m: [day("2026-11-05", anomaly=True)] for m in ids})
     assert any(x.startswith("Merchants concerned: MER-1000, MER-1001") and x.endswith("and 4 more.") for x in r["reasons"])
     assert rec.evidence("DROP_VOLUME", "MER-9", [], "en") == ""                      # no stored numbers -> no line
+
+
+def test_card_wording_polish():
+    one = {"MER-8410": [dict(day("2026-11-01", anomaly=True, tx=1, exp=30.0), category="Retail")]}
+    item = dict(merchant_item(typ="DROP_VOLUME", start="2026-11-01", end="2026-11-01"), merchant_ids=["MER-8410"])
+    assert "took 1 payment vs" in rec.recommend(item, days_by_merchant=one)["reasons"][1]
+    assert "a reçu 1 paiement contre" in rec.recommend(item, days_by_merchant=one, lang="fr")["reasons"][1]
+    big = rec.recommend(merchant_item(impact=2_000_000.0), data_end="2026-11-10")
+    assert any("27 800 DZD" in x for x in big["reasons"])        # same thousands format as the engine (76 372 DZD)

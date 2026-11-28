@@ -130,11 +130,11 @@ TXT = {
         "res_rule": "Resolved when no payment exceeds the rule for {k} full days.",
         "res_life": "Resolved when the merchant's payments are back to their usual level.",
         "msg": "[{level}] {who}: {what}, {when}.{detail} Requested action: {action} Deadline: {deadline}.",
-        "ev_count": "On {d}, {m} took {x} payments vs about {r} usually ({p}% of its usual level).",
+        "ev_count": "On {d}, {m} took {x} {pay} vs about {r} usually ({p}% of its usual level).",
         "ev_gap": "On {d}, the longest stretch without any payment at {m} was {x} h vs {r} h usually: check what happened then.",
         "ev_declined": "On {d}, {m} had {p}% of its payments rejected vs {r}% usually ({n} of {t} payments).",
         "ev_amount": "On {d}, the median payment at {m} was {x} DZD vs {r} DZD usually.",
-        "ev_surge": "On {d}, {m} took {x} payments vs about {r} usually ({p}% more than usual).",
+        "ev_surge": "On {d}, {m} took {x} {pay} vs about {r} usually ({p}% more than usual).",
         "ev_cancel": "On {d}, {p}% of the payments at {m} were cancelled vs {r}% usually.",
         "ev_refund": "On {d}, {p}% of the payments at {m} were refunded vs {r}% usually.",
         "ev_members": "Merchants concerned: {ids}.",
@@ -170,11 +170,11 @@ TXT = {
         "res_rule": "Résolu quand aucun paiement ne dépasse la règle pendant {k} jours complets.",
         "res_life": "Résolu quand les paiements du commerçant reviennent à leur niveau habituel.",
         "msg": "[{level}] {who} : {what}, {when}.{detail} Action demandée : {action} Échéance : {deadline}.",
-        "ev_count": "Le {d}, {m} a reçu {x} paiements contre environ {r} habituellement ({p} % de son niveau habituel).",
+        "ev_count": "Le {d}, {m} a reçu {x} {pay} contre environ {r} habituellement ({p} % de son niveau habituel).",
         "ev_gap": "Le {d}, la plus longue période sans paiement chez {m} a duré {x} h contre {r} h habituellement : vérifier ce qui s'est passé à ce moment.",
         "ev_declined": "Le {d}, {p} % des paiements de {m} ont été refusés contre {r} % habituellement ({n} sur {t} paiements).",
         "ev_amount": "Le {d}, le paiement médian chez {m} était de {x} DZD contre {r} DZD habituellement.",
-        "ev_surge": "Le {d}, {m} a reçu {x} paiements contre environ {r} habituellement ({p} % de plus que d'habitude).",
+        "ev_surge": "Le {d}, {m} a reçu {x} {pay} contre environ {r} habituellement ({p} % de plus que d'habitude).",
         "ev_cancel": "Le {d}, {p} % des paiements de {m} ont été annulés contre {r} % habituellement.",
         "ev_refund": "Le {d}, {p} % des paiements de {m} ont été remboursés contre {r} % habituellement.",
         "ev_members": "Commerçants concernés : {ids}.",
@@ -222,8 +222,7 @@ def _duration(minutes: int | None, lang: str) -> str:
 
 
 def _fmt_dzd(x: float, lang: str) -> str:
-    s = f"{x:,.0f}"
-    return s.replace(",", " ") if lang == "fr" else s
+    return f"{x:,.0f}".replace(",", " ")      # same format as the engine's texts (76 372 DZD) in both languages
 
 
 def normal_day(day: dict, family: str) -> bool:
@@ -280,12 +279,19 @@ def recovery(item: dict, family: str, days_by_merchant: dict[str, list[dict]], d
 
 
 def _num(x, digits: int, lang: str) -> str:
-    s = f"{x:,.{digits}f}"
-    return s.replace(",", " ").replace(".", ",") if lang == "fr" else s
+    s = f"{x:,.{digits}f}".replace(",", " ")
+    return s.replace(".", ",") if lang == "fr" else s
 
 
 def _pct(x) -> str:
     return f"{100 * x:.0f}"
+
+
+PAYMENT_WORD = {"en": ("payment", "payments"), "fr": ("paiement", "paiements")}
+
+
+def _pay(n, lang: str) -> str:
+    return PAYMENT_WORD[lang][0 if abs(n or 0) <= 1 and lang == "fr" or (n or 0) == 1 else 1]
 
 
 def evidence(typ: str, merchant: str, window: list[dict], lang: str) -> str:
@@ -301,7 +307,7 @@ def evidence(typ: str, merchant: str, window: list[dict], lang: str) -> str:
         if typ in ("INTERRUPTION", "DROP_VOLUME", "CHANNEL_DROP"):
             d = min(days, key=lambda d: (d.get("tx_count") or 0) / (d.get("expected_count") or 1))
             if d.get("expected_count"):
-                return T["ev_count"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, r=_num(d["expected_count"], 0, lang),
+                return T["ev_count"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, pay=_pay(d.get("tx_count"), lang), r=_num(d["expected_count"], 0, lang),
                                             p=_pct((d.get("tx_count") or 0) / d["expected_count"]))
         elif typ == "PARTIAL_OUTAGE":
             d = max(days, key=lambda d: d.get("max_gap_hours") or 0)
@@ -321,7 +327,7 @@ def evidence(typ: str, merchant: str, window: list[dict], lang: str) -> str:
         elif typ == "ATYPICAL_SURGE":
             d = max(days, key=lambda d: (d.get("tx_count") or 0) / (d.get("expected_count") or 1))
             if d.get("expected_count"):
-                return T["ev_surge"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, r=_num(d["expected_count"], 0, lang),
+                return T["ev_surge"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, pay=_pay(d.get("tx_count"), lang), r=_num(d["expected_count"], 0, lang),
                                             p=_pct((d.get("tx_count") or 0) / d["expected_count"] - 1))
         elif typ == "CANCELLATION_SPIKE":
             d = max(days, key=lambda d: d.get("cancelled_rate") or 0)
