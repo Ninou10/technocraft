@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { query } from "../api";
 import { MerchantActivity } from "../components/charts";
+import { RecommendationCard } from "../components/Recommendation";
 import { Badge, Card, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { fmtDate, fmtDzd, fmtIndicator, fmtNum, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
@@ -35,6 +36,9 @@ export default function AnomalyDetail() {
           <button className="btn" onClick={() => nav(txLink)}>{t("Transactions")}</button>
         </>}
       />
+
+      {/* next best action: a network member shows its incident's recommendation (one ticket, not 29) */}
+      <RecommendationCard itemId={d.incident_id || d.id} />
 
       <div className="grid-2-1">
         <Card title={t("What happened")}>

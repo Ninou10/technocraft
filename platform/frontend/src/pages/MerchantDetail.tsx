@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { query } from "../api";
 import { MerchantActivity, RejectionChart } from "../components/charts";
+import { MerchantRecommendations } from "../components/Recommendation";
 import { Badge, Card, Empty, ErrorBox, Kpi, Loading, PageHeader } from "../components/ui";
 import { useFilters } from "../context";
 import { fmtDate, fmtDzd, fmtInt, fmtPct, fmtPeriod } from "../format";
@@ -33,6 +34,8 @@ export default function MerchantDetail() {
         <Kpi label={t("Rejection rate")} value={fmtPct(d.kpis.rejection_rate)} />
         <Kpi label={t("Anomaly episodes in period")} value={fmtInt(inPeriod.length)} />
       </div>
+
+      <MerchantRecommendations merchantId={d.merchant.id} />
 
       <div className="grid-2">
         <Card title={t("Daily transactions vs usual level")}>

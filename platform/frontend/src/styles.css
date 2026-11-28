@@ -313,3 +313,18 @@ input:focus, select:focus, .btn:focus-visible { outline: 2px solid var(--accent-
 .live-mode .hint { margin-top: 4px; }
 .live-dot.live-dot-off { background: var(--low); box-shadow: none; }
 p.live-note { margin: 12px 0 0; }
+
+/* recommendations (components/Recommendation.tsx) */
+.rec-status { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.rec-open { color: var(--high); background: var(--high-bg); border-color: #fedf89; }
+.rec-still_failing { color: var(--critical); background: var(--critical-bg); border-color: #fecdca; }
+.rec-recovering { color: var(--medium); background: var(--medium-bg); }
+.rec-resolved { color: var(--ok); background: #ecfdf3; border-color: #abefc6; }
+.rec-card.rec-level-critical { border-left: 3px solid var(--critical); }
+.rec-card.rec-level-high { border-left: 3px solid var(--high); }
+.rec-action { font-size: 15px; margin: 4px 0 10px; }
+.rec-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0 0 10px; }
+.rec-facts dt { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+.rec-facts dd { margin: 2px 0 0; }
+.rec-message { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
+.rec-summary { white-space: nowrap; }

@@ -44,6 +44,34 @@ export type Episode = {
   network_channel: string;
   network_merchants: number;
   period: string;
+  /** engine incident of this episode (round 3): INC-… for a network incident member, else the episode id */
+  incident_id?: string;
+};
+
+/** Next best action for a queue item (GET /api/recommendations, contract frozen 28 Nov 2026). */
+export type RecStatus = "OPEN" | "RECOVERING" | "RESOLVED" | "STILL_FAILING";
+export type Rec = {
+  item_id: string;                 // Incident.id (INC-…, MER-…-E…, RULE-…) or LIFE-MER-… (life cycle)
+  rank: number;
+  kind: "network" | "merchant" | "rule" | "churn" | "onboarding";
+  action_id: string;
+  action: string;
+  owner: "satim_ops" | "acquiring_bank" | "merchant_relations" | "analyst";
+  owner_label: string;
+  level: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+  contact: "phone" | "email" | "daily_list" | "digest";
+  ack_minutes: number | null;
+  act_minutes: number | null;
+  deadline_label: string;
+  escalation: string;
+  verify_first: boolean;
+  reasons: string[];
+  message: string;
+  resolved_when: string;
+  status: RecStatus;
+  normal_days_after: number;
+  dzd_per_hour: number;
+  similar: { n: number; median_days: number } | null;
 };
 
 export type Overview = {

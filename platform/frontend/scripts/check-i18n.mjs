@@ -20,7 +20,7 @@ for (const f of files(src)) {
     keys.add(JSON.parse(m[1]));
     keys.add(JSON.parse(m[2]));
   }
-  for (const table of ["NAV", "KIND_LABEL", "MODEL_LABELS", "ACTIONS", "RUN_STATUS"]) {
+  for (const table of ["NAV", "KIND_LABEL", "MODEL_LABELS", "ACTIONS", "RUN_STATUS", "STATUS_LABEL", "CONTACT_LABEL"]) {
     const m = text.match(new RegExp(`const ${table}\\b[^=]*=\\s*([\\[{][\\s\\S]*?[\\]}]);`));
     if (!m) continue;
     for (const v of m[1].matchAll(/label: "([^"]+)"|: "([^"]+)"|, "([^"]+)"\]/g)) keys.add(v[1] || v[2] || v[3]);
