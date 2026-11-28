@@ -1,0 +1,2 @@
+merchant_id,lifecycle,lifecycle_status,lifecycle_detail,churn_ratio,value_lost_per_day
+MER-6434,CHURN_RISK,WATCH,last 14 days at 55% of its earlier level (9.9 vs 18.2 payments a day) and still falling; about 76 372 DZD of payments a day less,0.546,76372.0

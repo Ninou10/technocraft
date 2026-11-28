@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Episode, MerchantDay, Transaction, User
 from ..security import get_current_user
-from .common import breakdown, kpis, previous_period, resolve_period, severity_order, tx_filters
+from .common import breakdown, kpis, previous_period, resolve_period, tx_filters
 from .anomalies import episode_out
 
 router = APIRouter(prefix="/api/overview", tags=["overview"])
@@ -43,7 +43,7 @@ def overview(start: date | None = None, end: date | None = None, category: str |
     by_crit = dict(db.execute(select(Episode.criticality, func.count()).where(*ep_cond)
                               .group_by(Episode.criticality)).all())
     priority = db.scalars(select(Episode).where(*ep_cond).order_by(
-        severity_order(Episode.criticality), Episode.peak_score.desc(), Episode.end_date.desc()).limit(8)).all()
+        Episode.priority_rank, Episode.id).limit(8)).all()  # top of the priority queue
 
     return {"period": {"start": s, "end": e}, "previous_period": {"start": ps, "end": pe},
             "kpis": current, "previous_kpis": previous,

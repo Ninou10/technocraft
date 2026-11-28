@@ -20,6 +20,8 @@ export default function MerchantDetail() {
   return (
     <div className={loading ? "dim" : ""}>
       <div className="crumbs"><Link to="/merchants">Merchants</Link> / {d.merchant.id}</div>
+      {d.merchant.lifecycle && <p className="note">{d.merchant.lifecycle === "CHURN_RISK" ? "Churn risk (N11): " : "New merchant profile (N3): "}
+        {d.merchant.lifecycle_detail}</p>}
       <PageHeader title={d.merchant.id}
         subtitle={<>{d.merchant.category} · active since {fmtDate(d.merchant.first_date)} · {fmtPeriod(d.period.start, d.period.end)}</>}
         actions={<button className="btn" onClick={() => nav(`/transactions${query({ merchant_id: d.merchant.id, start: d.period.start, end: d.period.end })}`)}>

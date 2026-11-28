@@ -46,6 +46,8 @@ FIRST_ACTION = {
     "CANCELLATION_SPIKE": "Acquiring bank: ask the merchant why payments are being cancelled.",
     "REFUND_SPIKE": "Acquiring bank: ask the merchant why refunds are rising.",
     "UNUSUAL_HOURS": "Watch: payments at unusual hours; no action unless it repeats.",
+    "CONTACTLESS_OVER_LIMIT": "Acquiring bank: check the merchant's contactless terminal limit (payments above 2,500 DZD).",
+    "FOOD_AMOUNT_OVER_LIMIT": "Acquiring bank: confirm the food payment amount with the merchant (entry error?).",
 }
 
 
@@ -102,7 +104,13 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
     """Run the AI engine: official history + monitoring file -> tables to store (no card data)."""
     s = get_settings()
     clean, build_daily, joblib, _ = engine_modules()
+    from models.catalog import catalog_of, rule_catalog
+    from models.lifecycle import merchant_watch
+    from models.priority import level_of, rank_items, rule_anomalies
     model = joblib.load(s.ai_engine_dir / "models" / "saved" / "ensemble.joblib")
+    priority_path = s.ai_engine_dir / "models" / "saved" / "priority.joblib"
+    if not priority_path.exists():
+        raise FileNotFoundError(f"{priority_path.name} is missing: run `python ai_engine/train_priority.py` once")
     tx_hist, _ = clean(pd.read_csv(raw_dir / "X_train_transactions.csv"))
     tx_hist["period"] = "history"
     monitoring_start = None
@@ -113,12 +121,16 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
             raise ValueError("the monitoring file has no valid transaction after cleaning")
         tx_new["period"] = "monitoring"
         monitoring_start = tx_new["date"].min()
-        frames = [tx_hist[tx_hist["date"] < monitoring_start], tx_new]
+        # history of the monitored merchants only: other merchants would continue as zero-payment days up to the end
+        # of the file and distort category peers and network day factors (test4: 38 -> 1 false alarm)
+        frames = [tx_hist[(tx_hist["date"] < monitoring_start) & tx_hist["merchant_id"].isin(set(tx_new["merchant_id"]))],
+                  tx_new]
     tx = pd.concat(frames, ignore_index=True)
 
     daily = build_daily(tx.drop(columns="period"), str(template_path) if template_path else None,
                         dispersion=getattr(model, "dispersion", 1.0))
-    pred = model.predict(daily)
+    pred = model.predict(daily)                          # detection: is_anomaly is decided here, and only here
+    pred = joblib.load(priority_path).apply(pred)        # then the priority score (never changes a flag)
     pred["period"] = np.where(monitoring_start is not None and pred["date"] >= (monitoring_start or ""), "monitoring", "history")
 
     transactions = pd.DataFrame({
@@ -146,33 +158,40 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
         "rank_statistical": pred["rank_statistical"], "rank_logistic": pred["rank_logistic"],
         "rank_autoencoder": pred["rank_autoencoder"], "ae_top_features": pred["autoencoder_top_features"].fillna(""),
         "anomaly_subtype": pred.get("anomaly_subtype", pd.Series("", index=pred.index)).fillna(""),
-        "severity_score": pred.get("severity_score", pd.Series(0.0, index=pred.index)).fillna(0.0).astype(float),
+        "severity_score": pred["severity_score"].fillna(0.0).astype(float),
+        "priority_reason": pred["priority_reason"].fillna(""), "priority_drivers": pred["priority_drivers"].fillna(""),
+        "catalog_id": pred["catalog_id"].fillna(""), "catalog_type": pred["catalog_type"].fillna(""),
         "trap_checks": pred.get("trap_checks", pd.Series("", index=pred.index)).fillna("").astype(str),
         "incident_id": pred.get("incident_id", pd.Series("", index=pred.index)).fillna("").astype(str)})
 
     flagged = pred[pred["is_anomaly"] == 1].sort_values(["episode_id", "date"])
     episodes = []
     for eid, g in flagged.groupby("episode_id"):
-        peak = g.loc[g["anomaly_score"].idxmax()]
+        peak = g.loc[g["severity_score"].idxmax()]      # the most urgent day sets the episode's priority and level
         episodes.append({
             "id": eid, "merchant_id": peak["merchant_id"], "category": peak["merchant_category"],
             "start_date": g["date"].min(), "end_date": g["date"].max(), "n_days": len(g),
-            "anomaly_type": g["episode_type"].iloc[0] or peak["anomaly_type"], "criticality": peak["criticality"],
+            "anomaly_type": g["episode_type"].iloc[0] or peak["anomaly_type"],
+            "criticality": str(level_of([peak["severity_score"]])[0]),
+            "priority_reason": peak["priority_reason"] or "", "priority_drivers": peak["priority_drivers"] or "",
+            "catalog_id": peak["catalog_id"] or "", "catalog_type": peak["catalog_type"] or "",
             "peak_date": peak["date"], "peak_score": float(g["anomaly_score"].max()),
             "impact_dzd": float(g["impact_dzd"].fillna(0).sum()), "explanation": peak["explanation"],
             "contributing_factors": peak["contributing_factors"] or "",
             "network_channel": peak.get("network_channel", "") or "",
             "network_merchants": int(g["network_merchants"].fillna(0).max()) if "network_merchants" in g else 0,
             "period": "monitoring" if monitoring_start and g["date"].max() >= monitoring_start else "history",
-            "subtype": str(peak.get("anomaly_subtype", "") or ""), "severity": float(g["severity_score"].fillna(0).max())
-            if "severity_score" in g else 0.0, "recurrence": str(g["recurrence"].iloc[-1] or "") if "recurrence" in g else "",
+            "subtype": str(peak.get("anomaly_subtype", "") or ""), "severity": float(peak["severity_score"]),
+            "recurrence": str(g["recurrence"].iloc[-1] or "") if "recurrence" in g else "",
             "incident_id": str(peak.get("incident_id", "") or ""), "trap_checks": str(peak.get("trap_checks", "") or "")})
     episodes = pd.DataFrame(episodes)
+    if len(episodes):  # one priority queue over every episode of every type: rank 1 = most urgent
+        episodes["priority_rank"] = episodes["id"].map(
+            rank_items(episodes, "id", "severity", "impact_dzd", "end_date")).astype(int)
 
     incidents = []
     if len(flagged) and "incident_id" in flagged:
-        order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-        for iid, g in flagged.groupby("incident_id"):
+        for iid, g in flagged.groupby("incident_id"):  # level and severity = the incident's most urgent member
             typ = g["anomaly_type"].mode().iloc[0]
             chan = str(g["network_channel"].fillna("").iloc[0]) if "network_channel" in g else ""
             crit = g["incident_criticality"].iloc[0] if "incident_criticality" in g else g["criticality"].iloc[0]
@@ -182,26 +201,47 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
                 "severity": float(g.get("incident_severity", g["severity_score"]).max()),
                 "impact_dzd": float(g["impact_dzd"].fillna(0).sum()),
                 "root_cause": root_cause(tx, g["date"].iloc[0], chan) if iid.startswith("INC-") else "",
+                "catalog_id": catalog_of(typ)[0] if iid.startswith("INC-") else g["catalog_id"].mode().iloc[0],
                 "first_action": FIRST_ACTION.get(typ, "").format(channel=CHANNEL_NAMES.get(chan, chan) or "affected"),
                 "merchant_ids": ",".join(sorted(g["merchant_id"].unique())),
                 "period": "monitoring" if monitoring_start and g["date"].max() >= monitoring_start else "history"})
-        incidents = sorted(incidents, key=lambda r: (r["period"] != "monitoring", order.get(r["criticality"], 4),
-                                                     -r["merchants"], -r["severity"], -r["impact_dzd"]))
-        for per in ("monitoring", "history"):   # triage order restarts at 1 in each period
-            for i, r in enumerate([x for x in incidents if x["period"] == per], 1):
-                r["rank"] = i
-    incidents = pd.DataFrame(incidents)
-
     from models.rules import rule_alerts
     scope = tx_new if monitoring_path is not None else tx_hist
     alerts, findings = rule_alerts(scope.drop(columns="period", errors="ignore"),
                                    history=tx_hist.drop(columns="period", errors="ignore"))
-    alerts = alerts[["merchant_id", "date", "rule", "n", "criticality", "detail"]]
+    # rule anomalies (contactless cap, food limit) on days the detector did not flag: their own items in the queue
+    ra = rule_anomalies(alerts, pred)
+    for r in ra.itertuples(index=False):
+        incidents.append({
+            "id": f"RULE-{r.rule.split('_')[0]}-{r.merchant_id}-{str(r.date).replace('-', '')}",
+            "start_date": r.date, "end_date": r.date, "merchants": 1, "days": 1, "anomaly_type": r.anomaly_type,
+            "criticality": r.criticality, "severity": float(r.severity_score), "impact_dzd": float(r.over_amount),
+            "root_cause": r.detail, "catalog_id": catalog_of(r.anomaly_type)[0],
+            "first_action": FIRST_ACTION.get(r.anomaly_type, ""), "merchant_ids": r.merchant_id,
+            "period": "monitoring" if monitoring_start and r.date >= monitoring_start else "history"})
+    scored = ra.set_index(["merchant_id", "date", "rule"])[["severity_score", "criticality"]]
+    alerts = alerts.join(scored, on=["merchant_id", "date", "rule"], rsuffix="_rule")
+    alerts["severity"] = alerts["severity_score"].fillna(0.0)
+    alerts["criticality"] = alerts["criticality_rule"].where(alerts["criticality_rule"].fillna("") != "", alerts["criticality"])
+    alerts["catalog_id"], alerts["catalog_type"] = rule_catalog(alerts["rule"])
+    alerts = alerts[["merchant_id", "date", "rule", "n", "criticality", "severity", "catalog_id", "catalog_type", "detail"]]
     findings = pd.DataFrame(findings)
+
+    incidents = pd.DataFrame(incidents)
+    if len(incidents):  # triage order = the priority queue over every type, restarting at 1 in each period
+        incidents["rank"] = 0
+        for per, g in incidents.groupby("period"):
+            incidents.loc[g.index, "rank"] = g["id"].map(rank_items(g, "id", "severity", "impact_dzd", "end_date", "merchants"))
+        incidents = incidents.sort_values(["period", "rank"], ascending=[False, True]).reset_index(drop=True)
 
     merchants = tx.groupby("merchant_id").agg(category=("merchant_category", "first"),
                                                first_date=("date", "min"), last_date=("date", "max")).reset_index()
     merchants = merchants.rename(columns={"merchant_id": "id"})
+    watch = merchant_watch(pred)   # N3 / N11 life cycle watch list (info only)
+    merchants = merchants.merge(watch[["merchant_id", "lifecycle", "lifecycle_status", "lifecycle_detail"]]
+                                .rename(columns={"merchant_id": "id"}), on="id", how="left")
+    merchants[["lifecycle", "lifecycle_status", "lifecycle_detail"]] = merchants[
+        ["lifecycle", "lifecycle_status", "lifecycle_detail"]].fillna("")
     return {"transactions": transactions, "days": days, "episodes": episodes, "merchants": merchants,
             "incidents": incidents, "rule_alerts": alerts, "findings": findings, "monitoring_start": monitoring_start}
 

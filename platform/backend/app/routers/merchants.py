@@ -47,7 +47,8 @@ def list_merchants(start: date | None = None, end: date | None = None, category:
                     "value": round(float(st.value or 0), 2) if st else 0.0,
                     "rejection_rate": round((st.declined or 0) / n, 4) if n else 0.0,
                     "episodes": ep.get("episodes", 0), "worst_criticality": ep.get("worst"),
-                    "last_anomaly": ep.get("last"), "anomaly_on_last_day": ep.get("last") == e})
+                    "last_anomaly": ep.get("last"), "anomaly_on_last_day": ep.get("last") == e,
+                    "lifecycle": m.lifecycle, "lifecycle_status": m.lifecycle_status, "lifecycle_detail": m.lifecycle_detail})
     out.sort(key=lambda r: (CRITICALITY_ORDER.index(r["worst_criticality"]) if r["worst_criticality"] else 9, r["id"]))
     return {"period": {"start": s, "end": e}, "items": out}
 
@@ -65,7 +66,9 @@ def merchant_detail(merchant_id: str = Path(pattern=MERCHANT_ID), start: date | 
                                                 MerchantDay.date <= e).order_by(MerchantDay.date)).all()
     episodes = db.scalars(select(Episode).where(Episode.merchant_id == merchant_id)
                           .order_by(Episode.end_date.desc(), severity_order(Episode.criticality))).all()
-    return {"merchant": {"id": m.id, "category": m.category, "first_date": m.first_date, "last_date": m.last_date},
+    return {"merchant": {"id": m.id, "category": m.category, "first_date": m.first_date, "last_date": m.last_date,
+                         "lifecycle": m.lifecycle, "lifecycle_status": m.lifecycle_status,
+                         "lifecycle_detail": m.lifecycle_detail},
             "period": {"start": s, "end": e}, "kpis": kpis(db, cond),
             "daily": [{"date": d.date, "transactions": d.tx_count,
                        "expected": round(d.expected_count, 1) if d.expected_count is not None else None,

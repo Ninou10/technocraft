@@ -45,7 +45,14 @@ export type Episode = {
   network_merchants: number;
   period: string;
   subtype: string;
+  /** priority score 0-100, computed after detection (ai_engine/models/priority.py); also the queue order */
   severity: number;
+  priority_rank: number;
+  priority_reason: string;
+  priority_drivers: string[];
+  /** ID and name in the team's anomaly list (docs/anomaly_types/README.md), e.g. N4 CHANNEL_SILENT */
+  catalog_id: string;
+  catalog_type: string;
   recurrence: string;
   incident_id: string;
 };
@@ -65,6 +72,9 @@ export type Incident = {
   root_cause: string;
   first_action: string;
   shared: boolean;
+  /** a rule anomaly (contactless cap, food limit): ranked in the queue, never in the submission */
+  rule: boolean;
+  catalog_id: string;
   merchant_ids: string[];
 };
 
@@ -73,7 +83,8 @@ export type IncidentDetail = Incident & {
     criticality: string; severity: number; explanation: string }[];
 };
 
-export type RuleAlert = { merchant_id: string; date: string; rule: string; n: number; criticality: string; detail: string };
+export type RuleAlert = { merchant_id: string; date: string; rule: string; n: number; criticality: string; severity: number;
+  catalog_id: string; catalog_type: string; detail: string };
 
 export type RulesPage = Page<RuleAlert> & {
   by_rule: Record<string, number>;
@@ -111,7 +122,7 @@ export type AnomalyDetail = Episode & {
   checks: string[];
   indicators: Indicator[];
   model: { statistical: number; logistic: number; autoencoder: number; unusual_features: string[]; reference: string };
-  days: { date: string; score: number; anomaly_type: string; type_label: string; explanation: string; impact_dzd: number }[];
+  days: { date: string; score: number; severity: number; criticality: string; anomaly_type: string; type_label: string; explanation: string; impact_dzd: number }[];
   context: ContextDay[];
 };
 
@@ -126,10 +137,15 @@ export type MerchantRow = {
   worst_criticality: string | null;
   last_anomaly: string | null;
   anomaly_on_last_day: boolean;
+  /** life cycle watch (info only): CHURN_RISK (N11) or NEW_MERCHANT_PROFILE (N3) */
+  lifecycle: string;
+  lifecycle_status: string;
+  lifecycle_detail: string;
 };
 
 export type MerchantDetail = {
-  merchant: { id: string; category: string; first_date: string; last_date: string };
+  merchant: { id: string; category: string; first_date: string; last_date: string; lifecycle: string;
+    lifecycle_status: string; lifecycle_detail: string };
   period: Period;
   kpis: Kpis;
   daily: (ContextDay & { value: number; anomaly_type: string; criticality: string; episode_id: string })[];

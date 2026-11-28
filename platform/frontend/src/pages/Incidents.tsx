@@ -15,7 +15,7 @@ export default function Incidents() {
   return (
     <div>
       <PageHeader title="What first: incident queue"
-        subtitle="Alerts that share one cause are grouped into one incident, then ranked: criticality, merchants affected, severity, payments at risk." />
+        subtitle="Alerts that share one cause are grouped into one incident, then ranked by the priority queue with the rule anomalies (contactless cap, food limit): priority score (0-100), then merchants affected, then payments at risk, then the most recent." />
       <Card>
         {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
           <>
@@ -30,7 +30,7 @@ export default function Incidents() {
                     <td className="num">{i.rank}</td>
                     <td><Badge level={i.criticality} /></td>
                     <td>
-                      <strong>{i.type_label}</strong>
+                      {i.catalog_id && <span className="muted">{i.catalog_id} · </span>}<strong>{i.type_label}</strong>
                       <span className="muted"> · {i.shared ? `${i.merchants} merchants, one shared cause` : i.merchant_ids[0]}</span>
                     </td>
                     <td>{fmtPeriod(i.start_date, i.end_date)}</td>
@@ -57,13 +57,13 @@ function IncidentPanel({ id }: { id: string }) {
   return (
     <Card title={`${d.type_label}: ${d.shared ? `${d.merchants} merchants` : d.merchant_ids[0]}, ${fmtPeriod(d.start_date, d.end_date)}`}>
       <p><strong>Do first: </strong>{d.first_action}</p>
-      {d.root_cause && <p className="explanation"><strong>Root cause: </strong>{d.root_cause}</p>}
+      {d.root_cause && <p className="explanation"><strong>{d.rule ? "Rule: " : "Root cause: "}</strong>{d.root_cause}</p>}
       <table className="table">
         <thead><tr><th>Merchant</th><th>Date</th><th>Category</th><th>Sub-type</th><th>Level</th><th className="num">Severity</th><th>Explanation</th></tr></thead>
         <tbody>
           {d.members.map((m) => (
             <tr key={`${m.merchant_id}-${m.date}`}>
-              <td><Link to={`/anomalies/${m.episode_id}`}><strong>{m.merchant_id}</strong></Link></td>
+              <td><Link to={m.episode_id ? `/anomalies/${m.episode_id}` : `/merchants/${m.merchant_id}`}><strong>{m.merchant_id}</strong></Link></td>
               <td>{fmtDate(m.date)}</td>
               <td className="muted">{m.category}</td>
               <td className="small">{m.anomaly_subtype.replace(/_/g, " ").toLowerCase()}</td>

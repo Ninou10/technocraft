@@ -71,6 +71,11 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
     out["amount_max"] = gv.max()
     acc = valid[valid["transaction_status"] == "Accepted"]
     out["amount_accepted_sum"] = acc.groupby(key)["amount"].sum()
+    # largest accepted contactless payment (same payments as rules.py CONTACTLESS_CAP): read only by the priority
+    # score (models/priority.py), never by detection
+    nfc_acc = tx[(tx["ch"] == "nfc") & (tx["transaction_status"] == "Accepted")]
+    out["nfc_accepted_max"] = nfc_acc.groupby(key)["amount"].max()
+    out["amount_accepted_max"] = acc.groupby(key)["amount"].max()   # food limit rule (models/rules.py), priority only
 
     secs = tx["ts"].dt.hour * 3600 + tx["ts"].dt.minute * 60 + tx["ts"].dt.second
     tx["sec"] = secs

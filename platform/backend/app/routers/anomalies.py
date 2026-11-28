@@ -9,7 +9,7 @@ from ..db import get_db
 from ..models import Episode, MerchantDay, User
 from ..pipeline import TYPE_LABEL
 from ..security import get_current_user
-from .common import EPISODE_ID, MERCHANT_ID, resolve_period, severity_order
+from .common import EPISODE_ID, MERCHANT_ID, resolve_period
 
 router = APIRouter(prefix="/api/anomalies", tags=["anomalies"])
 
@@ -27,7 +27,10 @@ def episode_out(e: Episode) -> dict:
             "peak_date": e.peak_date, "score": round(e.peak_score, 4), "impact_dzd": round(e.impact_dzd),
             "explanation": e.explanation, "network_channel": e.network_channel,
             "network_merchants": e.network_merchants, "period": e.period, "subtype": e.subtype,
-            "severity": round(e.severity), "recurrence": e.recurrence, "incident_id": e.incident_id}
+            "severity": round(e.severity, 1), "priority_rank": e.priority_rank, "priority_reason": e.priority_reason,
+            "catalog_id": e.catalog_id, "catalog_type": e.catalog_type,
+            "priority_drivers": [p for p in (e.priority_drivers or "").split(",") if p],
+            "recurrence": e.recurrence, "incident_id": e.incident_id}
 
 
 def indicators(d: MerchantDay, anomaly_type: str) -> list[dict]:
@@ -59,8 +62,8 @@ def list_anomalies(start: date | None = None, end: date | None = None,
         if val:
             cond.append(col == val)
     total = db.scalar(select(func.count()).select_from(Episode).where(*cond)) or 0
-    order = ((severity_order(Episode.criticality), Episode.peak_score.desc(), Episode.end_date.desc())
-             if sort == "severity" else (Episode.end_date.desc(), severity_order(Episode.criticality)))
+    order = ((Episode.priority_rank, Episode.id) if sort == "severity"  # the priority queue's order (pipeline.py)
+             else (Episode.end_date.desc(), Episode.priority_rank))
     items = db.scalars(select(Episode).where(*cond).order_by(*order)
                        .offset((page - 1) * page_size).limit(page_size)).all()
     return {"period": {"start": s, "end": e}, "total": total, "page": page, "page_size": page_size,
@@ -90,7 +93,8 @@ def anomaly_detail(episode_id: str = Path(pattern=EPISODE_ID), db: Session = Dep
                       "autoencoder": round(peak.rank_autoencoder, 3),
                       "unusual_features": [f.strip() for f in peak.ae_top_features.split(",") if f.strip()],
                       "reference": peak.reference_source},
-            "days": [{"date": d.date, "score": round(d.anomaly_score, 4), "anomaly_type": d.anomaly_type,
+            "days": [{"date": d.date, "score": round(d.anomaly_score, 4), "severity": round(d.severity_score, 1),
+                      "criticality": d.criticality, "anomaly_type": d.anomaly_type,
                       "type_label": TYPE_LABEL.get(d.anomaly_type, d.anomaly_type), "explanation": d.explanation,
                       "impact_dzd": round(d.impact_dzd)} for d in days],
             "context": [{"date": d.date, "transactions": d.tx_count,

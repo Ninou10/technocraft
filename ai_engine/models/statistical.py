@@ -119,6 +119,9 @@ TYPE_LABEL = {
     "CHANNEL_DROP": "One channel stopped", "CANCELLATION_SPIKE": "Rise in cancellations",
     "REFUND_SPIKE": "Rise in refunds", "AMOUNT_DROP": "Unusually low payment amounts",
     "UNUSUAL_HOURS": "Payments at unusual hours",
+    # rule anomalies (models/rules.py, scored in models/priority.py): shown and ranked, never in the submission
+    "CONTACTLESS_OVER_LIMIT": "Contactless payment above 2,500 DZD",
+    "FOOD_AMOUNT_OVER_LIMIT": "Food payment above 25,000 DZD",
 }
 
 
@@ -513,20 +516,25 @@ def finalize(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def add_impact(df: pd.DataFrame) -> pd.DataFrame:
+def impact_for(df: pd.DataFrame, t: pd.Series) -> np.ndarray:
+    """Money involved (DZD) on each row if it were an anomaly of type t: missing payments x usual ticket,
+    extra declined payments x usual ticket, or the gap between observed and usual value (surges, amounts)."""
     ticket = df["ref_amount_median"].fillna(df["ref_amount_median"].median())
     missing_tx = (df["expected_count"] - df["tx_count"]).clip(lower=0)
     extra_declined = (df["n_declined"] - df["ref_declined_rate"] * df["tx_count"]).clip(lower=0)
     expected_value = df["expected_count"] * ticket
     value_gap = (df["amount_accepted_sum"].fillna(0) - expected_value).abs()
-    t = df["anomaly_type"]
-    impact = np.select(
+    return np.select(
         [t.isin(["INTERRUPTION", "DROP_VOLUME", "PARTIAL_OUTAGE", "CHANNEL_DROP"]),
          t.isin(["SPIKE_DECLINED", "CHANNEL_DECLINED"]),
          t.eq("CHANNEL_OUTAGE"),
          t.isin(["ATYPICAL_SURGE", "SPIKE_AMOUNT", "AMOUNT_DROP", "CANCELLATION_SPIKE", "REFUND_SPIKE"])],
         [missing_tx * ticket, extra_declined * ticket,
          np.maximum(missing_tx, extra_declined) * ticket, value_gap], default=0.0)
+
+
+def add_impact(df: pd.DataFrame) -> pd.DataFrame:
+    impact = impact_for(df, df["anomaly_type"])
     df["impact_dzd"] = np.where(df["is_anomaly"].eq(1), np.round(impact, 0), 0.0)
     df["revenue_at_risk"] = df["anomaly_type"].isin(LOSS_TYPES)
     return add_severity(df)
@@ -577,9 +585,9 @@ def to_scale(business):
     return np.round(NONE_LINE + (100 - NONE_LINE) * np.asarray(business, dtype=float) / 100, 0)
 
 
-def severity_parts(df: pd.DataFrame, f: pd.DataFrame, day_no: pd.Series, rec: pd.Series) -> dict:
-    """Each reason for severity on a 0-1 scale (f = flagged rows of df)."""
-    t = f["anomaly_type"]
+def problem_size(f: pd.DataFrame, t: pd.Series) -> pd.Series:
+    """Size of the problem on a 0-1 scale if the row were an anomaly of type t (share of payments lost, extra
+    decline rate, surge or amount ratio, ...)."""
     col = lambda c, d=0.0: f[c].fillna(d) if c in f else pd.Series(d, index=f.index)
     exp = col("expected_count", 1.0).clip(lower=0.5)
     tx = col("tx_count")
@@ -597,7 +605,14 @@ def severity_parts(df: pd.DataFrame, f: pd.DataFrame, day_no: pd.Series, rec: pd
     size = pd.Series(0.0, index=f.index)
     for typ, s in size_by_type.items():
         size = size.where(t.ne(typ), s)
-    size = size * t.map(TYPE_IMPORTANCE).fillna(0.5)
+    return size
+
+
+def severity_parts(df: pd.DataFrame, f: pd.DataFrame, day_no: pd.Series, rec: pd.Series) -> dict:
+    """Each reason for severity on a 0-1 scale (f = flagged rows of df)."""
+    t = f["anomaly_type"]
+    col = lambda c, d=0.0: f[c].fillna(d) if c in f else pd.Series(d, index=f.index)
+    size = problem_size(f, t) * t.map(TYPE_IMPORTANCE).fillna(0.5)
 
     lo, hi = np.log10(IMPACT_FLOOR_DZD), np.log10(IMPACT_FULL_DZD)
     money = ((np.log10(1 + col("impact_dzd")) - lo) / (hi - lo)).clip(0, 1)

@@ -349,3 +349,50 @@ the like-for-like comparison across rounds is the real labelled test (Oct 14-24)
 - **Decision:** a merchant-day whose refunds + cancellations are worth more than its accepted sales gets a HIGH
   operator alert (never in the submission).
 - **Evidence:** 1 day in the training file (MER-1988, 3 Oct), 0 in the test file.
+
+### D-49 · Priority score (0-100) learned per type, computed after detection (replaces D-38 / D-44's hand-set severity)
+- **Request:** `docs/business/PRIORITY_SCORE_REQUEST.md`.
+- **Options:** keep D-38's hand-set soft-OR with chosen ceilings and cut-offs · learn the weights from the labels.
+- **Decision:** `models/priority.py`, run on the detection output (`run.py`, platform `pipeline.py`).
+  It rewrites `severity_score`, `criticality`, `incident_severity` and `incident_criticality`, never `is_anomaly` or `anomaly_score`.
+  - **Parameters**: D-38's inputs, defined on every merchant-day: strength, size, money, duration, recurrence, merchant size, spread. "Ongoing" is left out because it depends on where the file ends.
+  - **Weights and t1**: weights ≥ 0 come from a class-balanced logistic regression on the train labels, per type. t1 is the best-F1 cut on CV.
+  - **t2-t4**: quantiles of the type's labelled anomalies, with the schedule set by `BASE_SEVERITY`. Types with too few anomalies or normal days use the all-types model.
+  - **f**: a monotone cubic Hermite curve through 20 / 40 / 60 / 80 with exponential tails. A flagged day scores max(20, f(x)); a normal day scores min(f(x), 19.9).
+  - **Always 100**: CONTACTLESS_CAP (accepted NFC payment > 2,500 DZD), and the CHANNEL_OUTAGE incident. Members keep their own score; `OUTAGE_MEMBERS_ALWAYS_100` switches that.
+  - **Queue**: one priority queue (score, merchants, money, recency) gives the episode and incident ranks.
+  - **Dropped**: D-38's "learned-layer-only alerts capped at MEDIUM". Signal strength is now a learned input instead.
+- **Evidence:** on the official test file, round-3 outputs before and after agree on every detection column (711 days, 61 flagged, 38 episodes), and `y_pred_anomalies.csv` is identical.
+  Check 5a: the flags don't move with scrambled weights. Check 5e: wiping the test labels changes no learned value. Platform tests pass.
+- **Known issue (as D-41):** the contactless cap makes 20 of the 61 flagged test days score 100. Most accepted NFC payments in this data are above 2,500 DZD.
+- **Would change our mind:** labelled criticality levels (then t2-t4 can be learned too), or the client confirming a different contactless cap.
+
+### D-50 · Rule anomalies: contactless cap and food limit, ranked in the priority queue
+- **Request:** `docs/business/PRIORITY_SCORE_REQUEST.md` §3, `docs/anomaly_types/README.md` R1 / R2.
+- **Decision:**
+  - **R1 CONTACTLESS_OVER_LIMIT** (rule CONTACTLESS_CAP): an accepted NFC payment above 2,500 DZD scores 100 (CRITICAL).
+  - **R2 FOOD_AMOUNT_OVER_LIMIT** (new rule FOOD_AMOUNT_LIMIT): an accepted Food & Dining payment above 25,000 DZD scores `food_limit_score`.
+    It uses the same smooth curve on log2(amount / 25,000), with x1 / x3 / x9 / x27 the limit giving 20 / 40 / 60 / 80. That's a ratio, chosen rather than fitted.
+  - **In the queue:** a hit on a day the detector did not flag is its own merchant-day item. A hit on a flagged day raises that day's own score instead.
+  - **Never** in `y_pred_anomalies.csv` (D-41).
+- **Evidence:**
+  - Submission and detection columns are unchanged.
+  - Food above 25,000 DZD: 1 payment in X_train (largest food payment 26,593 DZD), 0 in X_test.
+  - Contactless: 338 of the official test file's unflagged merchant-days become CRITICAL items.
+- **Known issue:** those 338 items at 100 sit above every learned anomaly below 100; a 5-day interruption (96.9) ranks 343rd of 349.
+  The team chose one item per merchant-day; the alternative is one network-wide item.
+- **Would change our mind:** the client confirming a different contactless cap, or a food limit per sub-category.
+
+### D-51 · The team's anomaly list in the code: IDs, display names, life cycle watch
+- **Decision:**
+  - **IDs and names:** `models/catalog.py` gives every detected anomaly and rule hit its ID and name in `docs/anomaly_types/README.md`.
+    - **Display renames:** N4 CHANNEL_SILENT, N5 CHANNEL_REFUSING, N6 NETWORK_CHANNEL_OUTAGE, N10 DOUBLE_CHARGE.
+    - **Identified:** N1 SUSTAINED_DROP, and R3-R5 / X1-X2, which were in the code but missing from the list.
+    - **Engine names are kept**, because the trained models and the priority score are keyed on them.
+  - **Life cycle watch:** `models/lifecycle.py` adds N3 NEW_MERCHANT_PROFILE and N11 CHURN_RISK as a merchant watch list, info only.
+    Its cut-offs are chosen business values, written in the module, not fitted. These are week-scale trends, and day-level slow-decline detectors were rejected twice (D-22, D-35).
+- **Evidence:** submission and detection columns are unchanged.
+  - Official test: 1 merchant on the watch list (MER-6434 at 55% of its earlier level).
+  - Team file test4 (not used to set anything): MER-9509, the planted slow decline that the day detector misses, is flagged, plus MER-9510 (intermittent outage).
+  - test2: no merchant.
+- **Would change our mind:** labelled churn cases (then the cut-offs can be checked on CV).

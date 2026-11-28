@@ -38,4 +38,5 @@ def list_rule_alerts(start: date | None = None, end: date | None = None,
             "findings": [{"rule": f.rule, "share": f.share, "payments": f.payments, "merchants": f.merchants,
                           "text": f.text} for f in findings],
             "items": [{"merchant_id": a.merchant_id, "date": a.date, "rule": a.rule, "n": a.n,
-                       "criticality": a.criticality, "detail": a.detail} for a in items]}
+                       "criticality": a.criticality, "severity": round(a.severity or 0.0, 1), "catalog_id": a.catalog_id,
+                       "catalog_type": a.catalog_type, "detail": a.detail} for a in items]}

@@ -18,7 +18,19 @@ import json
 from data.cleaning import clean
 from data.daily_features import build_daily
 from models.ensemble import OUTPUT_COLUMNS
+from models.catalog import catalog_of, rule_catalog
+from models.lifecycle import merchant_watch
+from models.priority import level_of, rank_items, rule_anomalies
 from models.rules import rule_alerts
+
+
+def score_priority(pred: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Priority score (models/priority.py) on the detection output: flags unchanged. Without priority.joblib the
+    previous hand-set severity is kept and a message says how to learn the score."""
+    if not path.exists():
+        print(f"    no {path.name}: severity from the previous hand-set rules (learn the score: python train_priority.py)")
+        return pred
+    return joblib.load(path).apply(pred)
 
 
 def main():
@@ -27,6 +39,7 @@ def main():
     ap.add_argument("--test", default=str(ROOT / "data" / "raw" / "X_test_transactions.csv"))
     ap.add_argument("--template", default=str(ROOT / "data" / "raw" / "y_pred_template.csv"))
     ap.add_argument("--model", default=str(ROOT / "models" / "saved" / "ensemble.joblib"))
+    ap.add_argument("--priority", default=str(ROOT / "models" / "saved" / "priority.joblib"))
     ap.add_argument("--out", default=str(ROOT / "outputs"))
     ap.add_argument("--submission", default=str(ROOT / "y_pred_anomalies.csv"))
     ap.add_argument("--apply-contactless-rule", action="store_true",
@@ -49,12 +62,18 @@ def main():
     phi = getattr(ens, "dispersion", 1.0)
     print(f"2/4 daily aggregation (count dispersion {phi}) ...", flush=True)
     has_template = Path(a.template).exists()
-    daily = build_daily(pd.concat([tx_train, tx_new], ignore_index=True), a.template if has_template else None,
+    # history of the monitored merchants only, before the new period: other merchants' history would continue as
+    # days with zero payments up to the end of the new file and distort category peers and network day factors
+    monitored = set(tx_new["merchant_id"]) | (set(pd.read_csv(a.template)["merchant_id"]) if has_template else set())
+    tx_hist = tx_train[(tx_train["date"] < tx_new["date"].min()) & tx_train["merchant_id"].isin(monitored)]
+    daily = build_daily(pd.concat([tx_hist, tx_new], ignore_index=True), a.template if has_template else None,
                         dispersion=phi)
 
     print("3/4 models ...", flush=True)
-    pred = ens.predict(daily)
+    pred = ens.predict(daily)                      # detection: is_anomaly, anomaly_score (the submission)
+    pred = score_priority(pred, Path(a.priority))  # AFTER detection: priority 0-100 + criticality, flags unchanged
     new_days = set(tx_new["date"].astype(str)) | (set(pd.read_csv(a.template)["date"].astype(str)) if has_template else set())
+    watch = merchant_watch(pred)                   # N3 / N11 life cycle watch list (info only)
     pred = pred[pred["date"].astype(str).isin(new_days)].reset_index(drop=True)
 
     print("4/4 output ...", flush=True)
@@ -63,21 +82,33 @@ def main():
     eps = flagged.groupby("episode_id").agg(
         merchant_id=("merchant_id", "first"), start=("date", "min"), end=("date", "max"), days=("date", "size"),
         type=("episode_type", "first"), subtype=("anomaly_subtype", lambda s: s.mode().iloc[0]),
-        criticality=("criticality", "first"), severity=("severity_score", "max"),
+        severity=("severity_score", "max"),
         recurrence=("recurrence", "last"), peak_score=("anomaly_score", "max"),
         impact_dzd=("impact_dzd", "sum")).reset_index()
-    eps.to_csv(out / "episodes.csv", index=False)
+    eps["criticality"] = level_of(eps["severity"])      # an episode's level = its most urgent day's
+    eps["catalog_id"], eps["catalog_type"] = zip(*[catalog_of(t, s) for t, s in zip(eps["type"], eps["subtype"])])         if len(eps) else ([], [])
+    eps["priority_rank"] = eps["episode_id"].map(rank_items(eps, "episode_id", "severity", "impact_dzd", "end"))
+    eps.sort_values("priority_rank").to_csv(out / "episodes.csv", index=False)
     inc = flagged.groupby("incident_id").agg(
         start=("date", "min"), end=("date", "max"), merchants=("merchant_id", "nunique"), days=("date", "size"),
         type=("anomaly_type", lambda s: s.mode().iloc[0]), criticality=("incident_criticality", "first"),
         severity=("incident_severity", "max"), impact_dzd=("impact_dzd", "sum")).reset_index()
-    order ={"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-    inc = inc.assign(_c=inc["criticality"].map(order)).sort_values(["_c", "merchants", "severity", "impact_dzd"],
-                                                                    ascending=[True, False, False, False])
-    inc["rank"] = range(1, len(inc) + 1)
-    inc.drop(columns="_c").to_csv(out / "incidents.csv", index=False)
     alerts, findings = rule_alerts(tx_new, history=tx_train)
+    alerts["catalog_id"], alerts["catalog_type"] = rule_catalog(alerts["rule"])
     alerts.to_csv(out / "rule_alerts.csv", index=False)
+    watch.to_csv(out / "merchant_watch.csv", index=False)
+    # rule anomalies (contactless cap, food limit) on days the detector did not flag: their own items in the queue
+    ra = rule_anomalies(alerts, pred)
+    if len(ra):
+        inc = pd.concat([inc, pd.DataFrame({
+            "incident_id": "RULE-" + ra["rule"].str.split("_").str[0] + "-" + ra["merchant_id"] + "-"
+                           + ra["date"].astype(str).str.replace("-", ""),
+            "start": ra["date"], "end": ra["date"], "merchants": 1, "days": 1, "type": ra["anomaly_type"],
+            "criticality": ra["criticality"], "severity": ra["severity_score"], "impact_dzd": ra["over_amount"]})],
+            ignore_index=True)
+    inc["catalog_id"] = inc["type"].map(lambda t: catalog_of(t)[0])
+    inc["rank"] = inc["incident_id"].map(rank_items(inc, "incident_id", "severity", "impact_dzd", "end", "merchants"))  # the queue
+    inc.sort_values("rank").to_csv(out / "incidents.csv", index=False)
     (out / "network_findings.json").write_text(json.dumps(findings, indent=2))
 
     if has_template:

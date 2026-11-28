@@ -39,7 +39,7 @@ export default function Anomalies() {
             {meta?.merchants.map((m) => <option key={m}>{m}</option>)}
           </select>
           <select aria-label="Sort" value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
-            <option value="severity">Most critical first</option>
+            <option value="severity">Priority queue (most urgent first)</option>
             <option value="recent">Most recent first</option>
           </select>
         </div>
@@ -48,13 +48,13 @@ export default function Anomalies() {
             <table className="table table-hover">
               <thead>
                 <tr><th>Criticality</th><th>Anomaly</th><th>Merchant</th><th>Category</th><th>Period</th>
-                  <th className="num">Days</th><th className="num">Severity</th><th className="num">Payments at risk</th></tr>
+                  <th className="num">Days</th><th className="num">Priority</th><th className="num">Payments at risk</th></tr>
               </thead>
               <tbody>
                 {data.items.map((e) => (
                   <tr key={e.id} onClick={() => nav(`/anomalies/${e.id}`)}>
                     <td><Badge level={e.criticality} /></td>
-                    <td>{e.type_label}{e.network_merchants >= 3 && <span className="muted"> · {e.network_merchants} merchants</span>}</td>
+                    <td>{e.catalog_id && <span className="muted">{e.catalog_id} · </span>}{e.type_label}{e.network_merchants >= 3 && <span className="muted"> · {e.network_merchants} merchants</span>}</td>
                     <td><strong>{e.merchant_id}</strong></td>
                     <td className="muted">{e.category}</td>
                     <td>{fmtPeriod(e.start_date, e.end_date)}</td>

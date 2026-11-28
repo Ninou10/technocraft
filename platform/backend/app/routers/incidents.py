@@ -12,14 +12,15 @@ from ..security import get_current_user
 from .common import resolve_period
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
-INCIDENT_ID = r"^(INC-\d{4}-\d{2}-\d{2}-[A-Z]{2,12}|MER-\d{1,8}-E\d{1,6})$"
+INCIDENT_ID = r"^(INC-\d{4}-\d{2}-\d{2}-[A-Z]{2,12}|MER-\d{1,8}-E\d{1,6}|RULE-[A-Z]{3,12}-MER-\d{1,8}-\d{8})$"
 
 
 def incident_out(i: Incident) -> dict:
     return {"id": i.id, "rank": i.rank, "start_date": i.start_date, "end_date": i.end_date, "merchants": i.merchants,
             "days": i.days, "anomaly_type": i.anomaly_type, "type_label": TYPE_LABEL.get(i.anomaly_type, i.anomaly_type),
-            "criticality": i.criticality, "severity": round(i.severity), "impact_dzd": round(i.impact_dzd),
+            "criticality": i.criticality, "severity": round(i.severity, 1), "impact_dzd": round(i.impact_dzd),
             "root_cause": i.root_cause, "first_action": i.first_action, "shared": i.id.startswith("INC-"),
+            "rule": i.id.startswith("RULE-"), "catalog_id": i.catalog_id,
             "merchant_ids": [m for m in i.merchant_ids.split(",") if m]}
 
 
@@ -49,7 +50,14 @@ def incident_detail(incident_id: str = Path(pattern=INCIDENT_ID), db: Session = 
                       .order_by(MerchantDay.severity_score.desc(), MerchantDay.merchant_id)).all()
     if not days and incident_id.startswith("MER-"):
         days = db.scalars(select(MerchantDay).where(MerchantDay.episode_id == incident_id).order_by(MerchantDay.date)).all()
+    if incident_id.startswith("RULE-"):   # a rule anomaly (contactless cap, food limit): the merchant-day it fired on
+        days = db.scalars(select(MerchantDay).where(MerchantDay.merchant_id == inc.merchant_ids,
+                                                    MerchantDay.date == inc.start_date)).all()
+        return {**incident_out(inc),
+                "members": [{"merchant_id": d.merchant_id, "date": d.date, "category": d.category, "episode_id": "",
+                             "anomaly_subtype": inc.anomaly_type, "criticality": inc.criticality,
+                             "severity": round(inc.severity, 1), "explanation": inc.root_cause} for d in days]}
     return {**incident_out(inc),
             "members": [{"merchant_id": d.merchant_id, "date": d.date, "category": d.category,
                          "episode_id": d.episode_id, "anomaly_subtype": d.anomaly_subtype, "criticality": d.criticality,
-                         "severity": round(d.severity_score), "explanation": d.explanation} for d in days]}
+                         "severity": round(d.severity_score, 1), "explanation": d.explanation} for d in days]}
