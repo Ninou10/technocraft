@@ -52,7 +52,7 @@ export type Episode = {
 export type RecStatus = "OPEN" | "RECOVERING" | "RESOLVED" | "STILL_FAILING";
 export type Rec = {
   item_id: string;                 // Incident.id (INC-…, MER-…-E…, RULE-…) or LIFE-MER-… (life cycle)
-  rank: number;
+  rank: number | null;          // null for LIFE- (life cycle) items
   kind: "network" | "merchant" | "rule" | "churn" | "onboarding";
   action_id: string;
   action: string;
@@ -71,7 +71,10 @@ export type Rec = {
   status: RecStatus;
   normal_days_after: number;
   dzd_per_hour: number;
-  similar: { n: number; median_days: number } | null;
+  similar: { n: number; median_days: number } | null;   // past episodes of the same type and how long they lasted
+  merchant_ids?: string[];
+  start_date?: string;
+  end_date?: string;
 };
 
 export type Overview = {

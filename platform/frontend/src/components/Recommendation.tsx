@@ -69,7 +69,7 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
         <p className="small muted">{t("Normal days since the alert: {n}", { n: r.normal_days_after })}</p>
       )}
       {r.similar && r.similar.n > 0 && (
-        <p className="small muted">{t("{n} similar past cases, solved in {d} days (median)", { n: r.similar.n, d: r.similar.median_days })}</p>
+        <p className="small muted">{t("{n} similar past cases, which lasted {d} days (median)", { n: r.similar.n, d: r.similar.median_days })}</p>
       )}
       {r.message && (<>
         <h3>{t("Message to send")}</h3>

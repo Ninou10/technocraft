@@ -486,7 +486,7 @@ export const FR: Record<string, string> = {
   "If nothing changes:": "Si rien ne change :",
   "Resolved when:": "Résolu quand :",
   "Normal days since the alert: {n}": "Jours normaux depuis l'alerte : {n}",
-  "{n} similar past cases, solved in {d} days (median)": "{n} cas similaires passés, résolus en {d} jours (médiane)",
+  "{n} similar past cases, which lasted {d} days (median)": "{n} cas similaires passés, d'une durée de {d} jours (médiane)",
   "Message to send": "Message à envoyer",
   "Copied": "Copié",
   "Copy message": "Copier le message",
