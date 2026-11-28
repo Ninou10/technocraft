@@ -14,8 +14,8 @@ from .db import Base, SessionLocal, add_missing_columns, init_engine
 from .i18n import error as translate_error, get_lang
 from .models import PipelineRun, User
 from .pipeline import engine_modules, start_background
-from .routers import (admin, anomalies, auth, datasets, incidents, live, merchants, meta, overview, predictions, reporting,
-                      rules, transactions)
+from .routers import (admin, anomalies, auth, datasets, incidents, live, merchants, meta, overview, predictions,
+                      recommendations, reporting, rules, transactions)
 from .live import worker as live_worker
 from .security import hash_password
 
@@ -81,8 +81,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.exception("unhandled error on %s", request.url.path)
         return JSONResponse({"detail": translate_error("Internal server error", get_lang(request))}, status_code=500)
 
-    for r in (auth, meta, overview, merchants, anomalies, incidents, rules, transactions, predictions, admin, datasets,
-              reporting, live):
+    for r in (auth, meta, overview, merchants, anomalies, incidents, recommendations, rules, transactions, predictions,
+              admin, datasets, reporting, live):
         app.include_router(r.router)
 
     dist = settings.frontend_dist
