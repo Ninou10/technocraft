@@ -20,6 +20,9 @@ LEVEL_FROM = ((80.0, "CRITICAL"), (60.0, "HIGH"), (40.0, "MEDIUM"), (0.0, "LOW")
 # service levels replace these values.
 SLA_BY_LEVEL = {"CRITICAL": (15, 60, "phone"), "HIGH": (60, 240, "email"),
                 "MEDIUM": (480, 1440, "daily_list"), "LOW": (None, None, "digest")}
+# A rule anomaly is a terminal-configuration check, not an outage: whatever its level, it goes to the daily list
+# (first action next business day) instead of a 15-minute phone call. Its level is shown unchanged.
+RULE_SLA = (None, 1440, "daily_list")
 URGENT_DZD_PER_HOUR = 20_000.0      # M5: money at risk per hour that forces a first action within 1 h
 RECURRENCE_STEP_UP = 2              # M2: earlier episodes of the merchant in the 7 days before -> technician visit
 RECURRENCE_DAYS = 7
@@ -81,6 +84,12 @@ STEP_UP = ("A13", "acquiring_bank",
 CHURN = ("A30", "merchant_relations",
          "Merchant relations: call the merchant about their activity ({detail}).",
          "Relations commerçants : appeler le commerçant au sujet de son activité ({detail}).")
+NETWORK_RULE = ("A22", "satim_ops",
+                "SATIM: decide whether the {rule} applies to this network before any merchant is contacted: {finding}",
+                "SATIM : décider si la {rule} s'applique à ce réseau avant de contacter un commerçant : {finding}")
+RULE_NAME = {"en": {"CONTACTLESS": "contactless cap of 2,500 DZD", "FOOD": "food payment limit of 25,000 DZD"},
+             "fr": {"CONTACTLESS": "règle du plafond sans contact de 2 500 DZD",
+                    "FOOD": "règle de la limite de 25 000 DZD pour l'alimentation"}}
 ONBOARDING = ("A31", "acquiring_bank",
               "Acquiring bank: check the new merchant's terminal set-up; no alarm call ({detail}).",
               "Banque acquéreuse : vérifier l'installation du terminal du nouveau commerçant ; pas d'appel d'alerte ({detail}).")
@@ -104,6 +113,10 @@ TXT = {
         "verify": "Verify first: open the day's transactions before contacting anyone.",
         "money": "About {dzd} DZD of payments at risk per hour: act within 1 hour.",
         "rule": "A payment rule was exceeded ({detail}); this is a configuration check, not an outage.",
+        "rule_days": "Fired on {n} days ({a} to {b}): one check of this terminal covers all of them.",
+        "rule_sla": "Configuration check: handled in the daily list, not an emergency call.",
+        "rule_network": "The same rule fires at {m} merchants: wait for SATIM's decision on the rule ({nid}) before contacting this merchant's bank.",
+        "net_rule": "One network decision instead of {m} separate terminal checks.",
         "lifecycle": "{detail}.",
         "ack": "acknowledge within {a}", "act": "act within {b}", "digest": "weekly review (digest)",
         "esc_crit": "Not acknowledged within 15 min: shift lead. Not back to normal within 2 h: operations manager.",
@@ -131,6 +144,10 @@ TXT = {
         "verify": "Vérifier d'abord : ouvrir les transactions du jour avant de contacter qui que ce soit.",
         "money": "Environ {dzd} DZD de paiements à risque par heure : agir dans l'heure.",
         "rule": "Une règle de paiement a été dépassée ({detail}) ; c'est une vérification de configuration, pas une panne.",
+        "rule_days": "Déclenchée sur {n} jours (du {a} au {b}) : une seule vérification de ce terminal les couvre tous.",
+        "rule_sla": "Vérification de configuration : traitée dans la liste du jour, pas un appel d'urgence.",
+        "rule_network": "La même règle se déclenche chez {m} commerçants : attendre la décision de SATIM sur la règle ({nid}) avant de contacter la banque de ce commerçant.",
+        "net_rule": "Une seule décision réseau au lieu de {m} vérifications de terminal séparées.",
         "lifecycle": "{detail}.",
         "ack": "prendre en charge sous {a}", "act": "agir sous {b}", "digest": "revue hebdomadaire (synthèse)",
         "esc_crit": "Non pris en charge sous 15 min : chef d'équipe. Pas revenu à la normale sous 2 h : responsable des opérations.",
@@ -168,7 +185,7 @@ def level_of(item: dict) -> str:
 def kind_of(item_id: str, lifecycle: str = "") -> str:
     if item_id.startswith("INC-"):
         return "network"
-    if item_id.startswith("RULE-"):
+    if item_id.startswith(("RULE-", "NET-")):
         return "rule"
     if item_id.startswith("LIFE-"):
         return "onboarding" if lifecycle == "NEW_MERCHANT_PROFILE" else "churn"
@@ -303,6 +320,9 @@ def recommend(item: dict, *, lang: str = "en", days_by_merchant: dict[str, list[
 
     # ---- modifiers (M1-M5) ----
     ack, act, contact = SLA_BY_LEVEL[level]
+    if kind == "rule" and level != "LOW":                 # configuration check: daily list, level shown unchanged
+        ack, act, contact = RULE_SLA
+        reasons.append(T["rule_sla"])
     member_days = [d for m in merchants for d in days_by_merchant.get(m, [])]
     window = [d for d in member_days if item.get("start_date", "") <= d["date"] <= item.get("end_date", "")]
     status, normal_after = ("OPEN", 0)
@@ -380,10 +400,87 @@ def similar_cases(durations: list[int]) -> dict | None:
 
 
 STATUS_ORDER = {"STILL_FAILING": 0, "OPEN": 1, "RECOVERING": 2, "RESOLVED": 3}
+CONTACT_ORDER = {"phone": 0, "email": 1, "daily_list": 2, "digest": 3}
 
 
 def sort_key(rec: dict) -> tuple:
-    """Open items first (queue order inside), resolved items last; LIFE- items after the queue items."""
+    """Open items first, then by how urgently someone must act (phone, e-mail, daily list, digest), queue order
+    inside; LIFE- items after the queue items; resolved items last."""
     resolved = rec["status"] == "RESOLVED"
     life = rec["kind"] in ("churn", "onboarding")
-    return (resolved, life, rec["rank"] if rec["rank"] is not None else 10**9, rec["item_id"])
+    return (resolved, life, CONTACT_ORDER.get(rec.get("contact"), 9),
+            rec["rank"] if rec["rank"] is not None else 10**9, rec["item_id"])
+
+
+# ---- rule anomalies: one card per merchant and rule, one network decision when the rule fires network-wide ----
+
+def canonical_id(item_id: str) -> str:
+    """The card an item belongs to: RULE-CONTACTLESS-MER-1234-20261106 -> RULE-CONTACTLESS-MER-1234 (one card per
+    merchant and rule); every other id is its own card. Operator actions are stored under this id."""
+    parts = item_id.split("-")
+    if item_id.startswith("RULE-") and len(parts) == 5 and parts[-1].isdigit() and len(parts[-1]) == 8:
+        return "-".join(parts[:4])
+    return item_id
+
+
+FINDING = {"en": "{share}% of accepted payments of this kind exceed it, at {m} merchants.",
+           "fr": "{share} % des paiements acceptés de ce type la dépassent, chez {m} commerçants."}
+WORST = {lvl: i for i, lvl in enumerate(LEVELS)}
+
+
+def group_rule_items(recs: list[dict], findings: dict[str, dict] | None = None, lang: str = "en") -> list[dict]:
+    """Merge the per-day RULE- recommendations into one card per merchant and rule (`covers` = the day ids), and add
+    one NET-<RULE> decision card for SATIM when the rule fires network-wide (findings: rule prefix -> {share,
+    payments, merchants}); the merchant cards then wait in the digest for that decision. Other items unchanged."""
+    lang = _lang(lang)
+    T = TXT[lang]
+    findings = findings or {}
+    groups: dict[str, list[dict]] = {}
+    out = []
+    for r in recs:
+        cid = canonical_id(r["item_id"])
+        if cid != r["item_id"]:
+            groups.setdefault(cid, []).append(r)
+        else:
+            out.append(r)
+    nets: dict[str, list[str]] = {}
+    for cid, members in groups.items():
+        members = sorted(members, key=lambda x: x["start_date"])
+        last = members[-1]                                   # recovery is read after the LAST rule day
+        prefix = cid.split("-")[1]
+        g = dict(last)
+        g.update(item_id=cid, covers=[m["item_id"] for m in members], start_date=members[0]["start_date"],
+                 end_date=last["end_date"], level=min((m["level"] for m in members), key=WORST.get),
+                 rank=min((m["rank"] for m in members if m["rank"] is not None), default=None))
+        a, b, n = g["start_date"], g["end_date"], len(members)
+        reasons = [x for x in last["reasons"] if not x.startswith(T["priority"].split("{")[0])]
+        if n > 1:
+            reasons.insert(1, T["rule_days"].format(n=n, a=a, b=b))
+        if prefix in findings:
+            nets.setdefault(prefix, []).append(cid)
+            g.update(ack_minutes=None, act_minutes=None, contact="digest", deadline_label=T["digest"])
+            reasons.append(T["rule_network"].format(m=int(findings[prefix].get("merchants") or 0), nid=f"NET-{prefix}"))
+        g["reasons"] = reasons
+        out.append(g)
+    for prefix, cids in nets.items():
+        f = findings[prefix]
+        members = [c.split("-", 2)[2] for c in cids]
+        aid, owner, en, fr = NETWORK_RULE
+        finding = FINDING[lang].format(share=round(100 * float(f.get("share") or 0)), m=int(f.get("merchants") or len(members)))
+        action = (en if lang == "en" else fr).format(rule=RULE_NAME[lang].get(prefix, prefix), finding=finding)
+        reasons = [T["net_rule"].format(m=len(cids)), T["rule_sla"]]
+        ack, act, contact = RULE_SLA
+        deadline = T["act"].format(b=_duration(act, lang))
+        check_wording([action, *reasons])
+        out.append({"item_id": f"NET-{prefix}", "rank": None, "kind": "rule", "action_id": aid, "action": action,
+                    "owner": owner, "owner_label": OWNER_LABEL[lang][owner], "level": "HIGH", "contact": contact,
+                    "ack_minutes": ack, "act_minutes": act, "deadline_label": deadline,
+                    "escalation": T["esc_high"], "verify_first": False, "reasons": reasons,
+                    "message": T["msg"].format(level=LEVEL_LABEL[lang]["HIGH"], who="SATIM", what=RULE_NAME[lang].get(prefix, prefix),
+                                               when=T["span"].format(a=min(c["start_date"] for c in out if c["item_id"] in cids),
+                                                                     b=max(c["end_date"] for c in out if c["item_id"] in cids)),
+                                               action=action, deadline=deadline),
+                    "resolved_when": T["res_rule"].format(k=RESOLVED_AFTER_DAYS), "status": "OPEN",
+                    "normal_days_after": 0, "dzd_per_hour": 0, "similar": None, "merchant_ids": members,
+                    "start_date": "", "end_date": "", "covers": cids})
+    return out

@@ -12,13 +12,13 @@ from sqlalchemy.orm import Session
 
 from .. import recommend as rec
 from ..db import get_db
-from ..models import Episode, Incident, Merchant, MerchantDay, RuleAlert, User
+from ..models import Episode, Incident, Merchant, MerchantDay, NetworkFinding, RuleAlert, User
 from ..security import get_current_user
 from .common import resolve_period
 
 router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
-ITEM_ID = (r"^(INC-\d{4}-\d{2}-\d{2}-[A-Z]{2,12}|MER-\d{1,8}-E\d{1,6}|RULE-[A-Z]{3,12}-MER-\d{1,8}-\d{8}"
-           r"|LIFE-MER-\d{1,8})$")
+ITEM_ID = (r"^(INC-\d{4}-\d{2}-\d{2}-[A-Z]{2,12}|MER-\d{1,8}-E\d{1,6}|RULE-[A-Z]{3,12}-MER-\d{1,8}(-\d{8})?"
+           r"|LIFE-MER-\d{1,8}|NET-[A-Z]{3,12})$")
 MERCHANT_ID = r"^MER-\d{1,8}$"
 STATUSES = r"^(OPEN|RECOVERING|RESOLVED|STILL_FAILING)$"
 DAY_FIELDS = ("date", "is_anomaly", "tx_count", "expected_count", "declined_rate", "ref_declined_rate", "is_holiday",
@@ -97,6 +97,12 @@ def build(inc: Incident, ctx: Context, lang: str, rank: int | None) -> dict:
         type_label=type_label(inc.anomaly_type, lang), rank=rank)
 
 
+def findings(db: Session) -> dict[str, dict]:
+    """Rules that fire network-wide (rule prefix -> share, payments, merchants)."""
+    return {f.rule.split("_")[0]: {"share": f.share, "payments": f.payments, "merchants": f.merchants}
+            for f in db.scalars(select(NetworkFinding))}
+
+
 def build_life(m: Merchant, ctx: Context, lang: str) -> dict:
     item = {"id": f"LIFE-{m.id}", "merchant_ids": [m.id], "start_date": "", "end_date": ""}
     return rec.recommend(item, lang=lang, days_by_merchant={m.id: ctx.days.get(m.id, [])}, data_end=ctx.data_end,
@@ -115,6 +121,7 @@ def list_recommendations(request: Request, start: date | None = None, end: date 
     cond = [Incident.start_date <= e, Incident.end_date >= s]
     rows = db.scalars(select(Incident).where(*cond).order_by(Incident.period.desc(), Incident.rank)).all()
     items = [build(inc, ctx, lang, n) for n, inc in enumerate(rows, 1)]
+    items = rec.group_rule_items(items, findings(db), lang)        # one card per merchant + rule, NET- decisions
     items += [build_life(m, ctx, lang) for m in ctx.merchants.values() if getattr(m, "lifecycle", "")]
     if merchant_id:
         items = [r for r in items if merchant_id in r["merchant_ids"]]
@@ -135,6 +142,14 @@ def recommendation_detail(request: Request, item_id: str = Path(pattern=ITEM_ID)
         if m is None or not getattr(m, "lifecycle", ""):
             raise HTTPException(404, "Not found")
         return build_life(m, ctx, lang)
+    if item_id.startswith(("RULE-", "NET-")):                       # a rule card covers several queue rows
+        cid = rec.canonical_id(item_id)
+        rows = db.scalars(select(Incident).where(Incident.id.like("RULE-%")).order_by(Incident.rank)).all()
+        cards = rec.group_rule_items([build(i, ctx, lang, i.rank) for i in rows], findings(db), lang)
+        card = next((c for c in cards if c["item_id"] == cid), None)
+        if card is None:
+            raise HTTPException(404, "Not found")
+        return card
     inc = db.get(Incident, item_id)
     if inc is None:
         raise HTTPException(404, "Not found")
