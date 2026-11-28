@@ -17,7 +17,7 @@ export function NetworkTrend({ data, markers = [] }: {
   markers?: { date: string; label: string }[];
 }) {
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={330}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid stroke={C.grid} vertical={false} />
         <XAxis dataKey="date" tickFormatter={fmtDate} tick={axis} tickLine={false} axisLine={{ stroke: C.grid }} minTickGap={24} />

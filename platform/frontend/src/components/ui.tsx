@@ -30,8 +30,22 @@ export function Badge({ level, label }: { level: string | null | undefined; labe
   );
 }
 
-export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = false, onClick }: {
+/** Tiny neutral trend line for KPI tiles (Stitch design: grey, never red). */
+export function Sparkline({ values, width = 88, height = 28 }: { values: number[]; width?: number; height?: number }) {
+  const v = values.filter((x) => Number.isFinite(x));
+  if (v.length < 2) return null;
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  const pts = v.map((x, i) => `${(i / (v.length - 1)) * width},${height - 2 - ((x - lo) / span) * (height - 4)}`).join(" ");
+  return (
+    <svg className="spark" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = false, onClick, spark }: {
   label: string; value: string; delta?: number | null; deltaKind?: "pct" | "pts"; hint?: string; invert?: boolean; onClick?: () => void;
+  spark?: number[];
 }) {
   let deltaEl = null;
   if (delta !== undefined && delta !== null && isFinite(delta)) {
@@ -44,7 +58,7 @@ export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = fal
   return (
     <div className={`kpi ${onClick ? "clickable" : ""}`} onClick={onClick} role={onClick ? "button" : undefined}>
       <div className="kpi-label">{label}</div>
-      <div className="kpi-value">{value}</div>
+      <div className="kpi-row"><div className="kpi-value">{value}</div>{spark && <Sparkline values={spark} />}</div>
       <div className="kpi-foot">
         {deltaEl}
         {hint && <span className="kpi-hint">{hint}</span>}
@@ -91,9 +105,9 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
   );
 }
 
-export function Bar({ value, max }: { value: number; max: number }) {
+export function Bar({ value, max, alert = false }: { value: number; max: number; alert?: boolean }) {
   return (
-    <div className="bar">
+    <div className={`bar ${alert ? "bar-alert" : ""}`}>
       <div className="bar-fill" style={{ width: `${max ? Math.max(2, (value / max) * 100) : 0}%` }} />
     </div>
   );
