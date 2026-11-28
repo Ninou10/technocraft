@@ -534,4 +534,25 @@ export const FR: Record<string, string> = {
   "Watch list": "Liste de surveillance",
   "Anomalies to handle, in order": "Anomalies à traiter, dans l'ordre",
   "{n} merchant checks wait for this decision": "{n} vérifications de commerçants attendent cette décision",
+  // business rules (pages/Rules.tsx)
+  "Business rules": "Règles métier",
+  "Policy checks on single payments. They run beside the anomaly engine and never change the anomaly predictions.":
+    "Contrôles de conformité sur les paiements individuels. Ils tournent à côté du moteur d'anomalies et ne modifient jamais ses prédictions.",
+  "Network finding: {r}": "Constat réseau : {r}",
+  "Rule": "Règle",
+  "All rules": "Toutes les règles",
+  "No rule alert in this period.": "Aucune alerte de règle sur cette période.",
+  "Contactless above the cap": "Sans contact au-dessus du plafond",
+  "Payment recorded twice": "Paiement enregistré deux fois",
+  "Declined payment retried": "Paiement refusé retenté",
+  "Zero or tiny amount": "Montant nul ou dérisoire",
+  "Amount above the category limit": "Montant au-dessus de la limite de la catégorie",
+  "Refunds above the day's sales": "Remboursements supérieurs aux ventes du jour",
+  "Food payment above 25,000 DZD": "Paiement alimentaire au-dessus de 25 000 DZD",
+  "Anomalies to handle, in order ({n})": "Anomalies à traiter, dans l'ordre ({n})",
+  "Rule anomalies: contactless cap, food limit ({n})": "Anomalies de règle : plafond sans contact, limite alimentaire ({n})",
+  "Hide": "Masquer",
+  "Show": "Afficher",
+  "Same queue and same ranks as above; policy checks on single payments, never part of the anomaly predictions file.":
+    "Même file et mêmes rangs que ci-dessus ; contrôles de conformité sur des paiements individuels, jamais inclus dans le fichier de prédictions.",
 };

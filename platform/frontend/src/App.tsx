@@ -13,6 +13,7 @@ import MerchantDetail from "./pages/MerchantDetail";
 import Merchants from "./pages/Merchants";
 import Overview from "./pages/Overview";
 import Queue from "./pages/Queue";
+import Rules from "./pages/Rules";
 import Reports, { ReportView } from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Transactions from "./pages/Transactions";
@@ -34,6 +35,7 @@ function Routed() {
           <Route path="reports" element={<Reports />} />
           <Route path="reports/incidents/:id" element={<IncidentDetail />} />
           <Route path="reports/:id" element={<ReportView />} />
+          <Route path="rules" element={<Rules />} />
           <Route path="merchants" element={<Merchants />} />
           <Route path="merchants/:id" element={<MerchantDetail />} />
           <Route path="transactions" element={<Transactions />} />

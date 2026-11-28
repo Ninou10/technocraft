@@ -5,6 +5,7 @@ import { Badge, Card, Empty, ErrorBox, Loading, PageHeader, Pagination } from ".
 import { useFilters } from "../context";
 import { fmtDate } from "../format";
 import { useApi } from "../hooks";
+import { t } from "../i18n";
 import { RulesPage } from "../types";
 
 const RULE_LABEL: Record<string, string> = {
@@ -14,6 +15,7 @@ const RULE_LABEL: Record<string, string> = {
   ZERO_OR_TINY_AMOUNT: "Zero or tiny amount",
   CATEGORY_AMOUNT_SPIKE: "Amount above the category limit",
   REFUNDS_ABOVE_SALES: "Refunds above the day's sales",
+  FOOD_AMOUNT_LIMIT: "Food payment above 25,000 DZD",
 };
 
 export default function Rules() {
@@ -26,32 +28,32 @@ export default function Rules() {
 
   return (
     <div>
-      <PageHeader title="Business rules"
-        subtitle="Policy checks on single payments. They run beside the anomaly engine and never change the anomaly predictions." />
+      <PageHeader title={t("Business rules")}
+        subtitle={t("Policy checks on single payments. They run beside the anomaly engine and never change the anomaly predictions.")} />
       {data?.findings.map((f) => (
-        <Card key={f.rule} title={`Network finding: ${RULE_LABEL[f.rule] || f.rule}`}>
+        <Card key={f.rule} title={t("Network finding: {r}", { r: t(RULE_LABEL[f.rule] || f.rule) })}>
           <p className="explanation">{f.text}</p>
         </Card>
       ))}
       <Card>
         <div className="toolbar">
-          <select aria-label="Rule" value={rule} onChange={(e) => { setRule(e.target.value); setPage(1); }}>
-            <option value="">All rules</option>
+          <select aria-label={t("Rule")} value={rule} onChange={(e) => { setRule(e.target.value); setPage(1); }}>
+            <option value="">{t("All rules")}</option>
             {Object.entries(RULE_LABEL).map(([k, v]) => (
-              <option key={k} value={k}>{v}{data?.by_rule[k] !== undefined ? ` (${data.by_rule[k]})` : ""}</option>
+              <option key={k} value={k}>{t(v)}{data?.by_rule[k] !== undefined ? ` (${data.by_rule[k]})` : ""}</option>
             ))}
           </select>
         </div>
         {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
           <div className={loading ? "dim" : ""}>
             <table className="table">
-              <thead><tr><th>Level</th><th>Type</th><th>Rule</th><th>Merchant</th><th>Date</th><th className="num">Payments</th><th>Detail</th></tr></thead>
+              <thead><tr><th>{t("Level")}</th><th>{t("Type")}</th><th>{t("Rule")}</th><th>{t("Merchant")}</th><th>{t("Date")}</th><th className="num">{t("Payments")}</th><th>{t("Detail")}</th></tr></thead>
               <tbody>
                 {data.items.map((a) => (
                   <tr key={`${a.rule}-${a.merchant_id}-${a.date}`}>
                     <td><Badge level={a.criticality} /></td>
                     <td className="muted">{a.catalog_id}</td>
-                    <td>{RULE_LABEL[a.rule] || a.rule}</td>
+                    <td>{t(RULE_LABEL[a.rule] || a.rule)}</td>
                     <td><Link to={`/merchants/${a.merchant_id}`}><strong>{a.merchant_id}</strong></Link></td>
                     <td>{fmtDate(a.date)}</td>
                     <td className="num">{a.n}</td>
@@ -60,7 +62,7 @@ export default function Rules() {
                 ))}
               </tbody>
             </table>
-            {data.items.length === 0 && <Empty text="No rule alert in this period." />}
+            {data.items.length === 0 && <Empty text={t("No rule alert in this period.")} />}
             <Pagination page={data.page} pageSize={data.page_size} total={data.total} onPage={setPage} />
           </div>
         )}

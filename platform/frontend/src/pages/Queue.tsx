@@ -16,7 +16,11 @@ export default function Queue() {
   const { filters } = useFilters();
   const [open, setOpen] = useState<string | null>(null);
   const scope: Scope = { topics: ["scores"], start: filters.start, end: filters.end };
+  // the whole queue (it can exceed one 200-row page): page 1, then page 2 when there is one
   const { data, error, reload } = useApi<Page<QueueItem>>(`/queue${query({ start: filters.start, end: filters.end, page_size: 200 })}`, scope);
+  const more = data && data.total > 200;
+  const { data: data2 } = useApi<Page<QueueItem>>(more ? `/queue${query({ start: filters.start, end: filters.end, page_size: 200, page: 2 })}` : null, scope);
+  const [showRules, setShowRules] = useState(true);
   const { data: recs } = useApi<{ items: Rec[] }>(`/recommendations${query({ start: filters.start, end: filters.end })}`, scope);
   const byItem = new Map<string, Rec>();
   for (const r of recs?.items ?? []) for (const id of [r.item_id, ...(r.covers ?? [])]) byItem.set(id, r);
@@ -60,9 +64,34 @@ export default function Queue() {
           </table>
         </Card>
       )}
-      <Card title={t("Anomalies to handle, in order")}>
-        {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
-          <>
+      {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (() => {
+        // same queue, same ranks, shown in two tables: the engine's anomalies first, then the rule anomalies
+        const all = [...data.items, ...(data2?.items ?? [])];
+        const detected = all.filter((i) => !i.rule);
+        const rules = all.filter((i) => i.rule);
+        return (<>
+          <Card title={t("Anomalies to handle, in order ({n})", { n: detected.length })}>
+            <QueueTable items={detected} byItem={byItem} open={open} setOpen={setOpen} />
+            {detected.length === 0 && <Empty text={t("No anomaly in this period.")} />}
+          </Card>
+          {rules.length > 0 && (
+            <Card title={t("Rule anomalies: contactless cap, food limit ({n})", { n: rules.length })}
+              actions={<button type="button" className="btn btn-link" onClick={() => setShowRules(!showRules)}>{showRules ? t("Hide") : t("Show")}</button>}>
+              <p className="muted small">{t("Same queue and same ranks as above; policy checks on single payments, never part of the anomaly predictions file.")}</p>
+              {showRules && <QueueTable items={rules} byItem={byItem} open={open} setOpen={setOpen} />}
+            </Card>
+          )}
+        </>);
+      })()}
+      {open && <QueuePanel id={open} rec={byItem.get(open)} />}
+    </div>
+  );
+}
+
+function QueueTable({ items, byItem, open, setOpen }: {
+  items: QueueItem[]; byItem: Map<string, Rec>; open: string | null; setOpen: (id: string | null) => void;
+}) {
+  return (
             <table className="table table-hover">
               <thead>
                 <tr><th className="num">#</th><th>{t("Level")}</th><th>{t("Anomaly")}</th><th>{t("Period")}</th>
@@ -70,7 +99,7 @@ export default function Queue() {
                   <th className="num">{t("Payments at risk")}</th><th>{t("Next action")}</th></tr>
               </thead>
               <tbody>
-                {data.items.map((i) => {
+                {items.map((i) => {
                   const r = byItem.get(i.id);
                   return (
                     <tr key={i.id} onClick={() => setOpen(open === i.id ? null : i.id)} className={open === i.id ? "row-primary" : ""}>
@@ -91,16 +120,10 @@ export default function Queue() {
                 })}
               </tbody>
             </table>
-            {data.items.length === 0 && <Empty text={t("No anomaly in this period.")} />}
-          </>
-        )}
-      </Card>
-      {open && <QueuePanel id={open} />}
-    </div>
   );
 }
 
-function QueuePanel({ id }: { id: string }) {
+function QueuePanel({ id, rec }: { id: string; rec?: Rec }) {
   const { data: d, error, reload } = useApi<QueueItemDetail>(`/queue/${encodeURIComponent(id)}`);
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!d) return <Loading />;
@@ -108,7 +131,7 @@ function QueuePanel({ id }: { id: string }) {
     <>
       <RecommendationCard itemId={d.id} />
       <Card title={`${d.type_label}: ${d.shared ? t("{n} merchants", { n: d.merchants }) : d.merchant_ids[0]}, ${fmtPeriod(d.start_date, d.end_date)}`}>
-        {d.first_action && <p><strong>{t("Do first:")} </strong>{d.first_action}</p>}
+        {!rec && d.first_action && <p><strong>{t("Do first:")} </strong>{d.first_action}</p>}
         {d.root_cause && <p className="explanation"><strong>{d.rule ? t("Rule:") : t("Root cause:")} </strong>{d.root_cause}</p>}
         <table className="table">
           <thead><tr><th>{t("Merchant")}</th><th>{t("Date")}</th><th>{t("Category")}</th><th>{t("Sub-type")}</th>
