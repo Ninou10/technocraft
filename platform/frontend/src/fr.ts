@@ -588,4 +588,14 @@ export const FR: Record<string, string> = {
   "Full priority queue": "Toute la file de priorité",
   "{v} at risk per hour": "{v} à risque par heure",
   "Network incident": "Incident réseau",
+  // Stitch redesign
+  "Monitor": "Surveiller",
+  "Act": "Agir",
+  "Suggested cause": "Cause suggérée",
+  "Uncertain: check before acting.": "Incertain : vérifier avant d'agir.",
+  "Suggested for this cause:": "Suggéré pour cette cause :",
+  "Other possibilities": "Autres possibilités",
+  "Cost of waiting: {v}": "Coût de l'attente : {v}",
+  "about {n} days if nothing is done": "environ {n} jours si rien n'est fait",
+  "Internal tool. Operational anomalies only.": "Outil interne. Anomalies opérationnelles uniquement.",
 };

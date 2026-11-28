@@ -106,6 +106,11 @@ export type Rec = {
   normal_days_after: number;
   dzd_per_hour: number;
   similar: { n: number; median_days: number } | null;   // past episodes of the same type and how long they lasted
+  // learned diagnosis (adnane, branch smart-recs; null on RULE- / NET- / LIFE- cards). Field names frozen 28 Nov.
+  diagnosis?: Diagnosis | null;
+  expected_days?: number | null;
+  wait_cost_dzd?: number | null;
+  continues?: string | null;
   merchant_ids?: string[];
   start_date?: string;
   end_date?: string;
@@ -262,4 +267,19 @@ export type RuleAlert = { merchant_id: string; date: string; rule: string; n: nu
 export type RulesPage = Page<RuleAlert> & {
   by_rule: Record<string, number>;
   findings: { rule: string; share: number; payments: number; merchants: number; text: string }[];
+};
+
+export type Diagnosis = {
+  cause: string;
+  cause_label: string;
+  confidence: number;               // 0-1
+  uncertain: boolean;               // confidence < 0.5
+  uncertain_label?: string | null;
+  evidence: string[];
+  alternatives: { cause: string; cause_label: string; confidence: number }[];
+  suggested_action_id?: string | null;
+  suggested_action?: string | null;
+  suggested_owner?: string | null;
+  suggested_owner_label?: string | null;
+  learned_from?: string | null;
 };

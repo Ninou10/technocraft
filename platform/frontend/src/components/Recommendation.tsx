@@ -103,6 +103,7 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
         <h3>{t("Why")}</h3>
         <ul className="factors">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
       </>)}
+      {r.diagnosis && <SuggestedCause d={r.diagnosis} />}
       {r.escalation && <p className="small"><span className="muted">{t("If nothing changes:")} </span>{r.escalation}</p>}
       <p className="small"><span className="muted">{t("Resolved when:")} </span>{r.resolved_when}</p>
       {r.status !== "OPEN" && (
@@ -120,8 +121,8 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
           <div className="toolbar">
             <input aria-label={t("Note (optional)")} placeholder={t("Note (required for Not relevant: not a real problem / wrong team / already known)")} value={note} maxLength={500}
               onChange={(e) => setNote(e.target.value)} />
-            {NEXT[r.operator_state].map((a) => (
-              <button key={a} type="button" className={`btn ${a === "done" ? "btn-primary" : ""}`} disabled={busy} onClick={() => act(a)}>
+            {NEXT[r.operator_state].map((a, k) => (
+              <button key={a} type="button" className={`btn ${k === 0 ? "btn-primary" : "btn-outline"}`} disabled={busy} onClick={() => act(a)}>
                 {t(ACTION_LABEL[a])}
               </button>
             ))}
@@ -143,6 +144,33 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
         <button type="button" className="btn" onClick={copy}>{copied ? t("Copied") : t("Copy message")}</button>
       </>)}
     </section>
+  );
+}
+
+/** The learned diagnosis (Stitch design: "Suggested cause"): neutral confidence bar, evidence, other possibilities.
+ *  Worded as a suggestion, never as a finding: it is learned from past cases, mostly injected ones. */
+function SuggestedCause({ d }: { d: NonNullable<Rec["diagnosis"]> }) {
+  const pct = Math.round(d.confidence * 100);
+  return (
+    <div className="cause">
+      <div className="cause-head">
+        <span className="section-label">{t("Suggested cause")}</span>
+        {d.learned_from && <span className="muted small">{d.learned_from}</span>}
+      </div>
+      {d.uncertain && <p className="note note-soft">{d.uncertain_label || t("Uncertain: check before acting.")}</p>}
+      <div className="cause-main"><strong>{d.cause_label}</strong><span className="cause-pct">{pct}%</span></div>
+      <div className="cause-bar"><div style={{ width: `${pct}%` }} /></div>
+      {d.evidence.length > 0 && <ul className="factors">{d.evidence.map((e) => <li key={e}>{e}</li>)}</ul>}
+      {d.suggested_action && (
+        <p className="small"><span className="muted">{t("Suggested for this cause:")} </span>{d.suggested_action}
+          {d.suggested_owner_label && <span className="muted"> · {d.suggested_owner_label}</span>}</p>
+      )}
+      {d.alternatives.length > 0 && (
+        <div className="cause-alt"><span className="section-label">{t("Other possibilities")}</span>
+          {d.alternatives.map((a) => <span key={a.cause} className="chip">{a.cause_label} <span className="muted">{Math.round(a.confidence * 100)}%</span></span>)}
+        </div>
+      )}
+    </div>
   );
 }
 

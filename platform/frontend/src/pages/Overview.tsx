@@ -34,14 +34,16 @@ export default function Overview() {
       <ActNow recs={recs?.items ?? []} />
 
       <div className="kpi-grid">
-        <Kpi label={t("Transactions (payments)")} value={fmtInt(k.transactions)} delta={p ? change(k.transactions, p.transactions) : null} />
+        <Kpi label={t("Transactions (payments)")} value={fmtInt(k.transactions)} delta={p ? change(k.transactions, p.transactions) : null}
+          spark={data.trend.map((d) => d.transactions)} />
         <Kpi label={t("Merchant-days analysed")} value={fmtInt(data.anomalies.merchant_days)}
           hint={t("{n} anomalous", { n: data.anomalies.anomalous_days })} onClick={() => nav("/anomalies")} />
         <Kpi label={t("Accepted payment value")} value={fmtDzd(k.value)} delta={p ? change(k.value, p.value) : null} />
         <Kpi label={t("Rejection rate")} value={fmtPct(k.rejection_rate)} delta={p ? k.rejection_rate - p.rejection_rate : null}
-          deltaKind="pts" invert />
+          deltaKind="pts" invert spark={data.trend.map((d) => d.rejection_rate)} />
         <Kpi label={t("Anomaly episodes")} value={fmtInt(data.anomalies.episodes)}
-          hint={t("{c} critical · {h} high", { c: crit.CRITICAL || 0, h: crit.HIGH || 0 })} onClick={() => nav("/anomalies")} />
+          hint={t("{c} critical · {h} high", { c: crit.CRITICAL || 0, h: crit.HIGH || 0 })} onClick={() => nav("/anomalies")}
+          spark={data.trend.map((d) => d.anomalies)} />
       </div>
 
       <div className="grid-2-1">
@@ -101,6 +103,8 @@ function ActNow({ recs }: { recs: Rec[] }) {
             <div className="act-action">{r.action}</div>
             <div className="act-meta"><strong>{r.owner_label}</strong>{r.deadline_label ? ` · ${r.deadline_label}` : ""}
               {r.dzd_per_hour > 0 && <> · {t("{v} at risk per hour", { v: fmtDzd(r.dzd_per_hour) })}</>}</div>
+            {(r.wait_cost_dzd ?? 0) > 0 && <div className="act-cost">{t("Cost of waiting: {v}", { v: fmtDzd(r.wait_cost_dzd ?? 0) })}
+              {r.expected_days ? <span className="muted"> · {t("about {n} days if nothing is done", { n: r.expected_days.toFixed(1) })}</span> : null}</div>}
           </div>
         ))}
       </div>
@@ -121,6 +125,7 @@ function Legend() {
 
 function Breakdown({ title, head, rows }: { title: string; head: string; rows: BreakdownRow[] }) {
   const max = Math.max(...rows.map((r) => r.transactions), 0);
+  const worst = rows.length > 1 ? rows.reduce((a, b) => (b.rejection_rate > a.rejection_rate ? b : a)).key : "";
   return (
     <Card title={title}>
       <table className="table">
@@ -132,9 +137,9 @@ function Breakdown({ title, head, rows }: { title: string; head: string; rows: B
             <tr key={r.key}>
               <td>{t(r.key)}</td>
               <td className="num">{fmtInt(r.transactions)}</td>
-              <td className="bar-cell"><Bar value={r.transactions} max={max} /></td>
+              <td className="bar-cell"><Bar value={r.transactions} max={max} alert={r.key === worst} /></td>
               <td className="num">{fmtDzd(r.value)}</td>
-              <td className="num">{fmtPct(r.rejection_rate)}</td>
+              <td className={`num ${r.key === worst ? "bad" : ""}`}>{fmtPct(r.rejection_rate)}</td>
             </tr>
           ))}
         </tbody>
