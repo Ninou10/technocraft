@@ -34,48 +34,59 @@ Importance is a business choice, not learned: no data says how serious an anomal
   the real stream is closer to 2-5%, so each false alarm weighs about 4 times more in real use.
 - **Result on the real labelled days:** 28 anomaly days caught, 0 false alarms, 3 missed (soft first days of drops).
 
-## 3. Criticality: one 0-100 scale
+## 3. Criticality: one 0-100 priority score (D-49, replaces the hand-set severity)
 
 | Score | Level | Meaning | Learned or chosen |
 |---|---|---|---|
-| 0-24 | NONE | normal day (how close it came to the line) | from the detection score |
-| 25 | the line | anomaly or not | **learned** from the labels |
-| 25-47 | LOW | anomaly | chosen |
-| 47.5-62 | MEDIUM | anomaly | chosen |
-| 62.5-81 | HIGH | anomaly | chosen |
-| 81.25-100 | CRITICAL | act now | chosen |
+| < 20 | none | normal day (how close it came to the line) | from the type's learned score |
+| 20 (t1) | the line | anomaly or not | **learned** from the labels, per type (best CV cut) |
+| 20-40 | LOW | anomaly; review in the daily batch | t2: quantile of the type's labelled anomalies |
+| 40-60 | MEDIUM | check within the day | t3: quantile |
+| 60-80 | HIGH | act today | t4: quantile |
+| 80-100 | CRITICAL | act now | above t4 |
 
-Above the line the score combines trust (how sure we are) with the size of the problem x type importance, customers,
-money at stake, merchant size, consecutive days, recurrence within 7 days and whether it is still going on.
-Rules on top: an alert raised by the learned layers alone is at most MEDIUM; a failure shared by 10 or more merchants is
-one CRITICAL incident (5 or more: HIGH), while each merchant inside keeps its own level.
-Where: `SEVERITY_WEIGHTS`, `SEVERITY_LEVELS`, `NETWORK_CRITICAL_MERCHANTS` (`ai_engine/models/statistical.py`).
+**How the score works:**
+- **Inputs:** seven per day, with weights learned per type from the labels (all ≥ 0): how unusual the day is, the
+  size of the problem, money involved, days so far, recurrence within 7 days, merchant size, and merchants affected.
+- **Quantile schedule by seriousness:** serious types reach HIGH sooner (`BASE_SEVERITY` sets the schedule).
+- **Map:** a smooth, strictly increasing curve takes the type's score through 20 / 40 / 60 / 80 at t1..t4.
+- **Floor:** a flagged day never scores below 20.
+- **Always 100:** an accepted contactless payment above 2,500 DZD, and a channel failing at ≥ 3 merchants the same day.
+  The incident scores 100; each merchant inside keeps its own score.
+- **Food:** a payment above 25,000 DZD scores 20 / 40 / 60 / 80 at 1x / 3x / 9x / 27x the limit.
 
-Official test, by episode: 3 CRITICAL, 5 HIGH, 9 MEDIUM, 21 LOW, plus the 5 Nov incident as one CRITICAL item
-(before this change: 19 CRITICAL out of 32 episodes, which told an operator nothing).
+Where: `ai_engine/models/priority.py` (`PriorityScorer`, `LEVEL_QUANTILES`, `ALWAYS_CRITICAL_TYPES`, `FOOD_STEPS`).
+Learned values: `ai_engine/outputs/priority.json`.
 
-## 4. Policy checks that are not anomalies
+## 4. Policy checks and rule anomalies
 
-Shown to operators, never counted as anomalies in the submission (`ai_engine/models/rules.py`):
-contactless payment above 2,500 DZD (CRITICAL; reported once as a network finding because 78% of accepted contactless
-payments are above it in this data), payment recorded twice within 2 minutes, declined payment retried, zero or tiny
-amount, amount above the category limit (Q3 + 6 IQR), refunds above the day's sales.
+**Rule anomalies, ranked in the priority queue but never in the submission:**
+- contactless payment above 2,500 DZD (R1, 100);
+- food payment above 25,000 DZD (R2, by distance).
+
+78 % of accepted contactless payments are above the cap in this data: to confirm with SATIM.
+
+**Business rules shown on their page** (`ai_engine/models/rules.py`):
+- payment recorded twice within 2 minutes (N10);
+- declined payment retried (R4);
+- zero or tiny amount (R5);
+- amount above the category limit, Q3 + 6 IQR (R3);
+- refunds above the day's sales (N9, HIGH).
 
 ## 5. Traceability: where each choice changed the product
 
 | Choice in this document | Parameter | Screen |
 |---|---|---|
-| Types and sub-types | `SIGNALS`, `anomaly_subtype()` | Anomalies list and anomaly page (type, sub-type) |
-| Who acts, what first | `FIRST_ACTION` (`platform/backend/app/pipeline.py`) | "What first": *Do first* line of each incident |
-| Importance per type | `TYPE_IMPORTANCE` | severity /100 on every anomaly, order of the "What first" queue |
+| Types and sub-types, IDs of the team's list | `SIGNALS`, `anomaly_subtype()`, `models/catalog.py` | Anomalies list and anomaly page (ID, type, sub-type) |
+| Who acts, what first | `FIRST_ACTION` (`platform/backend/app/pipeline.py`) | "What first": *Do first* line of each item |
+| Importance per type | `BASE_SEVERITY` (quantile schedule of the priority score) | priority /100 on every anomaly |
 | False alarm = 4 missed days | `FALSE_ALARM_WEIGHT` | which days are flagged at all (submission, Anomalies) |
-| 0-100 scale and levels | `NONE_LINE`, `SEVERITY_LEVELS` | criticality badges, "Most critical first" sorting |
-| Learned-layer alerts at most MEDIUM | `add_severity` | criticality badge of those alerts |
-| One incident per shared cause | `incident_id`, `NETWORK_CRITICAL_MERCHANTS` | "What first" groups the 29 merchants of 5 Nov into one row |
-| Policy checks apart from anomalies | `RULES` | "Business rules" page |
+| 0-100 priority and levels | `models/priority.py` | criticality badges, the order of every list |
+| One incident per shared cause | `incident_id`; network incident = 100 | "What first" groups the 29 merchants of 5 Nov into one row |
+| Policy checks and rule anomalies | `RULES`, `rule_anomalies` | "Business rules" page; rule items in the queue |
 
 ## 6. What would change these choices
 
 - SATIM's own cost of a missed outage and of an analyst hour: would set the false-alarm weight with real money.
-- Operators confirming or dismissing alerts in the platform: would let us learn the importance and the levels.
+- Operators confirming or dismissing alerts in the platform: would let us learn t2-t4 (today only t1 is learned).
 - The client confirming the 2,500 DZD contactless cap applies to this data: the rule would then count as an anomaly.
