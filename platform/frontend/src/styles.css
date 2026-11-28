@@ -602,3 +602,10 @@ h3 { margin: 20px 0 8px; }
 .level-card.lv-medium { --c: #f2c200; --c-bg: #fff9db; --c-text: #7a5d00; }
 .level-card.lv-low { --c: #98a2b3; --c-bg: var(--low-bg); --c-text: var(--low); }
 @media (max-width: 900px) { .level-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Payment channels radar */
+.sw-alert-ring { background: none; border-top: 2px dashed #d50000; height: 0; width: 16px; }
+.radar-tip { background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgba(17, 24, 39, .1);
+  padding: 10px 12px; font-size: 12px; display: grid; gap: 6px; max-width: 380px; }
+.radar-tip > div { display: grid; gap: 1px; padding-top: 6px; border-top: 1px solid #f0f1f5; }
+.radar-tip-name { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.radar-tip-hot .radar-tip-name { color: var(--critical); }

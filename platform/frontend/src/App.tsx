@@ -9,6 +9,7 @@ import { IncidentDetail } from "./pages/Incidents";
 import AnomalyDetail from "./pages/AnomalyDetail";
 import LoadData from "./pages/LoadData";
 import LookAhead from "./pages/LookAhead";
+import Channels from "./pages/Channels";
 import Login from "./pages/Login";
 import MerchantDetail from "./pages/MerchantDetail";
 import Merchants from "./pages/Merchants";
@@ -32,6 +33,7 @@ function Routed() {
           <Route path="actions" element={<Navigate to="/anomalies" replace />} />
           <Route path="anomalies" element={<Anomalies />} />
           <Route path="forecast" element={<LookAhead />} />
+          <Route path="channels" element={<Channels />} />
           <Route path="anomalies/:id" element={<AnomalyDetail />} />
           <Route path="incidents" element={<Navigate to="/reports" replace />} />
           <Route path="reports" element={<Reports />} />

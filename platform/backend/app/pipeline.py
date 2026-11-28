@@ -516,7 +516,9 @@ def reset_for_new_data(db, key: str, label: str) -> dict | None:
     """The active data changed (another file uploaded or activated): remove what belonged to the previous data, so
     nothing of it is shown with the new data. Removed: saved reports, operator statuses and their history, the
     acknowledgement clocks. Kept: accounts, the audit trail, the uploaded files (they can be activated again), the
-    live connection. Same data re-run or live refresh: nothing removed. Returns the counts removed, or None."""
+    live connection. Operator actions are archived, not deleted: the screens no longer show them, the audit of who did
+    what stays, and the learned action choice (app/smart_recs.py) keeps learning from them. Same data re-run or live
+    refresh: nothing removed. Returns the counts removed, or None."""
     current = db.get(ActiveData, 1)
     if current is None:                          # first run on this database: nothing to compare with
         db.add(ActiveData(id=1, source_key=key, label=label))
@@ -524,11 +526,12 @@ def reset_for_new_data(db, key: str, label: str) -> dict | None:
     if current.source_key == key:
         return None
     removed = {"reports": db.execute(delete(Report)).rowcount,
-               "statuses": db.execute(delete(RecommendationAction)).rowcount,
+               "statuses": db.execute(update(RecommendationAction).where(RecommendationAction.archived.is_(False))
+                                      .values(archived=True)).rowcount,
                "clocks": db.execute(delete(RecommendationSeen)).rowcount}
     db.add(AuditLog(action="previous_data_cleared", detail=(
         f"{current.label or 'previous data'} -> {label}: {removed['reports']} report(s), "
-        f"{removed['statuses']} status record(s), {removed['clocks']} clock(s) removed")[:500]))
+        f"{removed['clocks']} clock(s) removed, {removed['statuses']} status record(s) archived")[:500]))
     current.source_key, current.label, current.loaded_at = key, label, datetime.now(timezone.utc)
     return removed
 
