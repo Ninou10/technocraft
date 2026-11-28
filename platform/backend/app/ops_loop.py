@@ -62,7 +62,8 @@ def item_ids(out: dict) -> list[str]:
     m = out.get("merchants")
     if m is not None and "lifecycle" in m:
         ids += [f"LIFE-{i}" for i in m.loc[m["lifecycle"].fillna("") != "", "id"]]
-    return sorted({canonical(i) for i in ids} | set(ids))
+    nets = {f"NET-{i.split('-')[1]}" for i in ids if i.startswith("RULE-")}   # network-wide decision cards
+    return sorted({canonical(i) for i in ids} | set(ids) | nets)
 
 
 def history(db: Session, item_ids) -> dict[str, list[dict]]:

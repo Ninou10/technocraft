@@ -169,3 +169,63 @@ def test_recommendations_api(app, client, admin_headers):
             db.execute(delete(Incident).where(Incident.id == "INC-2030-01-01-POS"))
             db.execute(delete(Merchant).where(Merchant.id == "MER-99994"))
             db.commit()
+
+
+def test_contactless_days_become_one_card_per_merchant_and_one_network_decision():
+    def rule_day(m, d):
+        item = {"id": f"RULE-CONTACTLESS-{m}-{d.replace('-', '')}", "start_date": d, "end_date": d, "merchants": 1,
+                "days": 1, "anomaly_type": "CONTACTLESS_OVER_LIMIT", "criticality": "CRITICAL", "severity": 100.0,
+                "impact_dzd": 900.0, "root_cause": "1 contactless payment above 2,500 DZD", "merchant_ids": [m]}
+        return rec.recommend(item, days_by_merchant={m: [day(d)]}, data_end="2026-11-13", rank=2)
+    outage = rec.recommend(merchant_item(), data_end="2026-11-03", rank=40)
+    recs = [rule_day(m, d) for m in ("MER-1", "MER-2") for d in ("2026-11-05", "2026-11-06", "2026-11-07")] + [outage]
+    assert all(r["contact"] == "daily_list" and r["ack_minutes"] is None for r in recs[:6])   # not a 15-min call
+    out = rec.group_rule_items(recs, {"CONTACTLESS": {"share": 0.78, "payments": 1914, "merchants": 35}})
+    ids = [r["item_id"] for r in out]
+    assert ids.count("RULE-CONTACTLESS-MER-1") == 1 and "NET-CONTACTLESS" in ids and len(out) == 4
+    card = next(r for r in out if r["item_id"] == "RULE-CONTACTLESS-MER-1")
+    assert len(card["covers"]) == 3 and card["start_date"] == "2026-11-05" and card["contact"] == "digest"
+    assert any("Fired on 3 days" in x for x in card["reasons"]) and any("NET-CONTACTLESS" in x for x in card["reasons"])
+    net = next(r for r in out if r["item_id"] == "NET-CONTACTLESS")
+    assert net["owner"] == "satim_ops" and "78%" in net["action"] and net["covers"] == ["RULE-CONTACTLESS-MER-1",
+                                                                                      "RULE-CONTACTLESS-MER-2"]
+    assert [r["item_id"] for r in sorted(out, key=rec.sort_key)][0] == "MER-7175-E2"   # the real outage comes first
+    assert rec.canonical_id("RULE-CONTACTLESS-MER-1-20261106") == "RULE-CONTACTLESS-MER-1"
+    assert rec.canonical_id("MER-7175-E2") == "MER-7175-E2"
+    fr = rec.group_rule_items([rule_day("MER-1", "2026-11-05")], {"CONTACTLESS": {"share": 0.78, "merchants": 35}}, "fr")
+    assert any(r["item_id"] == "NET-CONTACTLESS" and r["action"].startswith("SATIM :") for r in fr)
+
+
+def test_rule_card_api(app, client, admin_headers):
+    from sqlalchemy import delete
+
+    from app.db import SessionLocal
+    from app.models import Incident, MerchantDay, NetworkFinding
+
+    days = ["2030-02-01", "2030-02-02"]
+    with SessionLocal() as db:
+        db.add_all([MerchantDay(merchant_id="MER-99995", date=d, category="Retail", period="monitoring", tx_count=20,
+                                n_declined=0, n_cancelled=0, n_refunded=0, value_accepted=0.0, expected_count=20.0,
+                                anomaly_score=0.1, is_anomaly=False, reference_source="own_history") for d in days])
+        db.add_all([Incident(id=f"RULE-CONTACTLESS-MER-99995-{d.replace('-', '')}", rank=900 + n, start_date=d,
+                             end_date=d, merchants=1, days=1, anomaly_type="CONTACTLESS_OVER_LIMIT",
+                             criticality="CRITICAL", severity=100.0, impact_dzd=500.0, root_cause="",
+                             merchant_ids="MER-99995", period="monitoring") for n, d in enumerate(days)])
+        db.add(NetworkFinding(rule="CONTACTLESS_CAP", share=0.78, payments=1914, merchants=35, text=""))
+        db.commit()
+    try:
+        r = client.get("/api/recommendations/RULE-CONTACTLESS-MER-99995-20300202", headers=admin_headers)
+        assert r.status_code == 200, r.text
+        assert r.json()["item_id"] == "RULE-CONTACTLESS-MER-99995" and len(r.json()["covers"]) == 2
+        net = client.get("/api/recommendations/NET-CONTACTLESS", headers=admin_headers)
+        assert net.status_code == 200 and "RULE-CONTACTLESS-MER-99995" in net.json()["covers"]
+        lst = client.get("/api/recommendations", params={"start": days[0], "end": days[1], "merchant_id": "MER-99995"},
+                         headers=admin_headers).json()
+        assert [x["item_id"] for x in lst["items"]] == ["NET-CONTACTLESS", "RULE-CONTACTLESS-MER-99995"]  # decision first
+    finally:
+        with SessionLocal() as db:
+            db.execute(delete(MerchantDay).where(MerchantDay.merchant_id == "MER-99995"))
+            db.execute(delete(Incident).where(Incident.id.like("RULE-CONTACTLESS-MER-99995-%")))
+            db.execute(delete(NetworkFinding).where(NetworkFinding.rule == "CONTACTLESS_CAP", NetworkFinding.payments == 1914,
+                                                    NetworkFinding.text == ""))
+            db.commit()

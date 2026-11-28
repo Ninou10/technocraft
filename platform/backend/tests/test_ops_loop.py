@@ -155,3 +155,19 @@ def test_the_queue_splits_without_changing_ranks(client, admin_headers):
     assert found["total"] + rules["total"] == every["total"] and rules["total"] > 0
     assert all(not i["rule"] for i in found["items"]) and all(i["rule"] for i in rules["items"])
     assert all(i["rank"] == rank[i["id"]] for i in found["items"] + rules["items"])
+
+
+def test_grouped_cards_take_actions_on_every_id_they_answer_to(client, admin_headers):
+    """A contactless group card (and the NET- decision) can be acknowledged; the ack shows on its day rows too."""
+    h = admin_headers
+    items = recs(client, h)["items"]
+    group = next((r for r in items if r["item_id"].startswith("RULE-") and r.get("covers")), None)
+    if group is None:
+        pytest.skip("no grouped rule card in this data")
+    r = client.post(f"/api/recommendations/{group['item_id']}/state", headers=h, json={"state": "ack"})
+    assert r.status_code == 200, r.text
+    day = group["covers"][0]
+    assert client.get(f"/api/recommendations/{day}", headers=h).json()["operator_state"] == "ACKNOWLEDGED"
+    net = next((x for x in items if x["item_id"].startswith("NET-")), None)
+    if net:
+        assert client.post(f"/api/recommendations/{net['item_id']}/state", headers=h, json={"state": "ack"}).status_code == 200
