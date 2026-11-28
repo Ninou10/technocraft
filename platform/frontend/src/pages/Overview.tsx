@@ -2,12 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { query } from "../api";
 import { NetworkTrend } from "../components/charts";
 import LiveNote from "../components/LiveNote";
+import { RecStatusChip } from "../components/Recommendation";
 import { Badge, Bar, Card, Empty, ErrorBox, Kpi, Loading, PageHeader } from "../components/ui";
 import { useFilters } from "../context";
 import { change, fmtDzd, fmtInt, fmtPct, fmtPeriod } from "../format";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { BreakdownRow, Overview as OverviewData } from "../types";
+import { BreakdownRow, Overview as OverviewData, Rec } from "../types";
 
 export default function Overview() {
   const { filters, meta } = useFilters();
@@ -15,6 +16,8 @@ export default function Overview() {
   const { data, error, loading, reload } = useApi<OverviewData>(
     `/overview${query({ start: filters.start, end: filters.end, category: filters.category, channel: filters.channel })}`,
     { topics: ["tx", "scores"], start: filters.start, end: filters.end, category: filters.category });
+  const { data: recs } = useApi<{ items: Rec[] }>(`/recommendations${query({ start: filters.start, end: filters.end })}`,
+    { topics: ["scores"], start: filters.start, end: filters.end });
 
   if (meta && !meta.data_ready) return <Loading text={t("Data is being prepared by the pipeline. This takes a few seconds…")} />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
@@ -28,6 +31,7 @@ export default function Overview() {
         subtitle={<>{fmtPeriod(data.period.start, data.period.end)}
           {data.previous_period && <> · {t("compared with")} {fmtPeriod(data.previous_period.start, data.previous_period.end)}</>}</>} />
       <LiveNote />
+      <ActNow recs={recs?.items ?? []} />
 
       <div className="kpi-grid">
         <Kpi label={t("Transactions (payments)")} value={fmtInt(k.transactions)} delta={p ? change(k.transactions, p.transactions) : null} />
@@ -42,7 +46,8 @@ export default function Overview() {
 
       <div className="grid-2-1">
         <Card title={t("Daily activity")} actions={<Legend />}>
-          <NetworkTrend data={data.trend} />
+          <NetworkTrend data={data.trend} markers={(recs?.items ?? []).filter((r) => r.kind === "network" && r.start_date)
+            .map((r) => ({ date: r.start_date as string, label: t("Network incident") }))} />
         </Card>
         <Card title={t("Needs attention")} actions={<button className="btn btn-link" onClick={() => nav("/anomalies")}>{t("All anomalies")}</button>}>
           {data.priority.length === 0 ? <Empty text={t("No anomaly in this period.")} /> : (
@@ -72,12 +77,44 @@ export default function Overview() {
   );
 }
 
+// First 10 seconds (B2, SATIM_UI_BRIEF s4): the three things to do now, in the recommendations' order (most urgent
+// contact first). Resolved items and digest-only items are left out; the full list is on "What first".
+function ActNow({ recs }: { recs: Rec[] }) {
+  const nav = useNavigate();
+  const top = recs.filter((r) => r.status !== "RESOLVED" && r.contact !== "digest").slice(0, 3);
+  if (top.length === 0) return null;
+  const open = (r: Rec) => nav(r.item_id.startsWith("MER-") ? `/anomalies/${r.item_id}`
+    : r.item_id.startsWith("LIFE-") ? `/merchants/${r.item_id.replace(/^LIFE-/, "")}` : "/queue");
+  return (
+    <section>
+      <div className="act-title">
+        <h2>{t("Act now")}</h2>
+        <button className="btn btn-link" onClick={() => nav("/queue")}>{t("Full priority queue")}</button>
+      </div>
+      <div className="act-now">
+        {top.map((r) => (
+          <div key={r.item_id} className={`act-card lvl-${r.level.toLowerCase()}`} role="button" tabIndex={0}
+            onClick={() => open(r)} onKeyDown={(e) => { if (e.key === "Enter") open(r); }}>
+            <div className="act-head"><Badge level={r.level} /><RecStatusChip status={r.status} />
+              <span className="muted">{(r.merchant_ids ?? []).length > 1
+                ? t("{n} merchants", { n: (r.merchant_ids ?? []).length }) : (r.merchant_ids ?? [])[0]}</span></div>
+            <div className="act-action">{r.action}</div>
+            <div className="act-meta"><strong>{r.owner_label}</strong>{r.deadline_label ? ` · ${r.deadline_label}` : ""}
+              {r.dzd_per_hour > 0 && <> · {t("{v} at risk per hour", { v: fmtDzd(r.dzd_per_hour) })}</>}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Legend() {
   return (
     <div className="legend">
       <span><i className="sw sw-accent" />{t("Transactions")}</span>
       <span><i className="sw sw-dash" />{t("Rejection rate")}</span>
       <span><i className="sw sw-alert" />{t("Anomalous merchants")}</span>
+      <span><i className="sw sw-marker" />{t("Network incident")}</span>
     </div>
   );
 }
