@@ -540,3 +540,8 @@ h3 { margin: 20px 0 8px; }
 .rec-decisions > .card-head h2 { display: flex; align-items: center; gap: 10px; }
 .rec-decisions > .card-head h2::before { content: "⚖"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--brand-yellow); color: #171717; font-size: 14px; }
 .live-dot, .live-pill .dot { background: #0069b0; }
+
+/* top bar never wider than the window (live indicator + switch included): wrap instead of scrolling sideways */
+.filterbar { flex-wrap: wrap; row-gap: 8px; }
+.crumb-bar { white-space: nowrap; min-width: 0; }
+.main { min-width: 0; overflow-x: hidden; }

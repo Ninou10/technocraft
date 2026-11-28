@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 from pathlib import Path
 
@@ -80,27 +81,32 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
     secs = tx["ts"].dt.hour * 3600 + tx["ts"].dt.minute * 60 + tx["ts"].dt.second
     tx["sec"] = secs
 
-    def longest_gap(s: pd.Series) -> float:
-        v = np.sort(s.to_numpy())
-        edges = np.concatenate([[0], v, [86400]])
-        return float(np.diff(edges).max()) / 3600
-
-    def gap_bounds(s: pd.Series) -> tuple[float, float]:
-        v = np.sort(s.to_numpy())
-        edges = np.concatenate([[0], v, [86400]])
-        i = int(np.argmax(np.diff(edges)))
-        return float(edges[i]) / 3600, float(edges[i + 1]) / 3600
-
-    gb = tx.groupby(key)["sec"].apply(gap_bounds)
-    out["gap_start_h"] = gb.map(lambda x: x[0])
-    out["gap_end_h"] = gb.map(lambda x: x[1])
+    # Longest silence of the day and where it sits. For each merchant-day the gaps are the differences between
+    # consecutive edges [0, sorted payment seconds..., 86400]; the longest one (first one on a tie, as np.argmax).
+    # Vectorised (was one Python call per merchant-day): same integers, same /3600 floats, same tie rule.
+    srt = tx[key + ["sec"]].sort_values(key + ["sec"], kind="stable")
+    grp = srt.groupby(key, sort=False)["sec"]
+    prev = grp.shift(1).fillna(0).astype(srt["sec"].dtype)
+    inner = srt["sec"] - prev                                   # gaps before each payment, in order
+    first_max = inner.groupby([srt[k] for k in key], sort=False).idxmax()   # first occurrence of the max
+    last = grp.max()
+    tail = 86400 - last                                         # gap after the last payment (last edge)
+    inner_max = inner.loc[first_max.to_numpy()].set_axis(first_max.index)
+    use_inner = inner_max >= tail                               # inner gaps come first: a tie keeps the inner one
+    g_start = np.where(use_inner, prev.loc[first_max.to_numpy()].to_numpy(), last.reindex(first_max.index).to_numpy())
+    g_end = np.where(use_inner, srt["sec"].loc[first_max.to_numpy()].to_numpy(), 86400)
+    gaps = pd.DataFrame({"gap_start_h": g_start.astype(float) / 3600, "gap_end_h": g_end.astype(float) / 3600,
+                         "max_gap_hours": np.maximum(inner_max.to_numpy(), tail.reindex(first_max.index).to_numpy())
+                         .astype(float) / 3600}, index=first_max.index)
+    out["gap_start_h"] = gaps["gap_start_h"]
+    out["gap_end_h"] = gaps["gap_end_h"]
     hc = pd.crosstab([tx["merchant_id"], tx["date"]], tx["hour"]).reindex(columns=range(24), fill_value=0)
     for h in range(24):
         out[f"h{h:02d}"] = hc[h]
     out["active_hours"] = g["hour"].nunique()
     out["first_hour"] = g["hour"].min()
     out["last_hour"] = g["hour"].max()
-    out["max_gap_hours"] = tx.groupby(key)["sec"].apply(longest_gap)
+    out["max_gap_hours"] = gaps["max_gap_hours"]
 
     out["n_cards"] = g["card_token"].nunique()
     first_seen = tx.groupby(["merchant_id", "card_token"])["date"].transform("min")
@@ -113,7 +119,8 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
     out["n_double"] = tx.groupby(key)["_double"].sum()
     out["n_retry"] = tx.groupby(key)["_retry"].sum()
     out["n_amount_missing"] = tx.groupby(key)["_bad_amount"].sum()
-    out["n_channel_missing"] = tx.groupby(key)["payment_channel"].apply(lambda s: s.isna().sum() + s.eq("Unknown").sum())
+    missing_ch = (tx["payment_channel"].isna() | tx["payment_channel"].eq("Unknown").fillna(False)).astype(bool)
+    out["n_channel_missing"] = missing_ch.groupby([tx[k] for k in key]).sum()
 
     chc = pd.crosstab([tx["merchant_id"], tx["date"]], tx["ch"])
     chd = pd.crosstab([tx["merchant_id"], tx["date"]],
@@ -124,6 +131,10 @@ def daily_activity(tx: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+_SHIFT_CACHE: dict = {}          # amount_shift results by fingerprint (see amount_shift); lives as long as the process
+_SHIFT_CACHE_MAX = 500_000
+
+
 def amount_shift(tx: pd.DataFrame, min_history_tx: int = 30) -> pd.DataFrame:
     """Amount test with a real probability: in the merchant's previous WINDOW days,
     25% of payments are above its 75th percentile (q75). If today far more than 25% of
@@ -132,12 +143,32 @@ def amount_shift(tx: pd.DataFrame, min_history_tx: int = 30) -> pd.DataFrame:
     """
     v = tx[tx["amount_valid"].astype(bool) & tx["amount"].gt(0)].copy()
     v["d"] = pd.to_datetime(v["date"])
+    # A merchant-day's result depends only on that day's amounts and the amounts of its previous WINDOW days. Each
+    # day gets an exact fingerprint (hash of its sorted amounts); a result is reused when the fingerprints of the day
+    # and of its window are unchanged. Same numbers as recomputing, but a live refresh (history + a few new days)
+    # only computes the days that changed instead of every day again.
+    day_fp = {k: hashlib.blake2b(np.sort(a.to_numpy(dtype=float)).tobytes(), digest_size=16).digest()
+              for k, a in v.groupby(["merchant_id", "d"])["amount"]}
+    if len(_SHIFT_CACHE) > _SHIFT_CACHE_MAX:
+        _SHIFT_CACHE.clear()
     rows = []
     for m, g in v.groupby("merchant_id"):
         g = g.sort_values("d")
+        days = list(dict.fromkeys(g["d"]))
         for d, today in g.groupby("d"):
-            past = g[(g["d"] < d) & (g["d"] >= d - pd.Timedelta(days=WINDOW))]["amount"]
+            lo = d - pd.Timedelta(days=WINDOW)
+            h = hashlib.blake2b(f"{m}|{d:%Y-%m-%d}|{WINDOW}|{min_history_tx}".encode(), digest_size=16)
+            for x in days:
+                if lo <= x <= d:
+                    h.update(x.strftime("%Y%m%d").encode() + day_fp[(m, x)])
+            ck = h.digest()
+            if ck in _SHIFT_CACHE:
+                if _SHIFT_CACHE[ck] is not None:
+                    rows.append(_SHIFT_CACHE[ck])
+                continue
+            past = g[(g["d"] < d) & (g["d"] >= lo)]["amount"]
             if len(past) < min_history_tx:
+                _SHIFT_CACHE[ck] = None
                 continue
             q25, q50, q75 = past.quantile([0.25, 0.5, 0.75])
             a = today["amount"]
@@ -147,9 +178,11 @@ def amount_shift(tx: pd.DataFrame, min_history_tx: int = 30) -> pd.DataFrame:
             centre = np.median(lp)
             spread = max(1.4826 * np.median(np.abs(lp - centre)), 0.2)
             z = np.clip((np.log(a.to_numpy()) - centre) / spread, -4, 4)
-            rows.append((m, d.strftime("%Y-%m-%d"), len(a), int((a > q75).sum()), int((a < q25).sum()), q50, q75,
-                         # fsum: exact, so the result does not depend on the order of the day's payments
-                         math.fsum(z) / math.sqrt(len(z)), float(np.median(np.log(a.to_numpy())) - centre)))
+            row = (m, d.strftime("%Y-%m-%d"), len(a), int((a > q75).sum()), int((a < q25).sum()), q50, q75,
+                   # fsum: exact, so the result does not depend on the order of the day's payments
+                   math.fsum(z) / math.sqrt(len(z)), float(np.median(np.log(a.to_numpy())) - centre))
+            _SHIFT_CACHE[ck] = row
+            rows.append(row)
     return pd.DataFrame(rows, columns=["merchant_id", "date", "n_amount_valid", "n_above_ref_q75",
                                        "n_below_ref_q25", "ref_amount_q50_tx", "ref_amount_q75_tx",
                                        "amount_mag_z", "amount_log_ratio"])
