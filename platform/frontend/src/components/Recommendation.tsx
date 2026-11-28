@@ -17,10 +17,10 @@ const CONTACT_LABEL: Record<string, string> = {
 };
 
 const OPERATOR_LABEL: Record<OperatorState, string> = {
-  NEW: "Not handled yet", ACKNOWLEDGED: "Acknowledged", DONE: "Done", NOT_USEFUL: "Not useful",
+  NEW: "Not handled yet", ACKNOWLEDGED: "Acknowledged", DONE: "Done", NOT_USEFUL: "Not relevant",
 };
 const ACTION_LABEL: Record<OperatorAction, string> = {
-  ack: "Acknowledge", done: "Mark as done", not_useful: "Not useful", reopen: "Reopen",
+  ack: "Acknowledge", done: "Mark as done", not_useful: "Not relevant", reopen: "Reopen",
 };
 // which buttons each operator state offers
 const NEXT: Record<OperatorState, OperatorAction[]> = {
@@ -65,6 +65,10 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
   const r = updated && updated.item_id === fetched?.item_id ? updated : fetched;
   if (!itemId || error || !r) return null;
   const act = async (action: OperatorAction) => {
+    if (action === "not_useful" && !note.trim()) {   // the only label we get for later learning: say why
+      setActError(t("Say why it is not relevant (note required)."));
+      return;
+    }
     setBusy(true);
     setActError(null);
     try {
@@ -85,7 +89,7 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
         <div className="card-actions"><OperatorChip state={r.operator_state} /> <RecStatusChip status={r.status} /> <Badge level={r.level} /></div>
       </header>
       {r.escalate?.needed && <p className="note"><strong>{t("Escalate:")} </strong>{r.escalate.reason}</p>}
-      {r.verify_first && <p className="note">{t("Verify first: this alert rests on moderate evidence.")}</p>}
+      {r.verify_first && <p className="note">{t("Verify first: check the day's transactions before contacting anyone (reason below).")}</p>}
       <p className="rec-action"><strong>{r.action}</strong></p>
       <dl className="rec-facts">
         <div><dt>{t("Owner")}</dt><dd>{r.owner_label}</dd></div>
@@ -114,7 +118,7 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
             s: t(OPERATOR_LABEL[r.operator_state] ?? r.operator_state), u: r.operator, d: (r.operator_at ?? "").replace("T", " ").slice(0, 16),
           })}{r.operator_note ? ` · ${r.operator_note}` : ""}</p>}
           <div className="toolbar">
-            <input aria-label={t("Note (optional)")} placeholder={t("Note (optional)")} value={note} maxLength={500}
+            <input aria-label={t("Note (optional)")} placeholder={t("Note (required for Not relevant: not a real problem / wrong team / already known)")} value={note} maxLength={500}
               onChange={(e) => setNote(e.target.value)} />
             {NEXT[r.operator_state].map((a) => (
               <button key={a} type="button" className={`btn ${a === "done" ? "btn-primary" : ""}`} disabled={busy} onClick={() => act(a)}>

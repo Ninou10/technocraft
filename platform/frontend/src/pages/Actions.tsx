@@ -15,7 +15,7 @@ const OWNER_FILTER: Record<string, string> = {
   analyst: "Analyst",
 };
 const STATE_FILTER: Record<string, string> = {
-  NEW: "Not handled yet", ACKNOWLEDGED: "Acknowledged", DONE: "Done", NOT_USEFUL: "Not useful",
+  NEW: "Not handled yet", ACKNOWLEDGED: "Acknowledged", DONE: "Done", NOT_USEFUL: "Not relevant",
 };
 
 function itemLink(id: string): string {
