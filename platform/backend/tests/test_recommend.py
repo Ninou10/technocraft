@@ -229,3 +229,20 @@ def test_rule_card_api(app, client, admin_headers):
             db.execute(delete(NetworkFinding).where(NetworkFinding.rule == "CONTACTLESS_CAP", NetworkFinding.payments == 1914,
                                                     NetworkFinding.text == ""))
             db.commit()
+
+
+def test_cards_carry_the_stored_numbers_of_the_worst_day():
+    days = {"MER-7175": [dict(day("2026-11-01", anomaly=True, tx=4, exp=42.0), category="Grocery"),
+                         dict(day("2026-11-02", anomaly=True, tx=0, exp=40.0), category="Grocery")]}
+    r = rec.recommend(merchant_item(start="2026-11-01", end="2026-11-02"), days_by_merchant=days, data_end="2026-11-02")
+    assert r["reasons"][1] == "On 2026-11-02, MER-7175 (Grocery) took 0 payments vs about 40 usually (0% of its usual level)."
+    assert "MER-7175 (Grocery)" in r["message"] and "took 0 payments" in r["message"]
+    dec = {"MER-1": [dict(day("2026-11-05", anomaly=True, tx=40, dec=0.375, ref=0.03), n_declined=15, category="Retail")]}
+    item = dict(merchant_item(typ="SPIKE_DECLINED", start="2026-11-05", end="2026-11-05"), merchant_ids=["MER-1"])
+    assert "38% of its payments rejected vs 3% usually (15 of 40 payments)" in rec.recommend(item, days_by_merchant=dec)["reasons"][1]
+    fr = rec.recommend(item, days_by_merchant=dec, lang="fr")["reasons"][1]
+    assert fr.startswith("Le 2026-11-05, 38 % des paiements de MER-1 (Retail) ont été refusés")
+    net, ids = network(12)
+    r = rec.recommend(net, days_by_merchant={m: [day("2026-11-05", anomaly=True)] for m in ids})
+    assert any(x.startswith("Merchants concerned: MER-1000, MER-1001") and x.endswith("and 4 more.") for x in r["reasons"])
+    assert rec.evidence("DROP_VOLUME", "MER-9", [], "en") == ""                      # no stored numbers -> no line

@@ -129,7 +129,16 @@ TXT = {
         "res_other": "Resolved when the merchant's activity is back inside its usual range for {k} full days.",
         "res_rule": "Resolved when no payment exceeds the rule for {k} full days.",
         "res_life": "Resolved when the merchant's payments are back to their usual level.",
-        "msg": "[{level}] {who}: {what}, {when}. Requested action: {action} Deadline: {deadline}.",
+        "msg": "[{level}] {who}: {what}, {when}.{detail} Requested action: {action} Deadline: {deadline}.",
+        "ev_count": "On {d}, {m} took {x} payments vs about {r} usually ({p}% of its usual level).",
+        "ev_gap": "On {d}, the longest stretch without any payment at {m} was {x} h vs {r} h usually: check what happened then.",
+        "ev_declined": "On {d}, {m} had {p}% of its payments rejected vs {r}% usually ({n} of {t} payments).",
+        "ev_amount": "On {d}, the median payment at {m} was {x} DZD vs {r} DZD usually.",
+        "ev_surge": "On {d}, {m} took {x} payments vs about {r} usually ({p}% more than usual).",
+        "ev_cancel": "On {d}, {p}% of the payments at {m} were cancelled vs {r}% usually.",
+        "ev_refund": "On {d}, {p}% of the payments at {m} were refunded vs {r}% usually.",
+        "ev_members": "Merchants concerned: {ids}.",
+        "ev_more": " and {k} more",
         "min": "{m} min", "h": "{h} h", "day1": "1 business day", "days": "{d} days",
         "span1": "on {a}", "span": "from {a} to {b}",
     },
@@ -160,7 +169,16 @@ TXT = {
         "res_other": "Résolu quand l'activité du commerçant revient dans sa plage habituelle pendant {k} jours complets.",
         "res_rule": "Résolu quand aucun paiement ne dépasse la règle pendant {k} jours complets.",
         "res_life": "Résolu quand les paiements du commerçant reviennent à leur niveau habituel.",
-        "msg": "[{level}] {who} : {what}, {when}. Action demandée : {action} Échéance : {deadline}.",
+        "msg": "[{level}] {who} : {what}, {when}.{detail} Action demandée : {action} Échéance : {deadline}.",
+        "ev_count": "Le {d}, {m} a reçu {x} paiements contre environ {r} habituellement ({p} % de son niveau habituel).",
+        "ev_gap": "Le {d}, la plus longue période sans paiement chez {m} a duré {x} h contre {r} h habituellement : vérifier ce qui s'est passé à ce moment.",
+        "ev_declined": "Le {d}, {p} % des paiements de {m} ont été refusés contre {r} % habituellement ({n} sur {t} paiements).",
+        "ev_amount": "Le {d}, le paiement médian chez {m} était de {x} DZD contre {r} DZD habituellement.",
+        "ev_surge": "Le {d}, {m} a reçu {x} paiements contre environ {r} habituellement ({p} % de plus que d'habitude).",
+        "ev_cancel": "Le {d}, {p} % des paiements de {m} ont été annulés contre {r} % habituellement.",
+        "ev_refund": "Le {d}, {p} % des paiements de {m} ont été remboursés contre {r} % habituellement.",
+        "ev_members": "Commerçants concernés : {ids}.",
+        "ev_more": " et {k} autres",
         "min": "{m} min", "h": "{h} h", "day1": "1 jour ouvré", "days": "{d} jours",
         "span1": "le {a}", "span": "du {a} au {b}",
     },
@@ -261,6 +279,69 @@ def recovery(item: dict, family: str, days_by_merchant: dict[str, list[dict]], d
     return "OPEN", typical
 
 
+def _num(x, digits: int, lang: str) -> str:
+    s = f"{x:,.{digits}f}"
+    return s.replace(",", " ").replace(".", ",") if lang == "fr" else s
+
+
+def _pct(x) -> str:
+    return f"{100 * x:.0f}"
+
+
+def evidence(typ: str, merchant: str, window: list[dict], lang: str) -> str:
+    """One sentence with the STORED numbers of the item's worst day (observed vs usual, the same values as the
+    anomaly page); empty when they are missing."""
+    T = TXT[lang]
+    days = [d for d in window if d.get("is_anomaly")] or list(window)
+    if not days:
+        return ""
+    cat = next((d.get("category") for d in days if d.get("category")), "")
+    m = f"{merchant} ({cat})" if cat else merchant
+    try:
+        if typ in ("INTERRUPTION", "DROP_VOLUME", "CHANNEL_DROP"):
+            d = min(days, key=lambda d: (d.get("tx_count") or 0) / (d.get("expected_count") or 1))
+            if d.get("expected_count"):
+                return T["ev_count"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, r=_num(d["expected_count"], 0, lang),
+                                            p=_pct((d.get("tx_count") or 0) / d["expected_count"]))
+        elif typ == "PARTIAL_OUTAGE":
+            d = max(days, key=lambda d: d.get("max_gap_hours") or 0)
+            if d.get("max_gap_hours") is not None and d.get("ref_max_gap_hours") is not None:
+                return T["ev_gap"].format(d=d["date"], m=m, x=_num(d["max_gap_hours"], 1, lang),
+                                          r=_num(d["ref_max_gap_hours"], 1, lang))
+        elif typ in ("SPIKE_DECLINED", "CHANNEL_DECLINED", "CHANNEL_OUTAGE"):
+            d = max(days, key=lambda d: d.get("declined_rate") or 0)
+            if d.get("declined_rate") is not None and d.get("ref_declined_rate") is not None:
+                return T["ev_declined"].format(d=d["date"], m=m, p=_pct(d["declined_rate"]), r=_pct(d["ref_declined_rate"]),
+                                               n=d.get("n_declined") or 0, t=d.get("tx_count") or 0)
+        elif typ in ("SPIKE_AMOUNT", "AMOUNT_DROP"):
+            d = max(days, key=lambda d: abs((d.get("amount_median") or 0) - (d.get("ref_amount_median") or 0)))
+            if d.get("amount_median") is not None and d.get("ref_amount_median") is not None:
+                return T["ev_amount"].format(d=d["date"], m=m, x=_num(d["amount_median"], 0, lang),
+                                             r=_num(d["ref_amount_median"], 0, lang))
+        elif typ == "ATYPICAL_SURGE":
+            d = max(days, key=lambda d: (d.get("tx_count") or 0) / (d.get("expected_count") or 1))
+            if d.get("expected_count"):
+                return T["ev_surge"].format(d=d["date"], m=m, x=d.get("tx_count") or 0, r=_num(d["expected_count"], 0, lang),
+                                            p=_pct((d.get("tx_count") or 0) / d["expected_count"] - 1))
+        elif typ == "CANCELLATION_SPIKE":
+            d = max(days, key=lambda d: d.get("cancelled_rate") or 0)
+            if d.get("cancelled_rate") is not None and d.get("ref_cancelled_rate") is not None:
+                return T["ev_cancel"].format(d=d["date"], m=m, p=_pct(d["cancelled_rate"]), r=_pct(d["ref_cancelled_rate"]))
+        elif typ == "REFUND_SPIKE":
+            d = max(days, key=lambda d: d.get("refunded_rate") or 0)
+            if d.get("refunded_rate") is not None and d.get("ref_refunded_rate") is not None:
+                return T["ev_refund"].format(d=d["date"], m=m, p=_pct(d["refunded_rate"]), r=_pct(d["ref_refunded_rate"]))
+    except (TypeError, ValueError, ZeroDivisionError, KeyError):
+        return ""
+    return ""
+
+
+def members_line(merchants: list[str], lang: str, shown: int = 8) -> str:
+    T = TXT[lang]
+    more = T["ev_more"].format(k=len(merchants) - shown) if len(merchants) > shown else ""
+    return T["ev_members"].format(ids=", ".join(merchants[:shown]) + more)
+
+
 def check_wording(texts: list[str]) -> None:
     low = " ".join(texts).lower()
     bad = [w for w in FORBIDDEN if w in low]
@@ -339,6 +420,11 @@ def recommend(item: dict, *, lang: str = "en", days_by_merchant: dict[str, list[
         aid, owner, en, fr = STEP_UP
         action = (en if lang == "en" else fr).format(k=earlier_episodes)
         reasons.append(T["recurring"].format(k=earlier_episodes))
+    ev = evidence(typ, merchants[0], window, lang) if kind == "merchant" and len(merchants) == 1 else ""
+    if ev:
+        reasons.insert(1, ev)
+    if kind == "network" and merchants:
+        reasons.append(members_line(merchants, lang))
     n_days = int(item.get("days") or 0) if kind == "merchant" else 0
     if typ == "INTERRUPTION" and n_days >= LONG_INTERRUPTION_DAYS:                                            # M3
         reasons.append(T["long"].format(d=n_days))
@@ -381,8 +467,11 @@ def recommend(item: dict, *, lang: str = "en", days_by_merchant: dict[str, list[
     a, b = item.get("start_date", ""), item.get("end_date", "")
     when = "" if not a else (T["span1"].format(a=a) if a == b else T["span"].format(a=a, b=b))
     who = (", ".join(merchants[:3]) + ("…" if len(merchants) > 3 else "")) if merchants else ""
+    cat = next((d.get("category") for d in window if d.get("category")), "")
+    if len(merchants) == 1 and cat:
+        who = f"{merchants[0]} ({cat})"
     message = T["msg"].format(level=LEVEL_LABEL[lang][level], who=who, what=type_label or typ or kind,
-                              when=when, action=action, deadline=deadline).replace(" , .", ".").replace(", .", ".")
+                              when=when, detail=(" " + ev) if ev else "", action=action, deadline=deadline).replace(" , .", ".").replace(", .", ".")
     reasons = [r for r in reasons if r]
     check_wording([action, message, resolved_when, esc, *reasons])
     return {"item_id": iid, "rank": rank, "kind": kind, "action_id": aid, "action": action, "owner": owner,
@@ -476,7 +565,7 @@ def group_rule_items(recs: list[dict], findings: dict[str, dict] | None = None, 
                     "owner": owner, "owner_label": OWNER_LABEL[lang][owner], "level": "HIGH", "contact": contact,
                     "ack_minutes": ack, "act_minutes": act, "deadline_label": deadline,
                     "escalation": T["esc_high"], "verify_first": False, "reasons": reasons,
-                    "message": T["msg"].format(level=LEVEL_LABEL[lang]["HIGH"], who="SATIM", what=RULE_NAME[lang].get(prefix, prefix),
+                    "message": T["msg"].format(level=LEVEL_LABEL[lang]["HIGH"], who="SATIM", detail="", what=RULE_NAME[lang].get(prefix, prefix),
                                                when=T["span"].format(a=min(c["start_date"] for c in out if c["item_id"] in cids),
                                                                      b=max(c["end_date"] for c in out if c["item_id"] in cids)),
                                                action=action, deadline=deadline),

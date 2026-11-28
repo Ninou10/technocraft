@@ -24,7 +24,8 @@ MERCHANT_ID = r"^MER-\d{1,8}$"
 STATUSES = r"^(OPEN|RECOVERING|RESOLVED|STILL_FAILING)$"
 OPERATOR_STATES = r"^(NEW|ACKNOWLEDGED|DONE|NOT_USEFUL)$"
 DAY_FIELDS = ("date", "is_anomaly", "tx_count", "expected_count", "declined_rate", "ref_declined_rate", "is_holiday",
-              "reference_source")
+              "reference_source", "category", "n_declined", "cancelled_rate", "ref_cancelled_rate", "refunded_rate",
+              "ref_refunded_rate", "amount_median", "ref_amount_median", "max_gap_hours", "ref_max_gap_hours")
 
 
 def request_lang(request: Request) -> str:
