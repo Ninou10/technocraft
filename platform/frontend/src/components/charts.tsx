@@ -8,7 +8,8 @@ import { ContextDay } from "../types";
 
 // SATIM palette (docs/ui/SATIM_UI_BRIEF.md): activity in charcoal, everything else grey, anomalies in SATIM red so the
 // red always means "look here"; network incidents marked on the time axis in the dark satim.dz red.
-const C = { accent: "#3c4858", accentSoft: "#e9eaee", grid: "#eceef2", muted: "#98a2b3", alert: "#d50000", reference: "#5f6b7a",
+const C = { accent: "#0069b0", accentSoft: "#e3eef8",   // SATIM blue line + soft fill, as in the Stitch design
+  grid: "#eceef2", muted: "#98a2b3", alert: "#d50000", reference: "#5f6b7a",
   marker: "#a20000" };
 const axis = { fontSize: 11, fill: "#5f6b7a" };
 

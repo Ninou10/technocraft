@@ -533,3 +533,10 @@ h3 { margin: 20px 0 8px; }
 .attention::-webkit-scrollbar { width: 6px; }
 .attention::-webkit-scrollbar-thumb { background: #dfe2e8; border-radius: 999px; }
 @media (max-width: 1280px) { .filterbar { flex-wrap: wrap; } }
+
+/* Stitch colour accents: SATIM blue for activity, SATIM yellow for decisions */
+.sw-accent { background: #0069b0; }
+.rec-decisions { border-left: 3px solid var(--brand-yellow); }
+.rec-decisions > .card-head h2 { display: flex; align-items: center; gap: 10px; }
+.rec-decisions > .card-head h2::before { content: "⚖"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--brand-yellow); color: #171717; font-size: 14px; }
+.live-dot, .live-pill .dot { background: #0069b0; }

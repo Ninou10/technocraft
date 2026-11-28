@@ -37,7 +37,7 @@ export default function Queue() {
       <PageHeader title={t("What first: priority queue")}
         subtitle={t("Every anomaly of every type in one order: priority score (0-100), then merchants affected, then payments at risk, then the most recent.")} />
       {decisions.length > 0 && (
-        <Card title={t("Decisions for SATIM")} className="rec-strip">
+        <Card title={t("Decisions for SATIM")} className="rec-strip rec-decisions">
           <p className="muted small">{t("Network-level decisions, not anomalies: they have no rank in the queue below.")}</p>
           {decisions.map((r) => (
             <div key={r.item_id}>
