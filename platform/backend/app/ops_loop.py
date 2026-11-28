@@ -69,7 +69,8 @@ def item_ids(out: dict) -> list[str]:
 def history(db: Session, item_ids) -> dict[str, list[dict]]:
     """Return {item_id: [{state, user, at, note}, ...] newest first}."""
     out: dict[str, list[dict]] = {}
-    rows = db.scalars(select(RecommendationAction).where(RecommendationAction.item_id.in_(list(item_ids)))
+    rows = db.scalars(select(RecommendationAction).where(RecommendationAction.item_id.in_(list(item_ids)),
+                                                          RecommendationAction.archived.is_(False))
                       .order_by(RecommendationAction.at.desc(), RecommendationAction.id.desc()))
     for r in rows:
         out.setdefault(r.item_id, []).append({"state": r.state, "user": r.username, "at": _aware(r.at).isoformat(),

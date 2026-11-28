@@ -310,6 +310,7 @@ class RecommendationAction(Base):
     note: Mapped[str] = mapped_column(Text, default="")
     cause: Mapped[str] = mapped_column(String(32), default="")      # diagnosis shown when the operator acted
     action_id: Mapped[str] = mapped_column(String(8), default="")   # suggested action shown (feedback learning)
+    archived: Mapped[bool] = mapped_column(Boolean, default=False)  # previous data: kept for audit + learning, not shown
 
 
 class RecommendationSeen(Base):
