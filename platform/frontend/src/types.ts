@@ -110,7 +110,16 @@ export type Rec = {
   start_date?: string;
   end_date?: string;
   covers?: string[];           // grouped card (e.g. contactless per merchant): the queue item ids it stands for
+  // operator loop (POST /api/recommendations/{id}/state): who did what; recovery itself stays data-only
+  operator_state?: OperatorState;
+  operator?: string | null;
+  operator_at?: string | null;
+  operator_note?: string | null;
+  history?: { state: string; user: string; at: string; note: string | null }[];
+  escalate?: { needed: boolean; reason: string | null };
 };
+export type OperatorState = "NEW" | "ACKNOWLEDGED" | "DONE" | "NOT_USEFUL";
+export type OperatorAction = "ack" | "done" | "not_useful" | "reopen";
 
 export type Overview = {
   period: Period;

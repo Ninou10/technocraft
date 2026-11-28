@@ -13,6 +13,7 @@ import MerchantDetail from "./pages/MerchantDetail";
 import Merchants from "./pages/Merchants";
 import Overview from "./pages/Overview";
 import Queue from "./pages/Queue";
+import Actions from "./pages/Actions";
 import Rules from "./pages/Rules";
 import Reports, { ReportView } from "./pages/Reports";
 import Settings from "./pages/Settings";
@@ -29,6 +30,7 @@ function Routed() {
           <Route index element={<Overview />} />
           <Route path="overview" element={<Navigate to="/" replace />} />
           <Route path="queue" element={<Queue />} />
+          <Route path="actions" element={<Actions />} />
           <Route path="anomalies" element={<Anomalies />} />
           <Route path="anomalies/:id" element={<AnomalyDetail />} />
           <Route path="incidents" element={<Navigate to="/reports" replace />} />

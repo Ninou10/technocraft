@@ -3,10 +3,10 @@
 // Every component hides itself while the backend has no recommendation for the item, so a page never breaks.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { query } from "../api";
+import { api, query } from "../api";
 import { useApi } from "../hooks";
 import { t } from "../i18n";
-import { Rec, RecStatus } from "../types";
+import { OperatorAction, OperatorState, Rec, RecStatus } from "../types";
 import { Badge } from "./ui";
 
 const STATUS_LABEL: Record<RecStatus, string> = {
@@ -15,6 +15,23 @@ const STATUS_LABEL: Record<RecStatus, string> = {
 const CONTACT_LABEL: Record<string, string> = {
   phone: "Phone call", email: "Email", daily_list: "Daily list", digest: "Weekly digest",
 };
+
+const OPERATOR_LABEL: Record<OperatorState, string> = {
+  NEW: "Not handled yet", ACKNOWLEDGED: "Acknowledged", DONE: "Done", NOT_USEFUL: "Not useful",
+};
+const ACTION_LABEL: Record<OperatorAction, string> = {
+  ack: "Acknowledge", done: "Mark as done", not_useful: "Not useful", reopen: "Reopen",
+};
+// which buttons each operator state offers
+const NEXT: Record<OperatorState, OperatorAction[]> = {
+  NEW: ["ack", "done", "not_useful"], ACKNOWLEDGED: ["done", "not_useful"], DONE: ["reopen"], NOT_USEFUL: ["reopen"],
+};
+
+/** Operator state chip (who handles it), separate from the data status (did activity come back). */
+export function OperatorChip({ state }: { state?: OperatorState }) {
+  if (!state) return null;
+  return <span className={`rec-status rec-op-${state.toLowerCase()}`}>{t(OPERATOR_LABEL[state] ?? state)}</span>;
+}
 
 /** Status chip: OPEN / RECOVERING / RESOLVED / STILL FAILING. */
 export function RecStatusChip({ status }: { status: RecStatus }) {
@@ -38,17 +55,36 @@ function minutes(m: number | null): string {
 
 /** Full card for one item (network incident, merchant episode, rule anomaly, LIFE-… life cycle item). */
 export function RecommendationCard({ itemId }: { itemId: string | null | undefined }) {
-  const { data: r, error } = useApi<Rec>(itemId ? `/recommendations/${encodeURIComponent(itemId)}` : null,
+  const { data: fetched, error } = useApi<Rec>(itemId ? `/recommendations/${encodeURIComponent(itemId)}` : null,
     { topics: ["scores"] });
   const [copied, setCopied] = useState(false);
+  const [updated, setUpdated] = useState<Rec | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [actError, setActError] = useState<string | null>(null);
+  const r = updated && updated.item_id === fetched?.item_id ? updated : fetched;
   if (!itemId || error || !r) return null;
+  const act = async (action: OperatorAction) => {
+    setBusy(true);
+    setActError(null);
+    try {
+      const body = JSON.stringify(note.trim() ? { state: action, note: note.trim().slice(0, 500) } : { state: action });
+      setUpdated(await api<Rec>(`/recommendations/${encodeURIComponent(r.item_id)}/state`, { method: "POST", body }));
+      setNote("");
+    } catch (e) {
+      setActError(e instanceof Error ? e.message : t("Request failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
   const copy = () => navigator.clipboard?.writeText(r.message).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
   return (
     <section className={`card rec-card rec-level-${r.level.toLowerCase()}`}>
       <header className="card-head">
         <h2>{t("What to do")} <span className="muted small">{r.action_id}</span></h2>
-        <div className="card-actions"><RecStatusChip status={r.status} /> <Badge level={r.level} /></div>
+        <div className="card-actions"><OperatorChip state={r.operator_state} /> <RecStatusChip status={r.status} /> <Badge level={r.level} /></div>
       </header>
+      {r.escalate?.needed && <p className="note"><strong>{t("Escalate:")} </strong>{r.escalate.reason}</p>}
       {r.verify_first && <p className="note">{t("Verify first: this alert rests on moderate evidence.")}</p>}
       <p className="rec-action"><strong>{r.action}</strong></p>
       <dl className="rec-facts">
@@ -70,6 +106,32 @@ export function RecommendationCard({ itemId }: { itemId: string | null | undefin
       )}
       {r.similar && r.similar.n > 0 && (
         <p className="small muted">{t("{n} similar past cases, which lasted {d} days (median)", { n: r.similar.n, d: r.similar.median_days })}</p>
+      )}
+      {r.operator_state && (
+        <div className="rec-operator">
+          <h3>{t("Handling")}</h3>
+          {r.operator && <p className="small muted">{t("{s} by {u} on {d}", {
+            s: t(OPERATOR_LABEL[r.operator_state] ?? r.operator_state), u: r.operator, d: (r.operator_at ?? "").replace("T", " ").slice(0, 16),
+          })}{r.operator_note ? ` · ${r.operator_note}` : ""}</p>}
+          <div className="toolbar">
+            <input aria-label={t("Note (optional)")} placeholder={t("Note (optional)")} value={note} maxLength={500}
+              onChange={(e) => setNote(e.target.value)} />
+            {NEXT[r.operator_state].map((a) => (
+              <button key={a} type="button" className={`btn ${a === "done" ? "btn-primary" : ""}`} disabled={busy} onClick={() => act(a)}>
+                {t(ACTION_LABEL[a])}
+              </button>
+            ))}
+          </div>
+          {actError && <p className="small bad">{actError}</p>}
+          <p className="small muted">{t("Marking as done does not close the alert: it is resolved only when the data shows normal activity again.")}</p>
+          {(r.history ?? []).length > 0 && (
+            <details className="small"><summary>{t("History ({n})", { n: (r.history ?? []).length })}</summary>
+              <ul>{(r.history ?? []).map((h, k) => (
+                <li key={k}>{(h.at ?? "").replace("T", " ").slice(0, 16)} · {h.user} · {t(OPERATOR_LABEL[h.state as OperatorState] ?? h.state)}{h.note ? ` · ${h.note}` : ""}</li>
+              ))}</ul>
+            </details>
+          )}
+        </div>
       )}
       {r.message && (<>
         <h3>{t("Message to send")}</h3>

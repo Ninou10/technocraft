@@ -328,3 +328,11 @@ p.live-note { margin: 12px 0 0; }
 .rec-facts dd { margin: 2px 0 0; }
 .rec-message { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
 .rec-summary { white-space: nowrap; }
+.rec-op-new { color: var(--muted); background: var(--surface); }
+.rec-op-acknowledged { color: var(--medium); background: var(--medium-bg); }
+.rec-op-done { color: var(--ok); background: #ecfdf3; border-color: #abefc6; }
+.rec-op-not_useful { color: var(--low); background: var(--low-bg); text-decoration: line-through; }
+.rec-operator { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 8px; }
+.rec-operator .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rec-operator .toolbar input { flex: 1; min-width: 180px; }
+.bad { color: var(--critical); }
