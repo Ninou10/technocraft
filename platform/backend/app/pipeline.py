@@ -226,6 +226,9 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
                         dispersion=getattr(model, "dispersion", 1.0))
     pred = stable_episode_ids(model.predict(daily))      # detection: is_anomaly is decided here, and only here
     pred = joblib.load(priority_path).apply(pred)        # then the priority score (never changes a flag)
+    diagnosis_path = priority_path.with_name("diagnosis.joblib")
+    if diagnosis_path.exists():                          # then the learned cause of each flagged day (E3 diagnosis)
+        pred = joblib.load(diagnosis_path).apply(pred)
     pred["period"] = np.where(monitoring_start is not None and pred["date"] >= (monitoring_start or ""), "monitoring", "history")
 
     transactions = pd.DataFrame({
@@ -259,6 +262,9 @@ def compute(raw_dir: Path, monitoring_path: Path | None, template_path: Path | N
         "catalog_id": pred["catalog_id"].fillna(""), "catalog_type": pred["catalog_type"].fillna(""),
         "trap_checks": pred.get("trap_checks", pd.Series("", index=pred.index)).fillna("").astype(str),
         "incident_id": pred.get("incident_id", pd.Series("", index=pred.index)).fillna("").astype(str),
+        **{c: pred.get(c, pd.Series("", index=pred.index)).fillna("").astype(str)
+           for c in ("diag_cause", "diag_alt", "diag_evidence")},
+        "diag_conf": pred.get("diag_conf", pd.Series(0.0, index=pred.index)).fillna(0.0).astype(float),
         **channel_columns(pred)})
 
     flagged = pred[pred["is_anomaly"] == 1].sort_values(["episode_id", "date"])

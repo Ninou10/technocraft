@@ -131,6 +131,10 @@ class MerchantDay(Base):
     catalog_type: Mapped[str] = mapped_column(String(48), default="")
     trap_checks: Mapped[str] = mapped_column(Text, default="")
     incident_id: Mapped[str] = mapped_column(String(48), default="", index=True)
+    diag_cause: Mapped[str] = mapped_column(String(32), default="")        # learned cause (ai_engine/models/diagnosis.py)
+    diag_conf: Mapped[float] = mapped_column(Float, default=0.0)
+    diag_alt: Mapped[str] = mapped_column(Text, default="")                # json [[cause, p], ...]
+    diag_evidence: Mapped[str] = mapped_column(Text, default="")           # json [[feature, value], ...]
     __table_args__ = (UniqueConstraint("merchant_id", "date"),)
 
 
@@ -304,6 +308,8 @@ class RecommendationAction(Base):
     username: Mapped[str] = mapped_column(String(64), default="")
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     note: Mapped[str] = mapped_column(Text, default="")
+    cause: Mapped[str] = mapped_column(String(32), default="")      # diagnosis shown when the operator acted
+    action_id: Mapped[str] = mapped_column(String(8), default="")   # suggested action shown (feedback learning)
 
 
 class RecommendationSeen(Base):

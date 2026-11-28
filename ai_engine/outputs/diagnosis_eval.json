@@ -1,0 +1,52 @@
+{
+ "fit_on": {
+  "episodes": 124,
+  "days": 553
+ },
+ "injected_test": {
+  "days": 264,
+  "top1": 0.67,
+  "top2": 0.848,
+  "recall_by_cause": {
+   "abnormal_surge": 1.0,
+   "acceptance_problem": 0.938,
+   "amount_shift": 0.833,
+   "channel_failure": 0.459,
+   "gradual_decline": 0.222,
+   "merchant_offline": 1.0,
+   "normal_variation": 0.575,
+   "partial_loss": 0.784,
+   "stopped_midday": 0.833,
+   "terminal_degraded": 0.682
+  },
+  "top1_when_confidence_over_0.6": 0.793,
+  "share_confidence_over_0.6": 0.659
+ },
+ "real_labelled_days": {
+  "days": 31,
+  "top1": 0.806,
+  "top2": 1.0,
+  "recall_by_cause": {
+   "abnormal_surge": 1.0,
+   "acceptance_problem": 1.0,
+   "amount_shift": 1.0,
+   "merchant_offline": 1.0,
+   "partial_loss": 0.455
+  },
+  "top1_when_confidence_over_0.6": 0.862,
+  "share_confidence_over_0.6": 0.935
+ },
+ "causes": [
+  "abnormal_surge",
+  "acceptance_problem",
+  "amount_shift",
+  "channel_failure",
+  "gradual_decline",
+  "merchant_offline",
+  "normal_variation",
+  "partial_loss",
+  "stopped_midday",
+  "terminal_degraded"
+ ],
+ "note": "Injected test = episodes never seen in fitting, but made by our own injection script. Real labelled days: only 5 types exist in the labels, the real cause behind them is not labelled (type -> cause)."
+}

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import ops_loop
+from .. import smart_recs
 from .. import recommend as rec
 from ..db import get_db
 from ..models import Episode, Incident, Merchant, MerchantDay, NetworkFinding, RuleAlert, User
@@ -129,12 +129,12 @@ def list_recommendations(request: Request, start: date | None = None, end: date 
     items += [build_life(m, ctx, lang) for m in ctx.merchants.values() if getattr(m, "lifecycle", "")]
     if merchant_id:
         items = [r for r in items if merchant_id in r["merchant_ids"]]
-    items = ops_loop.attach(db, items, lang, ctx.data_end)    # operator loop: state, history, escalation
+    items = smart_recs.attach(db, items, lang, ctx.data_end)    # operator loop: state, history, escalation
     if status:
         items = [r for r in items if r["status"] == status]
     if operator_state:
         items = [r for r in items if r["operator_state"] == operator_state]
-    items.sort(key=rec.sort_key)
+    items.sort(key=smart_recs.sort_key)
     return {"period": {"start": s, "end": e}, "data_end": ctx.data_end, "total": len(items), "items": items}
 
 
@@ -148,7 +148,7 @@ def recommendation_detail(request: Request, item_id: str = Path(pattern=ITEM_ID)
         m = ctx.merchants.get(item_id[len("LIFE-"):])
         if m is None or not getattr(m, "lifecycle", ""):
             raise HTTPException(404, "Not found")
-        return ops_loop.attach(db, [build_life(m, ctx, lang)], lang, ctx.data_end)[0]
+        return smart_recs.attach(db, [build_life(m, ctx, lang)], lang, ctx.data_end)[0]
     if item_id.startswith(("RULE-", "NET-")):                       # a rule card covers several queue rows
         cid = rec.canonical_id(item_id)
         rows = db.scalars(select(Incident).where(Incident.id.like("RULE-%")).order_by(Incident.rank)).all()
@@ -156,8 +156,8 @@ def recommendation_detail(request: Request, item_id: str = Path(pattern=ITEM_ID)
         card = next((c for c in cards if c["item_id"] == cid), None)
         if card is None:
             raise HTTPException(404, "Not found")
-        return ops_loop.attach(db, [card], lang, ctx.data_end)[0]
+        return smart_recs.attach(db, [card], lang, ctx.data_end)[0]
     inc = db.get(Incident, item_id)
     if inc is None:
         raise HTTPException(404, "Not found")
-    return ops_loop.attach(db, [build(inc, ctx, lang, inc.rank)], lang, ctx.data_end)[0]
+    return smart_recs.attach(db, [build(inc, ctx, lang, inc.rank)], lang, ctx.data_end)[0]

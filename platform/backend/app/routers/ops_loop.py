@@ -25,10 +25,12 @@ class StateIn(BaseModel):
 def set_state(body: StateIn, request: Request, item_id: str = Path(pattern=ITEM_ID), db: Session = Depends(get_db),
               user: User = Depends(get_current_user)):
     """Record what the operator did (acknowledged, done, not useful, reopened) and return the updated card."""
-    recommendation_detail(request, item_id, db, user)             # same card the UI reads; 404 before any write
+    card = recommendation_detail(request, item_id, db, user)      # same card the UI reads; 404 before any write
+    diag = card.get("diagnosis") or {}
     key = ops_loop.canonical(item_id)
     db.add(RecommendationAction(item_id=key, state=ops_loop.ACTIONS[body.state], user_id=user.id,
-                                username=user.username, note=body.note.strip()))
+                                username=user.username, note=body.note.strip(), cause=diag.get("cause", ""),
+                                action_id=diag.get("suggested_action_id", "")))
     audit(db, "recommendation_" + body.state, user.id, detail=f"{key}: {body.note.strip()}"[:500], ip=client_ip(request))
     db.commit()
     return recommendation_detail(request, item_id, db, user)
