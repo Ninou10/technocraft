@@ -319,6 +319,16 @@ class RecommendationSeen(Base):
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class ActiveData(Base):
+    """Which data the platform shows (one row). When it changes, what belongs to the previous data is removed
+    (pipeline.reset_for_new_data): the platform is always about the active data only."""
+    __tablename__ = "active_data"
+    id: Mapped[int] = mapped_column(primary_key=True, default=1)
+    source_key: Mapped[str] = mapped_column(String(500))
+    label: Mapped[str] = mapped_column(String(255), default="")
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class PipelineRun(Base):
     __tablename__ = "pipeline_runs"
     id: Mapped[int] = mapped_column(primary_key=True)

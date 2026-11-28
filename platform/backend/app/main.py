@@ -13,7 +13,7 @@ from .config import Settings, get_settings
 from .db import Base, SessionLocal, add_missing_columns, init_engine
 from .i18n import error as translate_error, get_lang
 from .models import PipelineRun, User
-from .pipeline import engine_modules, start_background
+from .pipeline import engine_modules, remember_active_data, start_background
 from .routers import (admin, anomalies, auth, datasets, incidents, live, merchants, meta, ops_loop, overview,
                       predictions, recommendations, reporting, rules, transactions)
 from .live import worker as live_worker
@@ -51,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings_needs_rescore = False
     seed_admin(settings)
     engine_modules()
+    remember_active_data()
 
     app = FastAPI(title="SATIM Payment Anomaly Intelligence", version="1.0.0",
                   docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)

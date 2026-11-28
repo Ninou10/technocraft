@@ -18,8 +18,8 @@ from sqlalchemy import delete, func, insert, select, update
 from . import ops_loop
 from .config import get_settings
 from .db import SessionLocal
-from .models import (Dataset, Episode, Incident, Merchant, MerchantDay, NetworkFinding, PipelineRun, RuleAlert,
-                     Transaction)
+from .models import (ActiveData, AuditLog, Dataset, Episode, Incident, Merchant, MerchantDay, NetworkFinding,
+                     PipelineRun, RecommendationAction, RecommendationSeen, Report, RuleAlert, Transaction)
 
 _lock = threading.Lock()          # held while the analysed data is computed and written (full run or live refresh)
 _full_pending = 0                 # full runs queued or running (shown as "data refresh in progress")
@@ -507,6 +507,46 @@ def run_pipeline(triggered_by: str = "system") -> int:
             _full_pending -= 1
 
 
+def source_key(monitoring_path: Path | None) -> str:
+    """Identity of the data being analysed: the stored file (each upload has its own), or the official test file."""
+    return str(Path(monitoring_path).resolve()) if monitoring_path is not None else "none"
+
+
+def reset_for_new_data(db, key: str, label: str) -> dict | None:
+    """The active data changed (another file uploaded or activated): remove what belonged to the previous data, so
+    nothing of it is shown with the new data. Removed: saved reports, operator statuses and their history, the
+    acknowledgement clocks. Kept: accounts, the audit trail, the uploaded files (they can be activated again), the
+    live connection. Same data re-run or live refresh: nothing removed. Returns the counts removed, or None."""
+    current = db.get(ActiveData, 1)
+    if current is None:                          # first run on this database: nothing to compare with
+        db.add(ActiveData(id=1, source_key=key, label=label))
+        return None
+    if current.source_key == key:
+        return None
+    removed = {"reports": db.execute(delete(Report)).rowcount,
+               "statuses": db.execute(delete(RecommendationAction)).rowcount,
+               "clocks": db.execute(delete(RecommendationSeen)).rowcount}
+    db.add(AuditLog(action="previous_data_cleared", detail=(
+        f"{current.label or 'previous data'} -> {label}: {removed['reports']} report(s), "
+        f"{removed['statuses']} status record(s), {removed['clocks']} clock(s) removed")[:500]))
+    current.source_key, current.label, current.loaded_at = key, label, datetime.now(timezone.utc)
+    return removed
+
+
+def remember_active_data() -> None:
+    """At start-up, on a database that has data but no record of which (created before this check existed): record
+    the active source, so the next change of file is detected and cleaned."""
+    db = SessionLocal()
+    try:
+        if db.get(ActiveData, 1) is None and db.scalar(select(func.count()).select_from(PipelineRun).where(
+                PipelineRun.status == "success")):
+            path, _, label = active_source(db)
+            db.add(ActiveData(id=1, source_key=source_key(path), label=label))
+            db.commit()
+    finally:
+        db.close()
+
+
 def _run(triggered_by: str) -> int:
     from . import live
     db = SessionLocal()
@@ -517,7 +557,8 @@ def _run(triggered_by: str) -> int:
     try:
         rows, closed_through = live.rows_for_run(db)
         out = compute(get_settings().raw_dir, monitoring_path, template_path, live=rows, closed_through=closed_through)
-        with db.begin_nested():
+        with db.begin_nested():                  # all or nothing: a failed run removes nothing
+            reset_for_new_data(db, source_key(monitoring_path), label)   # before store_all: it starts the new clocks
             store_all(db, out)
             live.after_full_run(db, out, rows)
         run.status = "success"
