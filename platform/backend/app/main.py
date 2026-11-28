@@ -16,6 +16,7 @@ from .models import PipelineRun, User
 from .pipeline import engine_modules, start_background
 from .routers import (admin, anomalies, auth, datasets, incidents, live, merchants, meta, ops_loop, overview,
                       predictions, recommendations, reporting, rules, transactions)
+from .routers import forecast as forecast_router  # Look ahead (E1), branch 'forecast'
 from .live import worker as live_worker
 from .security import hash_password
 
@@ -82,7 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse({"detail": translate_error("Internal server error", get_lang(request))}, status_code=500)
 
     for r in (auth, meta, overview, merchants, anomalies, incidents, recommendations, ops_loop, rules, transactions,
-              predictions, admin, datasets, reporting, live):
+              predictions, admin, datasets, reporting, live, forecast_router):
         app.include_router(r.router)
 
     dist = settings.frontend_dist

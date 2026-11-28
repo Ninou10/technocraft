@@ -11,6 +11,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { to: "/", label: "Overview", icon: "grid", end: true },
     { to: "/queue", label: "What first", icon: "flag" },
     { to: "/anomalies", label: "Anomalies", icon: "pulse" },
+    { to: "/forecast", label: "Look ahead", icon: "trend" },
   ] },
   { title: "Act", items: [
     { to: "/actions", label: "Action list", icon: "check" },
@@ -33,6 +34,7 @@ const ICONS = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   flag: "M5 21V4m0 0h11l-2 4 2 4H5",
   pulse: "M3 12h4l3-8 4 16 3-8h4",
+  trend: "M3 17l6-6 4 4 8-8M15 7h6v6",
   check: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9",
   store: "M3 9l2-5h14l2 5M3 9h18v11H3zM9 20v-6h6v6",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
