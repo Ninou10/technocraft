@@ -46,6 +46,15 @@ export type Episode = {
   period: string;
   /** engine incident of this episode (round 3): INC-… for a network incident member, else the episode id */
   incident_id?: string;
+  // round 3 engine + priority score (ai_engine/models/priority.py, catalog.py)
+  subtype?: string;
+  severity?: number;            // priority 0-100 (the queue order)
+  priority_rank?: number;
+  priority_reason?: string;     // channel_outage | contactless_cap | food_limit | network_member | floor | learned
+  priority_drivers?: string[];
+  catalog_id?: string;          // ID in the team's anomaly list, e.g. N4
+  catalog_type?: string;
+  recurrence?: string;
 };
 
 /** One item of the priority queue (GET /api/queue): a network incident, a merchant episode or a rule anomaly. */
@@ -130,10 +139,12 @@ export type ContextDay = {
 };
 
 export type AnomalyDetail = Episode & {
+  checks?: string[];            // what the engine checked before alerting (translated)
   contributing_factors: string[];
   indicators: Indicator[];
   model: { statistical: number; logistic: number; autoencoder: number; unusual_features: string[]; reference: string };
-  days: { date: string; score: number; anomaly_type: string; type_label: string; explanation: string; impact_dzd: number }[];
+  days: { date: string; score: number; severity?: number; criticality?: string; anomaly_type: string; type_label: string;
+    explanation: string; impact_dzd: number }[];
   context: ContextDay[];
 };
 
@@ -148,10 +159,14 @@ export type MerchantRow = {
   worst_criticality: string | null;
   last_anomaly: string | null;
   anomaly_on_last_day: boolean;
+  lifecycle?: string;           // CHURN_RISK (N11) | NEW_MERCHANT_PROFILE (N3), info only
+  lifecycle_status?: string;
+  lifecycle_detail?: string;
 };
 
 export type MerchantDetail = {
-  merchant: { id: string; category: string; first_date: string | null; last_date: string | null };
+  merchant: { id: string; category: string; first_date: string | null; last_date: string | null; lifecycle?: string;
+    lifecycle_status?: string; lifecycle_detail?: string };
   period: Period;
   kpis: Kpis;
   daily: (ContextDay & { value: number; anomaly_type: string; criticality: string; episode_id: string })[];

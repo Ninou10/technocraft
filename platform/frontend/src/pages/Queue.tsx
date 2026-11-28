@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { query } from "../api";
-import { RecommendationCard, RecSummary } from "../components/Recommendation";
+import { RecommendationCard, RecStatusChip, RecSummary } from "../components/Recommendation";
 import { Badge, Card, Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { useFilters } from "../context";
 import { fmtDate, fmtDzd, fmtPeriod } from "../format";
@@ -20,12 +20,38 @@ export default function Queue() {
   const { data: recs } = useApi<{ items: Rec[] }>(`/recommendations${query({ start: filters.start, end: filters.end })}`, scope);
   const byItem = new Map<string, Rec>();
   for (const r of recs?.items ?? []) for (const id of [r.item_id, ...(r.covers ?? [])]) byItem.set(id, r);
+  // not anomalies, so no rank in the queue: network decisions (NET-...) and the life cycle watch list (LIFE-...)
+  const decisions = (recs?.items ?? []).filter((r) => r.item_id.startsWith("NET-"));
+  const watch = (recs?.items ?? []).filter((r) => r.item_id.startsWith("LIFE-"));
 
   return (
     <div>
       <PageHeader title={t("What first: priority queue")}
         subtitle={t("Every anomaly of every type in one order: priority score (0-100), then merchants affected, then payments at risk, then the most recent.")} />
-      <Card>
+      {decisions.length > 0 && (
+        <Card title={t("Decisions for SATIM")} className="rec-strip">
+          <p className="muted small">{t("Network-level decisions, not anomalies: they have no rank in the queue below.")}</p>
+          {decisions.map((r) => <RecommendationCard key={r.item_id} itemId={r.item_id} />)}
+        </Card>
+      )}
+      {watch.length > 0 && (
+        <Card title={t("Watch list")} className="rec-strip">
+          <table className="table">
+            <thead><tr><th>{t("Status")}</th><th>{t("Merchant")}</th><th>{t("Action")}</th><th>{t("Owner")}</th></tr></thead>
+            <tbody>
+              {watch.map((r) => (
+                <tr key={r.item_id}>
+                  <td><RecStatusChip status={r.status} /> <Badge level={r.level} /></td>
+                  <td><Link to={`/merchants/${r.item_id.replace(/^LIFE-/, "")}`}><strong>{r.item_id.replace(/^LIFE-/, "")}</strong></Link></td>
+                  <td>{r.action}</td>
+                  <td>{r.owner_label}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+      <Card title={t("Anomalies to handle, in order")}>
         {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading /> : (
           <>
             <table className="table table-hover">
