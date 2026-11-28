@@ -583,4 +583,9 @@ export const FR: Record<string, string> = {
   "SATIM operations": "Opérations SATIM",
   "Acquiring bank": "Banque acquéreuse",
   "Merchant relations": "Relations commerçants",
+  // SATIM UI (Overview "Act now", chart markers)
+  "Act now": "À traiter maintenant",
+  "Full priority queue": "Toute la file de priorité",
+  "{v} at risk per hour": "{v} à risque par heure",
+  "Network incident": "Incident réseau",
 };

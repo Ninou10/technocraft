@@ -16,9 +16,18 @@ export function Card({ title, actions, children, className = "" }: { title?: Rea
   );
 }
 
+// Severity is shown as icon + text + colour, never colour alone (colour-blind operators; SATIM red is also the brand).
+const LEVEL_ICON: Record<string, string> = { CRITICAL: "!", HIGH: "▲", MEDIUM: "●", LOW: "○" };
+
 export function Badge({ level, label }: { level: string | null | undefined; label?: string }) {
   if (!level) return <span className="badge badge-normal">{label || t("Normal")}</span>;
-  return <span className={`badge badge-${level.toLowerCase()}`}>{label || t(level.charAt(0) + level.slice(1).toLowerCase())}</span>;
+  const icon = LEVEL_ICON[level.toUpperCase()];
+  return (
+    <span className={`badge badge-${level.toLowerCase()}`}>
+      {icon && <span className="badge-icon" aria-hidden="true">{icon}</span>}
+      {label || t(level.charAt(0) + level.slice(1).toLowerCase())}
+    </span>
+  );
 }
 
 export function Kpi({ label, value, delta, deltaKind = "pct", hint, invert = false, onClick }: {

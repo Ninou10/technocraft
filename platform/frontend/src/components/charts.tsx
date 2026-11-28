@@ -1,15 +1,21 @@
 import {
-  Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis,
+  Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Scatter, Tooltip, XAxis,
+  YAxis,
 } from "recharts";
 import { fmtDate, fmtInt, fmtPct } from "../format";
 import { t } from "../i18n";
 import { ContextDay } from "../types";
 
-// SATIM palette: activity in charcoal, anomalies in the brand red (#e83038), so the red always means "look here"
-const C = { accent: "#3d4555", accentSoft: "#e9eaee", grid: "#eceef2", muted: "#98a2b3", alert: "#e83038", reference: "#667085" };
-const axis = { fontSize: 11, fill: "#667085" };
+// SATIM palette (docs/ui/SATIM_UI_BRIEF.md): activity in charcoal, everything else grey, anomalies in SATIM red so the
+// red always means "look here"; network incidents marked on the time axis in the dark satim.dz red.
+const C = { accent: "#3c4858", accentSoft: "#e9eaee", grid: "#eceef2", muted: "#98a2b3", alert: "#d50000", reference: "#5f6b7a",
+  marker: "#a20000" };
+const axis = { fontSize: 11, fill: "#5f6b7a" };
 
-export function NetworkTrend({ data }: { data: { date: string; transactions: number; rejection_rate: number; anomalies: number }[] }) {
+export function NetworkTrend({ data, markers = [] }: {
+  data: { date: string; transactions: number; rejection_rate: number; anomalies: number }[];
+  markers?: { date: string; label: string }[];
+}) {
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -22,6 +28,10 @@ export function NetworkTrend({ data }: { data: { date: string; transactions: num
         <Tooltip labelFormatter={fmtDate} formatter={(v: number, name: string) =>
           name === t("Rejection rate") ? fmtPct(v) : fmtInt(v)} contentStyle={{ fontSize: 12, borderRadius: 6 }} />
         <Bar yAxisId="anom" dataKey="anomalies" name={t("Anomalous merchants")} fill={C.alert} opacity={0.55} barSize={6} />
+        {markers.filter((m) => data.some((d) => d.date === m.date)).map((m) => (
+          <ReferenceLine key={m.date} yAxisId="tx" x={m.date} stroke={C.marker} strokeDasharray="3 3"
+            label={{ value: m.label, position: "insideTopLeft", fill: C.marker, fontSize: 11 }} />
+        ))}
         <Area yAxisId="tx" type="monotone" dataKey="transactions" name={t("Transactions")} stroke={C.accent} fill={C.accentSoft}
           strokeWidth={2} />
         <Line yAxisId="rate" type="monotone" dataKey="rejection_rate" name={t("Rejection rate")} stroke={C.reference}
