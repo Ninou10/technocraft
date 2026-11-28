@@ -33,13 +33,14 @@ TYPES = {
            "SPIKE_AMOUNT": "Unusually high payment amounts", "PARTIAL_OUTAGE": "Activity stopped during the day",
            "CHANNEL_DECLINED": "Declines on one channel", "CHANNEL_DROP": "One channel stopped",
            "CANCELLATION_SPIKE": "Rise in cancellations", "REFUND_SPIKE": "Rise in refunds",
-           "AMOUNT_DROP": "Unusually low payment amounts"},
+           "AMOUNT_DROP": "Unusually low payment amounts", "UNUSUAL_HOURS": "Payments at unusual hours"},
     "fr": {"INTERRUPTION": "Interruption d'activité", "CHANNEL_OUTAGE": "Panne d'un canal (plusieurs commerçants)",
            "SPIKE_DECLINED": "Hausse des paiements refusés", "DROP_VOLUME": "Baisse d'activité",
            "ATYPICAL_SURGE": "Pic d'activité inhabituel", "SPIKE_AMOUNT": "Montants de paiement anormalement élevés",
            "PARTIAL_OUTAGE": "Arrêt de l'activité en cours de journée", "CHANNEL_DECLINED": "Refus sur un canal",
            "CHANNEL_DROP": "Arrêt d'un canal", "CANCELLATION_SPIKE": "Hausse des annulations",
-           "REFUND_SPIKE": "Hausse des remboursements", "AMOUNT_DROP": "Montants de paiement anormalement bas"},
+           "REFUND_SPIKE": "Hausse des remboursements", "AMOUNT_DROP": "Montants de paiement anormalement bas",
+           "UNUSUAL_HOURS": "Paiements à des heures inhabituelles"},
 }
 OWNERS = {"en": {"tech": "Technical operations", "support": "Merchant support", "relations": "Merchant relations"},
           "fr": {"tech": "Opérations techniques", "support": "Support commerçants", "relations": "Relation commerçants"}}
@@ -353,20 +354,63 @@ _FACTORS_FR = [
      lambda m: f"{m[1]} paiements refusés sur {m[2]} ({m[3]} % contre {m[4]} % habituellement)"),
     (r"(\d+)% of payments cancelled \(usually (\d+)%\)", lambda m: f"{m[1]} % des paiements annulés (habituellement {m[2]} %)"),
     (r"(\d+)% of payments refunded \(usually (\d+)%\)", lambda m: f"{m[1]} % des paiements remboursés (habituellement {m[2]} %)"),
-    (r"typical payment ([\d ]+ DZD) vs ([\d ]+ DZD) usually; (\d+)% of payments above the usual high range \(normally 25%\)",
-     lambda m: f"paiement type {m[1]} contre {m[2]} habituellement ; {m[3]} % des paiements au-dessus de la fourchette "
-               f"haute habituelle (normalement 25 %)"),
+    (r"typical payment ([\d ]+ DZD) vs ([\d ]+ DZD) usually( \(about x([\d.]+)\))?; (\d+)% of payments above the usual "
+     r"high range \(normally 25%\)",
+     lambda m: f"paiement type {m[1]} contre {m[2]} habituellement{f' (environ x{_n(m[4])})' if m[3] else ''} ; {m[5]} % "
+               f"des paiements au-dessus de la fourchette haute habituelle (normalement 25 %)"),
+    (r"payments spread over the day unlike both its type of shop and its own usual hours \(shops of this type are "
+     r"busiest around (\d{2}):00\)",
+     lambda m: f"paiements répartis sur la journée, contrairement à son type de commerce et à ses propres horaires "
+               f"habituels (les commerces de ce type sont les plus actifs vers {m[1]}h00)"),
     (r"declines concentrated on " + _CH + r" \((\d+) of (\d+)\)",
      lambda m: f"refus concentrés sur {_ch(m)} ({m.group(m.lastindex - 1)} sur {m.group(m.lastindex)})"),
     (_CH + r" payments: (\d+) instead of about (\d+)",
      lambda m: f"paiements {_ch(m)} : {m.group(m.lastindex - 1)} au lieu d'environ {m.group(m.lastindex)}"),
     (_CH + r" problems at (\d+) merchants on the same day",
      lambda m: f"problèmes sur {_ch(m)} chez {m.group(m.lastindex)} commerçants le même jour"),
+    (r"; here (\d+) of (\d+) " + _CH + r" payments were declined",
+     lambda m: f" ; ici {m[1]} paiements {_ch(m)} refusés sur {m[2]}"),
 ]
 _FACTORS_FR = [(re.compile(p), r) for p, r in _FACTORS_FR]
 _HEAD = re.compile(r"^(?P<type>.+?) at (?P<m>\S+) on (?P<wd>[A-Z][a-z]+day) (?P<d>\d{2}) (?P<mon>[A-Z][a-z]{2}): ")
 _HOLIDAY = re.compile(r"(.+?) is a public holiday; this was judged against the whole network's activity that day\. ")
-_TAIL = re.compile(r"A day like this would happen by chance (?P<odds>.+?) for this merchant \(compared with (?P<ref>.+)\)\.$")
+_HOLIDAY_PEERS = re.compile(r"(.+?) is a public holiday; this was judged against what similar merchants did that day\. ")
+_QUIET = ("The whole network was much quieter than usual (no public holiday listed); this was judged against what similar "
+          "merchants did that day. ")
+_TAIL = re.compile(r"A day like this would happen by chance (?P<odds>.+?) for this merchant \(compared with "
+                   r"(?P<ref>.+?)\)\.(?= Checked: |$)")
+_WIDE = re.compile(r"A failure this wide would happen by chance (?P<odds>.+?) \(the other merchants' payments on this "
+                   r"channel that day were compared with their usual decline rates\)\.")
+_CHECKED = re.compile(r" Checked: (?P<c>.+)\.$")
+# trap layer notes (ai_engine/models/traps.py), joined with "; " in trap_checks
+_CHECKS_FR = [(re.compile(p), r) for p, r in [
+    (r"holiday checked: judged against its category that day \((\d+)% of a usual day for its category\)",
+     lambda m: f"jour férié vérifié : jugé par rapport à sa catégorie ce jour-là ({m[1]} % d'une journée habituelle "
+               f"pour sa catégorie)"),
+    (r"holiday checked: judged against its category that day", lambda m: "jour férié vérifié : jugé par rapport à sa "
+                                                                          "catégorie ce jour-là"),
+    (r"new merchant checked: compared with similar merchants",
+     lambda m: "nouveau commerçant vérifié : comparé à des commerçants similaires"),
+    (r"shared cause: the same channel failed at (\d+) merchants that day",
+     lambda m: f"cause commune : le même canal a échoué chez {m[1]} commerçants ce jour-là"),
+    (r"usual level still includes the incident of (\d{2}) ([A-Z][a-z]{2})",
+     lambda m: f"le niveau habituel inclut encore l'incident du {m[1]} "
+               f"{MONTHS['fr'][MONTHS['en'].index(m[2])] if m[2] in MONTHS['en'] else m[2]}"),
+    (r"data checked: ", lambda m: "données vérifiées : "),
+    (r"(\d+) payment\(s\) recorded twice counted once", lambda m: f"{m[1]} paiement(s) enregistré(s) deux fois comptés une fois"),
+    (r"(\d+) payment\(s\) without a valid amount", lambda m: f"{m[1]} paiement(s) sans montant valide"),
+    (r"raised by the learned layers; the statistical test alone is weaker",
+     lambda m: "signalé par les couches apprises, le test statistique seul est plus faible"),
+]]
+
+
+def checks(text: str, lang: str) -> str:
+    """Return the trap layer notes of a day (trap_checks) in `lang`."""
+    if lang == "en" or not text:
+        return text
+    for p, r in _CHECKS_FR:
+        text = p.sub(r, text)
+    return text
 
 
 def factor(text: str, lang: str) -> str:
@@ -398,8 +442,16 @@ def explanation(text: str, lang: str) -> str:
     text = text.replace(". Also: ", ". Également : ")
     text = _HOLIDAY.sub(lambda m: f"{m[1]} est un jour férié ; cette journée a été jugée par rapport à l'activité de tout "
                                   "le réseau ce jour-là. ", text)
+    text = _HOLIDAY_PEERS.sub(lambda m: f"{m[1]} est un jour férié ; cette journée a été jugée par rapport à ce qu'ont "
+                                        "fait des commerçants similaires ce jour-là. ", text)
+    text = text.replace(_QUIET, "Tout le réseau a été bien plus calme que d'habitude (aucun jour férié répertorié) ; cette "
+                                "journée a été jugée par rapport à ce qu'ont fait des commerçants similaires ce jour-là. ")
     text = _TAIL.sub(lambda m: f"Une journée comme celle-ci se produirait par hasard {_odds_fr(m['odds'])} pour ce "
                                f"commerçant (par rapport à {_REF_FR.get(m['ref'], m['ref'])}).", text)
+    text = _WIDE.sub(lambda m: f"Une panne aussi étendue se produirait par hasard {_odds_fr(m['odds'])} (les paiements "
+                               "des autres commerçants sur ce canal ce jour-là ont été comparés à leurs taux de refus "
+                               "habituels).", text)
+    text = _CHECKED.sub(lambda m: f" Vérifié : {checks(m['c'], lang)}.", text)
     return factor(text, lang)
 
 

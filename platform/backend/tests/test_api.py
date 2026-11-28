@@ -49,6 +49,34 @@ def test_anomaly_detail_has_full_explanation(client, admin_headers):
         assert d["contributing_factors"] and d["context"] and d["days"]
 
 
+def test_incident_queue_groups_the_network_failure(client, admin_headers):
+    h = admin_headers
+    items = client.get("/api/queue", headers=h).json()["items"]
+    assert [i["rank"] for i in items] == list(range(1, len(items) + 1))
+    first = items[0]
+    assert first["shared"] and first["merchants"] >= 10 and first["criticality"] == "CRITICAL"
+    d = client.get(f"/api/queue/{first['id']}", headers=h).json()
+    assert "E-commerce" in d["root_cause"] and "E-commerce" in d["first_action"]
+    assert len({m["merchant_id"] for m in d["members"]}) == first["merchants"]
+    one = next(i for i in items if not i["shared"])
+    assert client.get(f"/api/queue/{one['id']}", headers=h).json()["members"]
+
+
+def test_business_rules_are_kept_apart(client, admin_headers):
+    r = client.get("/api/rules", headers=admin_headers).json()
+    assert r["by_rule"].get("CONTACTLESS_CAP", 0) > 0
+    assert any(f["rule"] == "CONTACTLESS_CAP" for f in r["findings"])
+    assert all({"merchant_id", "date", "rule", "detail"} <= set(a) for a in r["items"])
+
+
+def test_anomaly_shows_severity_subtype_and_checks(client, admin_headers):
+    h = admin_headers
+    for e in client.get("/api/anomalies", headers=h).json()["items"][:10]:
+        assert 25 <= e["severity"] <= 100 and e["subtype"]
+        d = client.get(f"/api/anomalies/{e['id']}", headers=h).json()
+        assert isinstance(d["checks"], list)
+
+
 def test_filters(client, admin_headers):
     h, base = admin_headers, "/api/transactions?start=2026-10-25&end=2026-11-13&page_size=200"
     for q, field, value in (("&channel=Mobile App", "channel", "Mobile App"), ("&status=Declined", "status", "Declined"),
@@ -82,7 +110,9 @@ def test_navigation_chain(client, admin_headers):
 def test_no_card_data_and_no_forbidden_wording(client, admin_headers):
     h = admin_headers
     paths = ["/api/meta", "/api/overview", "/api/merchants", "/api/transactions?page_size=200",
-             "/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", "/api/merchants/MER-1741"]
+             "/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", "/api/merchants/MER-1741",
+             "/api/incidents", "/api/queue?page_size=200", "/api/rules?page_size=200"]
+    paths += [f"/api/queue/{i['id']}" for i in client.get("/api/queue?page_size=200", headers=h).json()["items"]]
     paths += [f"/api/anomalies/{e['id']}" for e in client.get(
         "/api/anomalies?start=2026-09-01&end=2026-11-13&page_size=200", headers=h).json()["items"]]
     for p in paths:
@@ -103,7 +133,8 @@ def test_submission_equals_engine_output(client, admin_headers):
 
 def test_pipeline_run_recorded_and_serialized(client, admin_headers):
     runs = client.get("/api/admin/runs", headers=admin_headers).json()
-    assert runs[0]["status"] == "success" and runs[0]["n_transactions"] == 8693 and runs[0]["n_merchant_days"] == 711
+    # round-3 cleaning (27 Nov): near duplicates merged, zero / missing amounts kept -> 8,723 test rows
+    assert runs[0]["status"] == "success" and runs[0]["n_transactions"] == 8723 and runs[0]["n_merchant_days"] == 711
 
 
 @pytest.mark.parametrize("path", ["/api/overview", "/api/merchants", "/api/anomalies", "/api/transactions",
@@ -120,12 +151,12 @@ def test_predictions_match_the_711_rows_of_the_submission(client, admin_headers)
     tpl = pd.read_csv(get_settings().raw_dir / "y_pred_template.csv")
     engine = pd.read_csv(get_settings().ai_engine_dir / "y_pred_anomalies.csv")
     assert p["merchant_days"] == len(tpl) == 711
-    assert p["anomalous_days"] == int(engine["is_anomaly"].sum()) == 54
+    assert p["anomalous_days"] == int(engine["is_anomaly"].sum()) == 61
     assert p["transactions"] == client.get("/api/overview", headers=h).json()["kpis"]["transactions"]
     flagged = client.get("/api/predictions?only_anomalies=true&page_size=200", headers=h).json()
-    assert flagged["total"] == 54 and all(r["is_anomaly"] for r in flagged["items"])
+    assert flagged["total"] == 61 and all(r["is_anomaly"] for r in flagged["items"])
     o = client.get("/api/overview", headers=h).json()["anomalies"]
-    assert o["merchant_days"] == 711 and o["anomalous_days"] == 54
+    assert o["merchant_days"] == 711 and o["anomalous_days"] == 61
 
 
 def test_history_is_never_shown(client, admin_headers):
@@ -133,7 +164,7 @@ def test_history_is_never_shown(client, admin_headers):
     meta = client.get("/api/meta", headers=h).json()
     assert meta["date_min"] == first == meta["monitoring_start"]
     tx = client.get("/api/transactions?start=2026-09-01&end=2026-11-13&page_size=200", headers=h).json()
-    assert tx["period"]["start"] == first and tx["total"] == 8693
+    assert tx["period"]["start"] == first and tx["total"] == 8723
     september = client.get("/api/transactions?start=2026-09-01&end=2026-09-30", headers=h).json()["items"]
     assert all(t["ts"] >= first for t in september)
     eps = client.get("/api/anomalies?start=2026-09-01&page_size=200", headers=h).json()["items"]

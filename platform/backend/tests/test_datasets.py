@@ -48,7 +48,7 @@ def test_upload_scores_new_data_and_feeds_dashboard(client, admin_headers):
     assert run["status"] == "success" and run["dataset"] == "my_new_week.csv"
     meta = client.get("/api/meta", headers=h).json()
     assert meta["dataset"] == "my_new_week.csv" and meta["monitoring_start"] == "2026-10-25"
-    assert client.get("/api/overview", headers=h).json()["kpis"]["transactions"] == 8693
+    assert client.get("/api/overview", headers=h).json()["kpis"]["transactions"] == 8723
 
     sub = pd.read_csv(io.StringIO(client.get("/api/admin/submission", headers=h).text))
     engine = pd.read_csv(get_settings().ai_engine_dir / "y_pred_anomalies.csv")

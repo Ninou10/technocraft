@@ -23,7 +23,7 @@ def test_nov5_ecommerce_is_one_incident(client, admin_headers):
 def test_every_anomaly_in_exactly_one_incident(client, admin_headers):
     pred = client.get("/api/predictions", headers=admin_headers).json()
     items = client.get("/api/incidents", headers=admin_headers).json()["items"]
-    assert sum(i["n_merchant_days"] for i in items) == pred["anomalous_days"] == 54
+    assert sum(i["n_merchant_days"] for i in items) == pred["anomalous_days"] == 61  # round-3 engine
     keys = [(m, d) for i in items for m in i["merchant_ids"] for d in i["dates"] if i["n_merchants"] == 1]
     assert len(keys) == len(set(keys))
 

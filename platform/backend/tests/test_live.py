@@ -21,7 +21,7 @@ import live_feed as feed  # noqa: E402
 
 DEMO = PLATFORM / "test_data" / "live_demo.xlsx"
 TEST3 = PLATFORM / "test_data" / "test3.xlsx"
-OFFICIAL_TX = 8693
+OFFICIAL_TX = 8723  # round-3 cleaning: near duplicates merged, zero / missing amounts kept (D-27)
 
 
 @pytest.fixture(scope="module")
@@ -137,7 +137,11 @@ def test_feed_appends_and_rescores_only_what_changed(client, admin_headers, bank
     assert set(days1.loc[days1["date"] >= "2026-11-14", "date"]) == {"2026-11-14", "2026-11-15"}  # the open day is not scored
     assert client.get("/api/meta", headers=admin_headers).json()["date_max"] == "2026-11-16"
     change = st["changes"][-1]
-    assert {"tx", "scores", "meta"} <= set(change["topics"]) and change["dates"] == ["2026-11-14", "2026-11-16"]
+    # round-3 severity is per episode: an episode still open on 13 Nov is re-rated when 14 Nov arrives (flags and
+    # scores of shown days do not move, checked above), so the change range starts at that episode's first day
+    reopened = eps1.loc[eps1["end"] >= "2026-11-13", "start"].min()
+    assert {"tx", "scores", "meta"} <= set(change["topics"])
+    assert change["dates"] == [min(reopened, "2026-11-14"), "2026-11-16"]
 
     version = st["version"]
     assert live.refresh("timer")["status"] == "no-change"
@@ -199,13 +203,14 @@ def test_bad_rows_are_removed_by_cleaning(client, admin_headers, bank):
         {**good.iloc[0].to_dict(), "merchant_id": "XYZ"},                       # not a merchant id
         {**good.iloc[0].to_dict(), "transaction_date": "not a date"},           # unreadable date
         {**good.iloc[0].to_dict(), "amount": 0, "transaction_status": "Accepted",
-         "transaction_date": "2026-11-19 12:00:01"},                             # accepted payment of 0 DZD
+         "transaction_date": "2026-11-19 12:00:01"},                             # accepted payment of 0 DZD: kept for
+                                                                                  # counts, amount left out (D-27)
         good.iloc[1].to_dict()])                                                 # the same payment twice
     rejected0 = client.get("/api/live/status", headers=admin_headers).json()["rejected_total"]
     feed.insert(path, pd.concat([good, bad]))
     r = live.refresh("timer")
-    assert r["status"] == "ok" and r["new_tx"] == len(good)
-    assert client.get("/api/live/status", headers=admin_headers).json()["rejected_total"] == rejected0 + 4
+    assert r["status"] == "ok" and r["new_tx"] == len(good) + 1
+    assert client.get("/api/live/status", headers=admin_headers).json()["rejected_total"] == rejected0 + 3
 
 
 def test_no_card_data_reaches_the_platform_database(bank):

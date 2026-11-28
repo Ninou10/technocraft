@@ -174,3 +174,10 @@ export type ReportContent = {
   summary?: string[]; key_figures?: Record<string, number>; incidents?: Incident[]; isolated?: Incident[];
   incident?: Incident; method: string[]; limits: string[];
 };
+// business rules beside the engine (/api/rules, round 3)
+export type RuleAlert = { merchant_id: string; date: string; rule: string; n: number; criticality: string; detail: string };
+
+export type RulesPage = Page<RuleAlert> & {
+  by_rule: Record<string, number>;
+  findings: { rule: string; share: number; payments: number; merchants: number; text: string }[];
+};

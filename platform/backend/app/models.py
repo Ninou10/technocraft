@@ -118,6 +118,10 @@ class MerchantDay(Base):
     failing_mode: Mapped[str] = mapped_column(String(16), default="")
     channel_evidence: Mapped[float] = mapped_column(Float, default=0.0)
     channels_used: Mapped[str] = mapped_column(String(48), default="")
+    anomaly_subtype: Mapped[str] = mapped_column(String(40), default="")
+    severity_score: Mapped[float] = mapped_column(Float, default=0.0)
+    trap_checks: Mapped[str] = mapped_column(Text, default="")
+    incident_id: Mapped[str] = mapped_column(String(48), default="", index=True)
     __table_args__ = (UniqueConstraint("merchant_id", "date"),)
 
 
@@ -139,6 +143,53 @@ class Episode(Base):
     network_channel: Mapped[str] = mapped_column(String(48), default="")
     network_merchants: Mapped[int] = mapped_column(Integer, default=0)
     period: Mapped[str] = mapped_column(String(16))
+    subtype: Mapped[str] = mapped_column(String(40), default="")
+    severity: Mapped[float] = mapped_column(Float, default=0.0)
+    recurrence: Mapped[str] = mapped_column(String(20), default="")
+    incident_id: Mapped[str] = mapped_column(String(48), default="", index=True)
+    trap_checks: Mapped[str] = mapped_column(Text, default="")
+
+
+class Incident(Base):
+    """One row per shared cause (a network failure, or a single merchant's episode), in triage order."""
+    __tablename__ = "incidents"
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    rank: Mapped[int] = mapped_column(Integer, index=True)
+    start_date: Mapped[str] = mapped_column(String(10), index=True)
+    end_date: Mapped[str] = mapped_column(String(10), index=True)
+    merchants: Mapped[int] = mapped_column(Integer)
+    days: Mapped[int] = mapped_column(Integer)
+    anomaly_type: Mapped[str] = mapped_column(String(32))
+    criticality: Mapped[str] = mapped_column(String(16), index=True)
+    severity: Mapped[float] = mapped_column(Float)
+    impact_dzd: Mapped[float] = mapped_column(Float)
+    root_cause: Mapped[str] = mapped_column(Text, default="")
+    first_action: Mapped[str] = mapped_column(Text, default="")
+    merchant_ids: Mapped[str] = mapped_column(Text, default="")
+    period: Mapped[str] = mapped_column(String(16))
+
+
+class RuleAlert(Base):
+    """Business rules beside the engine (never part of y_pred_anomalies.csv)."""
+    __tablename__ = "rule_alerts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    merchant_id: Mapped[str] = mapped_column(String(16), index=True)
+    date: Mapped[str] = mapped_column(String(10), index=True)
+    rule: Mapped[str] = mapped_column(String(32), index=True)
+    n: Mapped[int] = mapped_column(Integer)
+    criticality: Mapped[str] = mapped_column(String(16))
+    detail: Mapped[str] = mapped_column(Text, default="")
+
+
+class NetworkFinding(Base):
+    """A rule that fires on most of the network is reported once, here."""
+    __tablename__ = "network_findings"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    rule: Mapped[str] = mapped_column(String(32))
+    share: Mapped[float] = mapped_column(Float)
+    payments: Mapped[int] = mapped_column(Integer)
+    merchants: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
 
 
 class Dataset(Base):

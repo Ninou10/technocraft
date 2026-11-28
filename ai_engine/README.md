@@ -33,11 +33,16 @@ data/
   eda/EDA.ipynb            the team's exploratory analysis
   eda/data_cleaning_exploration.ipynb   the team's cleaning exploration
 models/
-  statistical.py           layer 1a - statistical engine + episodes, criticality, explanations
+  statistical.py           layer 1a - statistical engine + episodes, severity 0-100, sub-types, incidents, explanations
   logistic.py              layer 1b - logistic regression (supervised)
   autoencoder.py           layer 1c - autoencoder (normal days only, reconstruction error)
-  ensemble.py              layer 2  - weighted rank average of 1a/1b/1c + holiday guard -> final output
-  metrics.py               day and episode metrics (incl. PR-AUC, ROC-AUC, FPR), threshold tuning
+  ensemble.py              layer 2  - rank fusion + decision layer (statistical backbone, learned layers open /
+                           continue episodes) -> final output
+  traps.py                 trap layer: vetoes and "Checked: ..." notes (holiday, new merchant, catch-up after an
+                           interruption, incomplete last day, shared network cause, recent incident, data quality)
+  rules.py                 business rules beside the engine (contactless cap, double records, retries, zero amounts);
+                           never used for y_pred_anomalies.csv
+  metrics.py               day and episode metrics (incl. PR-AUC, ROC-AUC, FPR, false alarms x4), threshold tuning
   saved/ensemble.joblib    trained model
 notebooks/results.ipynb    results: CV choices, metrics, confusion matrices, each layer vs ensemble, examples
 audit/                     AUDIT.md (findings), PREREGISTRATION.md (selection rules fixed before the
@@ -46,7 +51,8 @@ audit/                     AUDIT.md (findings), PREREGISTRATION.md (selection ru
 tests/run_checks.py        leakage / test-label / injection / end-to-end checks
 train.py                   CV selection + training + evaluation
 run.py                     scoring new data (what the IT team re-runs)
-outputs/                   results.json, confusion_matrices.png, predictions.csv, episodes.csv
+outputs/                   results.json, confusion_matrices.png, predictions.csv, episodes.csv,
+                           incidents.csv (one row per shared cause, triage order), rule_alerts.csv, network_findings.json
 DECISION_LOG.md            decisions, evidence, what would change our mind
 y_pred_anomalies.csv       official submission (run.py)
 ```
@@ -54,28 +60,37 @@ y_pred_anomalies.csv       official submission (run.py)
 ## How it works
 
 ```
-transactions -> cleaning -> daily aggregation -> [1a] statistical engine  --\  (signals feed 1b / 1c)
-                                              -> [1b] logistic regression ---> percentile ranks -> weighted mean -> threshold
-                                              -> [1c] autoencoder         --/        (layer 2, weights chosen on CV)  (+ holiday guard)
+transactions -> cleaning -> daily aggregation -> reference (own history, category peers, day factors)
+             -> [1a] statistical engine (probability signals, episodes) --\
+             -> [1b] logistic regression -----------------------------------> rank fusion (statistical + logistic)
+             -> [1c] autoencoder (explains: top unusual features)          |
+             -> decision layer (statistical alerts stand; learned layers open with evidence / continue the same problem)
+             -> trap layer (veto or note) -> type, sub-type, severity 0-100, incident -> outputs
 ```
+
+Round 3 (27 Nov, `DECISION_LOG.md` D-26 to D-36): near duplicates merged, negative amounts fixed, zero / missing amounts
+kept for counts, amount spikes tested on the size of the shift, holidays judged per category, network-wide incidents
+extended to every merchant they reached, decision layer chosen with false alarms weighted x4, trap layer, severity 0-100.
 
 * **Unit of analysis**: merchant-day (labels and submission are per merchant-day).
 * **Normal reference**: median of the merchant's previous 28 days, weekday-adjusted; category peers for new merchants.
-* **1a statistical engine**: each signal is an exact tail probability of the day's counts (`-log10 P`, 4 = a 1-in-10,000 day); episodes open at T_HIGH and continue at T_LOW. Count model: negative binomial with the dispersion estimated on the training window (1.026, i.e. practically Poisson). Writes every explanation.
-* **1b logistic regression** (C = 3, chosen on CV) and **1c autoencoder** (trained on normal days only) use 24 merchant-normalised features (no merchant id, no raw size, no date, no calendar flag).
-* **2 weighted rank average**: each score -> percentile vs its training distribution -> weighted mean -> threshold. The weights are chosen on CV with the rules fixed in advance in `audit/PREREGISTRATION.md`; the result is **logistic + autoencoder, equal weights, statistical score weight 0**. The statistical engine is still central: its probability signals are 11 of the 24 features, and it drives the holiday guard, the episodes, the criticality and every explanation.
-* **Holiday guard**: on a public holiday only the statistical engine can raise an alert (the ML layers never saw a holiday).
+* **1a statistical engine**: each signal is an exact tail probability of the day's counts (`-log10 P`, 4 = a 1-in-10,000 day); episodes open at T_HIGH and continue at T_LOW. Count model: negative binomial with the dispersion estimated on the training window (1.01, i.e. practically Poisson). Writes every explanation.
+* **1b logistic regression** (C = 1, chosen on CV) and **1c autoencoder** (trained on normal days only) use 24 merchant-normalised features (no merchant id, no raw size, no date, no calendar flag).
+* **2 rank fusion + decision layer**: each score -> percentile vs its training distribution -> mean of the chosen layers (round 3: **statistical + logistic**, best CV PR-AUC). The statistical engine's alerts always stand; the learned layers may open an episode (fused score >= threshold AND statistical evidence >= 2.5) or continue one while the same kind of problem goes on. Chosen on CV with every false alarm weighted x4 (`audit/PREREGISTRATION.md`, round 3).
+* **Trap layer** (`models/traps.py`): on a public holiday and for merchants with < 14 days of history only the statistical engine can raise an alert; a surge right after an interruption is catch-up; an incomplete last day is not judged; every explanation lists what was checked.
 * **Training data**: the labelled period has only 7 real episodes, so anomalies are injected into cloned "virtual merchants" (real rows never change). v2 adds wider random strengths, slow declines, compound failures and mild *benign* changes labelled normal (hard negatives). Surge injections use the merchant's existing customers, and each injected scenario is judged in its own copy of the real network (no fake multi-merchant incidents).
 
 ## Results (fit on train, tuned on CV, test only reported)
 
 | set | TP | FP | FN | TN | precision | recall | F1 | PR-AUC | ROC-AUC | FPR | episode precision | episode recall | episode F1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CV (injected) | 153 | 5 | 65 | 954 | 0.968 | 0.702 | 0.814 | 0.889 | 0.939 | 0.5% | 0.971 | 0.983 | 0.977 |
-| **TEST – real anomalies** | **27** | **2** | **4** | **352** | **0.931** | **0.871** | **0.900** | **0.926** | **0.988** | **0.6%** | **0.818** | **1.000** | **0.900** |
-| TEST – injected | 160 | 6 | 61 | 499 | 0.964 | 0.724 | 0.827 | 0.905 | 0.915 | 1.2% | 0.921 | 0.918 | 0.919 |
+| CV (injected) | 160 | 4 | 73 | 973 | 0.976 | 0.687 | 0.806 | 0.901 | 0.944 | 0.4% | 1.000 | 0.810 | 0.895 |
+| **TEST – real anomalies** | **28** | **0** | **3** | **354** | **1.000** | **0.903** | **0.949** | **0.956** | **0.990** | **0.0%** | **1.000** | **1.000** | **1.000** |
+| TEST – injected | 182 | 0 | 76 | 545 | 1.000 | 0.705 | 0.827 | 0.934 | 0.948 | 0.0% | 1.000 | 0.882 | 0.938 |
 
-0 of 29 benign hard-negative days flagged. Details: `notebooks/results.ipynb`.
+Round 3. Before round 3 the real test was 27 / 2 / 4 (episode precision 0.818); the CV and injected sets were
+regenerated in round 3, so compare those inside the round only (`outputs/results.json`, `audit/round3_ablation.csv`).
+0 of 40 benign hard-negative days flagged. Details: `notebooks/results.ipynb`.
 Old vs improved pipeline on identical evaluation sets: `audit/IMPROVEMENTS.md` (in short: same results on the
 real anomalies; differences on the injected sets are within bootstrap noise).
 A second round (slow-decline signal + early-stop feature) was tested and **rejected** by the pre-registered rule:
@@ -88,5 +103,8 @@ with `USE_TREND = False` in `train.py`).
 * CV and test are 18–23% anomalous (injections) vs ~1.6% in the real labels: at the real prevalence, the
   ensemble's precision would be ~0.72 on real days and ~0.50 on injected-test days (statistical engine alone: 1.00 / 0.85).
 * The supervised layer learns from injected anomalies.
-* No holiday in the labelled period (guard untested on labels).
-* Weak on slow declines (recall 0.11) and partial outages (0.64).
+* No holiday and no real network incident in the labelled period: the category holiday factor and the network
+  extension only act on the official test (1 Nov, 5 Nov) and are untested on labels.
+* Weak on slow declines (recall 0.25) and partial outages (0.67); injected channel outages at small merchants 0.46.
+* 5 Nov: 14 merchants join the e-commerce incident because the rest of the network was still failing (D-30). If the
+  hidden labels only count clearly hit merchants, these are false single-day episodes.

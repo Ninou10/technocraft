@@ -1,0 +1,1716 @@
+{
+  "configs": {
+    "shared 3.0": {
+      "default": 3.0
+    },
+    "shared 3.5": {
+      "default": 3.5
+    },
+    "shared 4.0": {
+      "default": 4.0
+    },
+    "low_activity 3.0": {
+      "default": 3.5,
+      "low_activity": 3.0
+    },
+    "low_activity 4.0": {
+      "default": 3.5,
+      "low_activity": 4.0
+    },
+    "low_activity 4.5": {
+      "default": 3.5,
+      "low_activity": 4.5
+    },
+    "high_activity 3.0": {
+      "default": 3.5,
+      "high_activity": 3.0
+    },
+    "high_activity 4.0": {
+      "default": 3.5,
+      "high_activity": 4.0
+    },
+    "high_activity 4.5": {
+      "default": 3.5,
+      "high_activity": 4.5
+    },
+    "declines 3.0": {
+      "default": 3.5,
+      "declines": 3.0
+    },
+    "declines 4.0": {
+      "default": 3.5,
+      "declines": 4.0
+    },
+    "declines 4.5": {
+      "default": 3.5,
+      "declines": 4.5
+    },
+    "network 3.0": {
+      "default": 3.5,
+      "network": 3.0
+    },
+    "network 4.0": {
+      "default": 3.5,
+      "network": 4.0
+    },
+    "network 4.5": {
+      "default": 3.5,
+      "network": 4.5
+    },
+    "amount_high 3.0": {
+      "default": 3.5,
+      "amount_high": 3.0
+    },
+    "amount_high 4.0": {
+      "default": 3.5,
+      "amount_high": 4.0
+    },
+    "amount_high 4.5": {
+      "default": 3.5,
+      "amount_high": 4.5
+    },
+    "cancel_refund 3.0": {
+      "default": 3.5,
+      "cancel_refund": 3.0
+    },
+    "cancel_refund 4.0": {
+      "default": 3.5,
+      "cancel_refund": 4.0
+    },
+    "cancel_refund 4.5": {
+      "default": 3.5,
+      "cancel_refund": 4.5
+    },
+    "hours 3.0": {
+      "default": 3.5,
+      "hours": 3.0
+    },
+    "hours 4.0": {
+      "default": 3.5,
+      "hours": 4.0
+    },
+    "hours 4.5": {
+      "default": 3.5,
+      "hours": 4.5
+    },
+    "network 3.0 + amount_high 3.0": {
+      "default": 3.5,
+      "network": 3.0,
+      "amount_high": 3.0
+    }
+  },
+  "regret": {
+    "shared 3.0": 3.819061463680552,
+    "shared 3.5": 0.11478260869565217,
+    "shared 4.0": 0.5700680272108842,
+    "low_activity 3.0": 0.8562358276643991,
+    "low_activity 4.0": 0.5700680272108842,
+    "low_activity 4.5": 0.5936507936507933,
+    "high_activity 3.0": 2.266666666666666,
+    "high_activity 4.0": 0.11478260869565217,
+    "high_activity 4.5": 0.11478260869565217,
+    "declines 3.0": 0.9074829931972787,
+    "declines 4.0": 0.11478260869565217,
+    "declines 4.5": 0.11478260869565217,
+    "network 3.0": 0.0,
+    "network 4.0": 0.11478260869565217,
+    "network 4.5": 0.11478260869565217,
+    "amount_high 3.0": 0.11478260869565217,
+    "amount_high 4.0": 0.11478260869565217,
+    "amount_high 4.5": 0.11826086956521732,
+    "cancel_refund 3.0": 0.11478260869565217,
+    "cancel_refund 4.0": 0.11478260869565217,
+    "cancel_refund 4.5": 0.11478260869565217,
+    "hours 3.0": 0.11478260869565217,
+    "hours 4.0": 0.11478260869565217,
+    "hours 4.5": 0.11478260869565217,
+    "network 3.0 + amount_high 3.0": 0.0
+  },
+  "chosen": "network 3.0",
+  "levels": {
+    "default": 3.5,
+    "network": 3.0
+  },
+  "adopted": true,
+  "data_importance": {
+    "ATYPICAL_SURGE": 0.96,
+    "CHANNEL_OUTAGE": 0.79,
+    "COMPOUND": 0.86,
+    "DROP_VOLUME": 0.86,
+    "INTERRUPTION": 0.87,
+    "PARTIAL_OUTAGE": 0.9,
+    "SPIKE_AMOUNT": 1.0,
+    "SPIKE_DECLINED": 0.91,
+    "TREND_DECLINE": 0.85
+  },
+  "scenarios": [
+    [
+      "flat",
+      2.0,
+      0.1
+    ],
+    [
+      "flat",
+      2.0,
+      0.3
+    ],
+    [
+      "flat",
+      4.0,
+      0.1
+    ],
+    [
+      "flat",
+      4.0,
+      0.3
+    ],
+    [
+      "flat",
+      8.0,
+      0.1
+    ],
+    [
+      "flat",
+      8.0,
+      0.3
+    ],
+    [
+      "b1",
+      2.0,
+      0.1
+    ],
+    [
+      "b1",
+      2.0,
+      0.3
+    ],
+    [
+      "b1",
+      4.0,
+      0.1
+    ],
+    [
+      "b1",
+      4.0,
+      0.3
+    ],
+    [
+      "b1",
+      8.0,
+      0.1
+    ],
+    [
+      "b1",
+      8.0,
+      0.3
+    ],
+    [
+      "data",
+      2.0,
+      0.1
+    ],
+    [
+      "data",
+      2.0,
+      0.3
+    ],
+    [
+      "data",
+      4.0,
+      0.1
+    ],
+    [
+      "data",
+      4.0,
+      0.3
+    ],
+    [
+      "data",
+      8.0,
+      0.1
+    ],
+    [
+      "data",
+      8.0,
+      0.3
+    ]
+  ],
+  "outcomes": {
+    "shared 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 4,
+          "PARTIAL_OUTAGE": 2,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 3,
+          "CHANNEL_OUTAGE": 16,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 11,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 9,
+        "false_day": 13,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 4,
+        "false_day": 4,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 2,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 27,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 12,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 2,
+        "false_day": 3,
+        "true_ep": 68
+      }
+    },
+    "shared 3.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "shared 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 3,
+          "COMPOUND": 1,
+          "DROP_VOLUME": 2,
+          "TREND_DECLINE": 2
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 7,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 32,
+          "DROP_VOLUME": 19,
+          "INTERRUPTION": 2,
+          "PARTIAL_OUTAGE": 8
+        },
+        "false_ep": 1,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 6
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "TREND_DECLINE": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 5,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 30,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 3,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 20,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "low_activity 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 6,
+          "PARTIAL_OUTAGE": 2,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 5,
+          "CHANNEL_OUTAGE": 18,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 11,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 2,
+        "false_day": 6,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 2,
+        "false_day": 2,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 27,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 12,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 68
+      }
+    },
+    "low_activity 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 3,
+          "COMPOUND": 1,
+          "DROP_VOLUME": 2,
+          "TREND_DECLINE": 2
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 7,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 32,
+          "DROP_VOLUME": 19,
+          "INTERRUPTION": 2,
+          "PARTIAL_OUTAGE": 8
+        },
+        "false_ep": 1,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 6
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "TREND_DECLINE": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 30,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 20,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "low_activity 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 3,
+          "COMPOUND": 1,
+          "DROP_VOLUME": 2,
+          "TREND_DECLINE": 2
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 9,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 32,
+          "DROP_VOLUME": 22,
+          "INTERRUPTION": 3,
+          "PARTIAL_OUTAGE": 8
+        },
+        "false_ep": 1,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 10
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "TREND_DECLINE": 3,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 33,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 26,
+          "INTERRUPTION": 1
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "high_activity 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 5,
+        "false_day": 9,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 1,
+        "true_ep": 68
+      }
+    },
+    "high_activity 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "high_activity 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "declines 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 3,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 2,
+        "false_day": 6,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 2,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "declines 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 5,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "declines 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 5,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "network 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 17,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "network 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "network 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "amount_high 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 68
+      }
+    },
+    "amount_high 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 3,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "amount_high 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 2,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 4,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "cancel_refund 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "cancel_refund 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "cancel_refund 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "hours 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "hours 4.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "hours 4.5": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 7,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 19,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 0,
+        "false_day": 0,
+        "true_ep": 68
+      }
+    },
+    "network 3.0 + amount_high 3.0": {
+      "cv": {
+        "missed_ep": {
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2,
+          "COMPOUND": 1,
+          "TREND_DECLINE": 2,
+          "DROP_VOLUME": 1
+        },
+        "missed_day": {
+          "SPIKE_AMOUNT": 1,
+          "COMPOUND": 6,
+          "CHANNEL_OUTAGE": 17,
+          "SPIKE_DECLINED": 0,
+          "ATYPICAL_SURGE": 2,
+          "TREND_DECLINE": 29,
+          "DROP_VOLUME": 15,
+          "INTERRUPTION": 1,
+          "PARTIAL_OUTAGE": 5
+        },
+        "false_ep": 0,
+        "false_day": 4,
+        "true_ep": 63
+      },
+      "test_real": {
+        "missed_ep": {},
+        "missed_day": {
+          "SPIKE_AMOUNT": 0,
+          "SPIKE_DECLINED": 0,
+          "INTERRUPTION": 0,
+          "ATYPICAL_SURGE": 0,
+          "DROP_VOLUME": 3
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 7
+      },
+      "test_injected": {
+        "missed_ep": {
+          "COMPOUND": 1,
+          "CHANNEL_OUTAGE": 5,
+          "PARTIAL_OUTAGE": 2
+        },
+        "missed_day": {
+          "COMPOUND": 4,
+          "ATYPICAL_SURGE": 0,
+          "TREND_DECLINE": 28,
+          "PARTIAL_OUTAGE": 4,
+          "SPIKE_AMOUNT": 2,
+          "SPIKE_DECLINED": 3,
+          "CHANNEL_OUTAGE": 20,
+          "DROP_VOLUME": 16,
+          "INTERRUPTION": 0
+        },
+        "false_ep": 1,
+        "false_day": 1,
+        "true_ep": 68
+      }
+    }
+  }
+}

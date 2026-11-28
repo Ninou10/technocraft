@@ -27,7 +27,8 @@ def episode_out(e: Episode, lang: str = "en") -> dict:
             "type_label": i18n.type_name(e.anomaly_type, lang), "criticality": e.criticality,
             "peak_date": e.peak_date, "score": round(e.peak_score, 4), "impact_dzd": round(e.impact_dzd),
             "explanation": i18n.explanation(e.explanation, lang), "network_channel": e.network_channel,
-            "network_merchants": e.network_merchants, "period": e.period}
+            "network_merchants": e.network_merchants, "period": e.period, "subtype": e.subtype,
+            "severity": round(e.severity), "recurrence": e.recurrence, "incident_id": e.incident_id}
 
 
 def indicators(d: MerchantDay, anomaly_type: str, lang: str = "en") -> list[dict]:
@@ -86,6 +87,7 @@ def anomaly_detail(episode_id: str = Path(pattern=EPISODE_ID), db: Session = Dep
                          .order_by(MerchantDay.date)).all()
     return {**episode_out(ep, lang),
             "contributing_factors": [i18n.factor(f, lang) for f in ep.contributing_factors.split(" | ") if f],
+            "checks": [c.strip() for c in i18n.checks(peak.trap_checks or "", lang).split("; ") if c.strip()],
             "indicators": indicators(peak, ep.anomaly_type, lang),
             "model": {"statistical": round(peak.rank_statistical, 3), "logistic": round(peak.rank_logistic, 3),
                       "autoencoder": round(peak.rank_autoencoder, 3),
